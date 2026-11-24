@@ -1,0 +1,13 @@
+# Threshold voltage fluctuation by random telegraph noise in floating gate NAND flash memory string
+
+Sung-Min Joe, Jeong-Hyong Yi, Sung-Kye Park, Hyungcheol Shin, Byung-Gook Park, Young June Park, and Jong-Ho Lee. *IEEE Transactions on Electron Devices*, vol. 58, no. 1, pp. 67–73, January 2011. [DOI 10.1109/TED.2010.2088126](https://doi.org/10.1109/TED.2010.2088126) · [Seoul National University record](https://snu.elsevierpure.com/en/publications/threshold-voltage-fluctuation-by-random-telegraph-noise-in-floati/)
+
+## Access
+
+The complete seven-page IEEE-layout article is available online in a copy uploaded by coauthor Byung-Gook Park. The online PDF matches the title, authors, DOI, and page range. ResearchGate returned a browser challenge to the local download, so this file records the citation, access links, and a summary. [Author's upload](https://www.researchgate.net/publication/224196580_Threshold_Voltage_Fluctuation_by_Random_Telegraph_Noise_in_Floating_Gate_nand_Flash_Memory_String) · [Direct PDF](https://www.researchgate.net/profile/Byung-Gook-Park/publication/224196580_Threshold_Voltage_Fluctuation_by_Random_Telegraph_Noise_in_Floating_Gate_nand_Flash_Memory_String/links/0912f509a2930ebd30000000/Threshold-Voltage-Fluctuation-by-Random-Telegraph-Noise-in-Floating-Gate-nand-Flash-Memory-String.pdf) · [IEEE Xplore](https://ieeexplore.ieee.org/document/5640663)
+
+A 2015 capture lists a second PDF at the lab's former domain, which no longer resolves. The current lab record links to the DOI. The Internet Archive's availability API returned no PDF capture for either download address. [Archived author landing page](https://web.archive.org/web/20151101010404/http://www.researchgate.net:80/publication/224196580_Threshold_Voltage_Fluctuation_by_Random_Telegraph_Noise_in_Floating_Gate_NAND_Flash_Memory_String) · [Current SNU lab record](https://genie.snu.ac.kr/publication/threshold-voltage-fluctuation-by-random-telegraph-noise-in-floating-gate-nand-flash-memory-string/)
+
+## Abstract summary
+
+The authors measured random telegraph noise in the read current of floating-gate NAND flash cells and related it to threshold-voltage fluctuation. They observed 16 current levels, corresponding to four active traps, in a 60 nm cell. The relative current fluctuation reached 0.75 at 48 nm. The program and erase states of the read and pass cells affected current and threshold-voltage fluctuation differently. The authors also tested the effects of bit-line bias, pass bias, and temperature. [Seoul National University abstract](https://snu.elsevierpure.com/en/publications/threshold-voltage-fluctuation-by-random-telegraph-noise-in-floati/)

@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>scipy.optimize.curve_fit | SciPy 1.15.2</title>
+  <link rel="canonical" href="https://docs.scipy.org/doc/scipy-1.15.2/reference/generated/scipy.optimize.curve_fit.html">
+  <style>
+:root { font-family: system-ui, sans-serif; line-height: 1.55; color: #222; background: #fff; }
+body { margin: 0 auto; padding: 1.5rem 1rem; max-width: 52rem; overflow-wrap: anywhere; }
+h1 { margin: .1rem 0 .75rem; font-size: 2rem; line-height: 1.2; }
+a { color: #14558a; }
+header, footer, .prename { color: #4a5562; }
+header { border-bottom: 1px solid #dce2e8; margin-bottom: 1.5rem; padding-bottom: .6rem; }
+footer { border-top: 1px solid #dce2e8; margin-top: 2rem; padding-top: .6rem; }
+header p, footer p { margin: 0; }
+dd { margin: 0 0 1rem 1.25rem; }
+.py.function > dd { margin-left: 0; }
+.field-list > dt, .rubric { margin-top: 1.3rem; font-weight: 700; font-size: 1.12rem; }
+.sig { padding: .65rem .8rem; background: #f1f5f9; font-family: ui-monospace, monospace; }
+.sig-param { display: inline-block; }
+.sig .reference, .headerlink { margin-left: .45em; }
+.headerlink { opacity: .65; font-size: .85em; }
+code, pre { font-family: ui-monospace, monospace; }
+pre { margin: 0; padding: .65rem .8rem; overflow-x: auto; overflow-wrap: normal; }
+.highlight { margin: .45rem 0; border: 1px solid #dce2e8; border-radius: .25rem; }
+.classifier::before { content: " — "; }
+.citation { display: flex; gap: .4rem; }
+.citation p { margin: 0; }
+figure { margin: 1rem 0; }
+figure img { display: block; max-width: 100%; height: auto; }
+</style>
+  <style>
+/* SciPy 1.15.2 Pygments syntax highlighting. */
+html[data-theme="light"] .highlight pre { line-height: 125%; }
+html[data-theme="light"] .highlight td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+html[data-theme="light"] .highlight span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+html[data-theme="light"] .highlight td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+html[data-theme="light"] .highlight span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+html[data-theme="light"] .highlight .hll { background-color: #7971292e }
+html[data-theme="light"] .highlight { background: #fefefe; color: #545454 }
+html[data-theme="light"] .highlight .c { color: #797129 } /* Comment */
+html[data-theme="light"] .highlight .err { color: #d91e18 } /* Error */
+html[data-theme="light"] .highlight .k { color: #7928a1 } /* Keyword */
+html[data-theme="light"] .highlight .l { color: #797129 } /* Literal */
+html[data-theme="light"] .highlight .n { color: #545454 } /* Name */
+html[data-theme="light"] .highlight .o { color: #008000 } /* Operator */
+html[data-theme="light"] .highlight .p { color: #545454 } /* Punctuation */
+html[data-theme="light"] .highlight .ch { color: #797129 } /* Comment.Hashbang */
+html[data-theme="light"] .highlight .cm { color: #797129 } /* Comment.Multiline */
+html[data-theme="light"] .highlight .cp { color: #797129 } /* Comment.Preproc */
+html[data-theme="light"] .highlight .cpf { color: #797129 } /* Comment.PreprocFile */
+html[data-theme="light"] .highlight .c1 { color: #797129 } /* Comment.Single */
+html[data-theme="light"] .highlight .cs { color: #797129 } /* Comment.Special */
+html[data-theme="light"] .highlight .gd { color: #007faa } /* Generic.Deleted */
+html[data-theme="light"] .highlight .ge { font-style: italic } /* Generic.Emph */
+html[data-theme="light"] .highlight .gh { color: #007faa } /* Generic.Heading */
+html[data-theme="light"] .highlight .gs { font-weight: bold } /* Generic.Strong */
+html[data-theme="light"] .highlight .gu { color: #007faa } /* Generic.Subheading */
+html[data-theme="light"] .highlight .kc { color: #7928a1 } /* Keyword.Constant */
+html[data-theme="light"] .highlight .kd { color: #7928a1 } /* Keyword.Declaration */
+html[data-theme="light"] .highlight .kn { color: #7928a1 } /* Keyword.Namespace */
+html[data-theme="light"] .highlight .kp { color: #7928a1 } /* Keyword.Pseudo */
+html[data-theme="light"] .highlight .kr { color: #7928a1 } /* Keyword.Reserved */
+html[data-theme="light"] .highlight .kt { color: #797129 } /* Keyword.Type */
+html[data-theme="light"] .highlight .ld { color: #797129 } /* Literal.Date */
+html[data-theme="light"] .highlight .m { color: #797129 } /* Literal.Number */
+html[data-theme="light"] .highlight .s { color: #008000 } /* Literal.String */
+html[data-theme="light"] .highlight .na { color: #797129 } /* Name.Attribute */
+html[data-theme="light"] .highlight .nb { color: #797129 } /* Name.Builtin */
+html[data-theme="light"] .highlight .nc { color: #007faa } /* Name.Class */
+html[data-theme="light"] .highlight .no { color: #007faa } /* Name.Constant */
+html[data-theme="light"] .highlight .nd { color: #797129 } /* Name.Decorator */
+html[data-theme="light"] .highlight .ni { color: #008000 } /* Name.Entity */
+html[data-theme="light"] .highlight .ne { color: #7928a1 } /* Name.Exception */
+html[data-theme="light"] .highlight .nf { color: #007faa } /* Name.Function */
+html[data-theme="light"] .highlight .nl { color: #797129 } /* Name.Label */
+html[data-theme="light"] .highlight .nn { color: #545454 } /* Name.Namespace */
+html[data-theme="light"] .highlight .nx { color: #545454 } /* Name.Other */
+html[data-theme="light"] .highlight .py { color: #007faa } /* Name.Property */
+html[data-theme="light"] .highlight .nt { color: #007faa } /* Name.Tag */
+html[data-theme="light"] .highlight .nv { color: #d91e18 } /* Name.Variable */
+html[data-theme="light"] .highlight .ow { color: #7928a1 } /* Operator.Word */
+html[data-theme="light"] .highlight .pm { color: #545454 } /* Punctuation.Marker */
+html[data-theme="light"] .highlight .w { color: #545454 } /* Text.Whitespace */
+html[data-theme="light"] .highlight .mb { color: #797129 } /* Literal.Number.Bin */
+html[data-theme="light"] .highlight .mf { color: #797129 } /* Literal.Number.Float */
+html[data-theme="light"] .highlight .mh { color: #797129 } /* Literal.Number.Hex */
+html[data-theme="light"] .highlight .mi { color: #797129 } /* Literal.Number.Integer */
+html[data-theme="light"] .highlight .mo { color: #797129 } /* Literal.Number.Oct */
+html[data-theme="light"] .highlight .sa { color: #008000 } /* Literal.String.Affix */
+html[data-theme="light"] .highlight .sb { color: #008000 } /* Literal.String.Backtick */
+html[data-theme="light"] .highlight .sc { color: #008000 } /* Literal.String.Char */
+html[data-theme="light"] .highlight .dl { color: #008000 } /* Literal.String.Delimiter */
+html[data-theme="light"] .highlight .sd { color: #008000 } /* Literal.String.Doc */
+html[data-theme="light"] .highlight .s2 { color: #008000 } /* Literal.String.Double */
+html[data-theme="light"] .highlight .se { color: #008000 } /* Literal.String.Escape */
+html[data-theme="light"] .highlight .sh { color: #008000 } /* Literal.String.Heredoc */
+html[data-theme="light"] .highlight .si { color: #008000 } /* Literal.String.Interpol */
+html[data-theme="light"] .highlight .sx { color: #008000 } /* Literal.String.Other */
+html[data-theme="light"] .highlight .sr { color: #d91e18 } /* Literal.String.Regex */
+html[data-theme="light"] .highlight .s1 { color: #008000 } /* Literal.String.Single */
+html[data-theme="light"] .highlight .ss { color: #007faa } /* Literal.String.Symbol */
+html[data-theme="light"] .highlight .bp { color: #797129 } /* Name.Builtin.Pseudo */
+html[data-theme="light"] .highlight .fm { color: #007faa } /* Name.Function.Magic */
+html[data-theme="light"] .highlight .vc { color: #d91e18 } /* Name.Variable.Class */
+html[data-theme="light"] .highlight .vg { color: #d91e18 } /* Name.Variable.Global */
+html[data-theme="light"] .highlight .vi { color: #d91e18 } /* Name.Variable.Instance */
+html[data-theme="light"] .highlight .vm { color: #797129 } /* Name.Variable.Magic */
+html[data-theme="light"] .highlight .il { color: #797129 } /* Literal.Number.Integer.Long */
+html[data-theme="dark"] .highlight pre { line-height: 125%; }
+html[data-theme="dark"] .highlight td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+html[data-theme="dark"] .highlight span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+html[data-theme="dark"] .highlight td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+html[data-theme="dark"] .highlight span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+html[data-theme="dark"] .highlight .hll { background-color: #ffd9002e }
+html[data-theme="dark"] .highlight { background: #2b2b2b; color: #f8f8f2 }
+html[data-theme="dark"] .highlight .c { color: #ffd900 } /* Comment */
+html[data-theme="dark"] .highlight .err { color: #ffa07a } /* Error */
+html[data-theme="dark"] .highlight .k { color: #dcc6e0 } /* Keyword */
+html[data-theme="dark"] .highlight .l { color: #ffd900 } /* Literal */
+html[data-theme="dark"] .highlight .n { color: #f8f8f2 } /* Name */
+html[data-theme="dark"] .highlight .o { color: #abe338 } /* Operator */
+html[data-theme="dark"] .highlight .p { color: #f8f8f2 } /* Punctuation */
+html[data-theme="dark"] .highlight .ch { color: #ffd900 } /* Comment.Hashbang */
+html[data-theme="dark"] .highlight .cm { color: #ffd900 } /* Comment.Multiline */
+html[data-theme="dark"] .highlight .cp { color: #ffd900 } /* Comment.Preproc */
+html[data-theme="dark"] .highlight .cpf { color: #ffd900 } /* Comment.PreprocFile */
+html[data-theme="dark"] .highlight .c1 { color: #ffd900 } /* Comment.Single */
+html[data-theme="dark"] .highlight .cs { color: #ffd900 } /* Comment.Special */
+html[data-theme="dark"] .highlight .gd { color: #00e0e0 } /* Generic.Deleted */
+html[data-theme="dark"] .highlight .ge { font-style: italic } /* Generic.Emph */
+html[data-theme="dark"] .highlight .gh { color: #00e0e0 } /* Generic.Heading */
+html[data-theme="dark"] .highlight .gs { font-weight: bold } /* Generic.Strong */
+html[data-theme="dark"] .highlight .gu { color: #00e0e0 } /* Generic.Subheading */
+html[data-theme="dark"] .highlight .kc { color: #dcc6e0 } /* Keyword.Constant */
+html[data-theme="dark"] .highlight .kd { color: #dcc6e0 } /* Keyword.Declaration */
+html[data-theme="dark"] .highlight .kn { color: #dcc6e0 } /* Keyword.Namespace */
+html[data-theme="dark"] .highlight .kp { color: #dcc6e0 } /* Keyword.Pseudo */
+html[data-theme="dark"] .highlight .kr { color: #dcc6e0 } /* Keyword.Reserved */
+html[data-theme="dark"] .highlight .kt { color: #ffd900 } /* Keyword.Type */
+html[data-theme="dark"] .highlight .ld { color: #ffd900 } /* Literal.Date */
+html[data-theme="dark"] .highlight .m { color: #ffd900 } /* Literal.Number */
+html[data-theme="dark"] .highlight .s { color: #abe338 } /* Literal.String */
+html[data-theme="dark"] .highlight .na { color: #ffd900 } /* Name.Attribute */
+html[data-theme="dark"] .highlight .nb { color: #ffd900 } /* Name.Builtin */
+html[data-theme="dark"] .highlight .nc { color: #00e0e0 } /* Name.Class */
+html[data-theme="dark"] .highlight .no { color: #00e0e0 } /* Name.Constant */
+html[data-theme="dark"] .highlight .nd { color: #ffd900 } /* Name.Decorator */
+html[data-theme="dark"] .highlight .ni { color: #abe338 } /* Name.Entity */
+html[data-theme="dark"] .highlight .ne { color: #dcc6e0 } /* Name.Exception */
+html[data-theme="dark"] .highlight .nf { color: #00e0e0 } /* Name.Function */
+html[data-theme="dark"] .highlight .nl { color: #ffd900 } /* Name.Label */
+html[data-theme="dark"] .highlight .nn { color: #f8f8f2 } /* Name.Namespace */
+html[data-theme="dark"] .highlight .nx { color: #f8f8f2 } /* Name.Other */
+html[data-theme="dark"] .highlight .py { color: #00e0e0 } /* Name.Property */
+html[data-theme="dark"] .highlight .nt { color: #00e0e0 } /* Name.Tag */
+html[data-theme="dark"] .highlight .nv { color: #ffa07a } /* Name.Variable */
+html[data-theme="dark"] .highlight .ow { color: #dcc6e0 } /* Operator.Word */
+html[data-theme="dark"] .highlight .pm { color: #f8f8f2 } /* Punctuation.Marker */
+html[data-theme="dark"] .highlight .w { color: #f8f8f2 } /* Text.Whitespace */
+html[data-theme="dark"] .highlight .mb { color: #ffd900 } /* Literal.Number.Bin */
+html[data-theme="dark"] .highlight .mf { color: #ffd900 } /* Literal.Number.Float */
+html[data-theme="dark"] .highlight .mh { color: #ffd900 } /* Literal.Number.Hex */
+html[data-theme="dark"] .highlight .mi { color: #ffd900 } /* Literal.Number.Integer */
+html[data-theme="dark"] .highlight .mo { color: #ffd900 } /* Literal.Number.Oct */
+html[data-theme="dark"] .highlight .sa { color: #abe338 } /* Literal.String.Affix */
+html[data-theme="dark"] .highlight .sb { color: #abe338 } /* Literal.String.Backtick */
+html[data-theme="dark"] .highlight .sc { color: #abe338 } /* Literal.String.Char */
+html[data-theme="dark"] .highlight .dl { color: #abe338 } /* Literal.String.Delimiter */
+html[data-theme="dark"] .highlight .sd { color: #abe338 } /* Literal.String.Doc */
+html[data-theme="dark"] .highlight .s2 { color: #abe338 } /* Literal.String.Double */
+html[data-theme="dark"] .highlight .se { color: #abe338 } /* Literal.String.Escape */
+html[data-theme="dark"] .highlight .sh { color: #abe338 } /* Literal.String.Heredoc */
+html[data-theme="dark"] .highlight .si { color: #abe338 } /* Literal.String.Interpol */
+html[data-theme="dark"] .highlight .sx { color: #abe338 } /* Literal.String.Other */
+html[data-theme="dark"] .highlight .sr { color: #ffa07a } /* Literal.String.Regex */
+html[data-theme="dark"] .highlight .s1 { color: #abe338 } /* Literal.String.Single */
+html[data-theme="dark"] .highlight .ss { color: #00e0e0 } /* Literal.String.Symbol */
+html[data-theme="dark"] .highlight .bp { color: #ffd900 } /* Name.Builtin.Pseudo */
+html[data-theme="dark"] .highlight .fm { color: #00e0e0 } /* Name.Function.Magic */
+html[data-theme="dark"] .highlight .vc { color: #ffa07a } /* Name.Variable.Class */
+html[data-theme="dark"] .highlight .vg { color: #ffa07a } /* Name.Variable.Global */
+html[data-theme="dark"] .highlight .vi { color: #ffa07a } /* Name.Variable.Instance */
+html[data-theme="dark"] .highlight .vm { color: #ffd900 } /* Name.Variable.Magic */
+html[data-theme="dark"] .highlight .il { color: #ffd900 } /* Literal.Number.Integer.Long */
+  </style>
+</head>
+<body>
+<header>
+  <p>SciPy 1.15.2 offline reference · <a href="https://docs.scipy.org/doc/scipy-1.15.2/reference/generated/scipy.optimize.curve_fit.html">Official API page</a></p>
+</header>
+<main>
+<article class="bd-article">
+<div class="prename">scipy.optimize.</div>
+<div class="empty"></div><section id="curve-fit">
+<h1>curve_fit<a class="headerlink" href="#curve-fit" title="Link to this heading">#</a></h1>
+<dl class="py function">
+<dt class="sig sig-object py" id="scipy.optimize.curve_fit">
+<span class="sig-prename descclassname"><span class="pre">scipy.optimize.</span></span><span class="sig-name descname"><span class="pre">curve_fit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">f</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">xdata</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ydata</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p0</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sigma</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">absolute_sigma</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check_finite</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bounds</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(-inf,</span> <span class="pre">inf)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jac</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">full_output</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nan_policy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/scipy/scipy/blob/v1.15.2/scipy/optimize/_minpack_py.py#L0-L1"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#scipy.optimize.curve_fit" title="Link to this definition">#</a></dt>
+<dd><p>Use non-linear least squares to fit a function, f, to data.</p>
+<p>Assumes <code class="docutils literal notranslate"><span class="pre">ydata</span> <span class="pre">=</span> <span class="pre">f(xdata,</span> <span class="pre">*params)</span> <span class="pre">+</span> <span class="pre">eps</span></code>.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><dl>
+<dt><strong>f</strong><span class="classifier">callable</span></dt><dd><p>The model function, f(x, …). It must take the independent
+variable as the first argument and the parameters to fit as
+separate remaining arguments.</p>
+</dd>
+<dt><strong>xdata</strong><span class="classifier">array_like</span></dt><dd><p>The independent variable where the data is measured.
+Should usually be an M-length sequence or an (k,M)-shaped array for
+functions with k predictors, and each element should be float
+convertible if it is an array like object.</p>
+</dd>
+<dt><strong>ydata</strong><span class="classifier">array_like</span></dt><dd><p>The dependent data, a length M array - nominally <code class="docutils literal notranslate"><span class="pre">f(xdata,</span> <span class="pre">...)</span></code>.</p>
+</dd>
+<dt><strong>p0</strong><span class="classifier">array_like, optional</span></dt><dd><p>Initial guess for the parameters (length N). If None, then the
+initial values will all be 1 (if the number of parameters for the
+function can be determined using introspection, otherwise a
+ValueError is raised).</p>
+</dd>
+<dt><strong>sigma</strong><span class="classifier">None or scalar or M-length sequence or MxM array, optional</span></dt><dd><p>Determines the uncertainty in <em class="xref py py-obj">ydata</em>. If we define residuals as
+<code class="docutils literal notranslate"><span class="pre">r</span> <span class="pre">=</span> <span class="pre">ydata</span> <span class="pre">-</span> <span class="pre">f(xdata,</span> <span class="pre">*popt)</span></code>, then the interpretation of <em class="xref py py-obj">sigma</em>
+depends on its number of dimensions:</p>
+<ul>
+<li><p>A scalar or 1-D <em class="xref py py-obj">sigma</em> should contain values of standard deviations of
+errors in <em class="xref py py-obj">ydata</em>. In this case, the optimized function is
+<code class="docutils literal notranslate"><span class="pre">chisq</span> <span class="pre">=</span> <span class="pre">sum((r</span> <span class="pre">/</span> <span class="pre">sigma)</span> <span class="pre">**</span> <span class="pre">2)</span></code>.</p></li>
+<li><p>A 2-D <em class="xref py py-obj">sigma</em> should contain the covariance matrix of
+errors in <em class="xref py py-obj">ydata</em>. In this case, the optimized function is
+<code class="docutils literal notranslate"><span class="pre">chisq</span> <span class="pre">=</span> <span class="pre">r.T</span> <span class="pre">&#64;</span> <span class="pre">inv(sigma)</span> <span class="pre">&#64;</span> <span class="pre">r</span></code>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 0.19.</span></p>
+</div>
+</li>
+</ul>
+<p>None (default) is equivalent of 1-D <em class="xref py py-obj">sigma</em> filled with ones.</p>
+</dd>
+<dt><strong>absolute_sigma</strong><span class="classifier">bool, optional</span></dt><dd><p>If True, <em class="xref py py-obj">sigma</em> is used in an absolute sense and the estimated parameter
+covariance <em class="xref py py-obj">pcov</em> reflects these absolute values.</p>
+<p>If False (default), only the relative magnitudes of the <em class="xref py py-obj">sigma</em> values matter.
+The returned parameter covariance matrix <em class="xref py py-obj">pcov</em> is based on scaling
+<em class="xref py py-obj">sigma</em> by a constant factor. This constant is set by demanding that the
+reduced <em class="xref py py-obj">chisq</em> for the optimal parameters <em class="xref py py-obj">popt</em> when using the
+<em>scaled</em> <em class="xref py py-obj">sigma</em> equals unity. In other words, <em class="xref py py-obj">sigma</em> is scaled to
+match the sample variance of the residuals after the fit. Default is False.
+Mathematically,
+<code class="docutils literal notranslate"><span class="pre">pcov(absolute_sigma=False)</span> <span class="pre">=</span> <span class="pre">pcov(absolute_sigma=True)</span> <span class="pre">*</span> <span class="pre">chisq(popt)/(M-N)</span></code></p>
+</dd>
+<dt><strong>check_finite</strong><span class="classifier">bool, optional</span></dt><dd><p>If True, check that the input arrays do not contain nans of infs,
+and raise a ValueError if they do. Setting this parameter to
+False may silently produce nonsensical results if the input arrays
+do contain nans. Default is True if <em class="xref py py-obj">nan_policy</em> is not specified
+explicitly and False otherwise.</p>
+</dd>
+<dt><strong>bounds</strong><span class="classifier">2-tuple of array_like or <a class="reference internal" href="https://docs.scipy.org/doc/scipy-1.15.2/reference/generated/scipy.optimize.Bounds.html#scipy.optimize.Bounds" title="scipy.optimize.Bounds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Bounds</span></code></a>, optional</span></dt><dd><p>Lower and upper bounds on parameters. Defaults to no bounds.
+There are two ways to specify the bounds:</p>
+<ul class="simple">
+<li><p>Instance of <a class="reference internal" href="https://docs.scipy.org/doc/scipy-1.15.2/reference/generated/scipy.optimize.Bounds.html#scipy.optimize.Bounds" title="scipy.optimize.Bounds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Bounds</span></code></a> class.</p></li>
+<li><p>2-tuple of array_like: Each element of the tuple must be either
+an array with the length equal to the number of parameters, or a
+scalar (in which case the bound is taken to be the same for all
+parameters). Use <code class="docutils literal notranslate"><span class="pre">np.inf</span></code> with an appropriate sign to disable
+bounds on all or some parameters.</p></li>
+</ul>
+</dd>
+<dt><strong>method</strong><span class="classifier">{‘lm’, ‘trf’, ‘dogbox’}, optional</span></dt><dd><p>Method to use for optimization. See <a class="reference internal" href="https://docs.scipy.org/doc/scipy-1.15.2/reference/generated/scipy.optimize.least_squares.html#scipy.optimize.least_squares" title="scipy.optimize.least_squares"><code class="xref py py-obj docutils literal notranslate"><span class="pre">least_squares</span></code></a> for more details.
+Default is ‘lm’ for unconstrained problems and ‘trf’ if <em class="xref py py-obj">bounds</em> are
+provided. The method ‘lm’ won’t work when the number of observations
+is less than the number of variables, use ‘trf’ or ‘dogbox’ in this
+case.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 0.17.</span></p>
+</div>
+</dd>
+<dt><strong>jac</strong><span class="classifier">callable, string or None, optional</span></dt><dd><p>Function with signature <code class="docutils literal notranslate"><span class="pre">jac(x,</span> <span class="pre">...)</span></code> which computes the Jacobian
+matrix of the model function with respect to parameters as a dense
+array_like structure. It will be scaled according to provided <em class="xref py py-obj">sigma</em>.
+If None (default), the Jacobian will be estimated numerically.
+String keywords for ‘trf’ and ‘dogbox’ methods can be used to select
+a finite difference scheme, see <a class="reference internal" href="https://docs.scipy.org/doc/scipy-1.15.2/reference/generated/scipy.optimize.least_squares.html#scipy.optimize.least_squares" title="scipy.optimize.least_squares"><code class="xref py py-obj docutils literal notranslate"><span class="pre">least_squares</span></code></a>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 0.18.</span></p>
+</div>
+</dd>
+<dt><strong>full_output</strong><span class="classifier">boolean, optional</span></dt><dd><p>If True, this function returns additional information: <em class="xref py py-obj">infodict</em>,
+<em class="xref py py-obj">mesg</em>, and <em class="xref py py-obj">ier</em>.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 1.9.</span></p>
+</div>
+</dd>
+<dt><strong>nan_policy</strong><span class="classifier">{‘raise’, ‘omit’, None}, optional</span></dt><dd><p>Defines how to handle when input contains nan.
+The following options are available (default is None):</p>
+<ul class="simple">
+<li><p>‘raise’: throws an error</p></li>
+<li><p>‘omit’: performs the calculations ignoring nan values</p></li>
+<li><p>None: no special handling of NaNs is performed
+(except what is done by check_finite); the behavior when NaNs
+are present is implementation-dependent and may change.</p></li>
+</ul>
+<p>Note that if this value is specified explicitly (not None),
+<em class="xref py py-obj">check_finite</em> will be set as False.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 1.11.</span></p>
+</div>
+</dd>
+<dt><strong>**kwargs</strong></dt><dd><p>Keyword arguments passed to <a class="reference internal" href="https://docs.scipy.org/doc/scipy-1.15.2/reference/generated/scipy.optimize.leastsq.html#scipy.optimize.leastsq" title="scipy.optimize.leastsq"><code class="xref py py-obj docutils literal notranslate"><span class="pre">leastsq</span></code></a> for <code class="docutils literal notranslate"><span class="pre">method='lm'</span></code> or
+<a class="reference internal" href="https://docs.scipy.org/doc/scipy-1.15.2/reference/generated/scipy.optimize.least_squares.html#scipy.optimize.least_squares" title="scipy.optimize.least_squares"><code class="xref py py-obj docutils literal notranslate"><span class="pre">least_squares</span></code></a> otherwise.</p>
+</dd>
+</dl>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><dl>
+<dt><strong>popt</strong><span class="classifier">array</span></dt><dd><p>Optimal values for the parameters so that the sum of the squared
+residuals of <code class="docutils literal notranslate"><span class="pre">f(xdata,</span> <span class="pre">*popt)</span> <span class="pre">-</span> <span class="pre">ydata</span></code> is minimized.</p>
+</dd>
+<dt><strong>pcov</strong><span class="classifier">2-D array</span></dt><dd><p>The estimated approximate covariance of popt. The diagonals provide
+the variance of the parameter estimate. To compute one standard
+deviation errors on the parameters, use
+<code class="docutils literal notranslate"><span class="pre">perr</span> <span class="pre">=</span> <span class="pre">np.sqrt(np.diag(pcov))</span></code>. Note that the relationship between
+<em class="xref py py-obj">cov</em> and parameter error estimates is derived based on a linear
+approximation to the model function around the optimum <a class="reference internal" href="#r765c0da07a13-1" id="id1">[1]</a>.
+When this approximation becomes inaccurate, <em class="xref py py-obj">cov</em> may not provide an
+accurate measure of uncertainty.</p>
+<p>How the <em class="xref py py-obj">sigma</em> parameter affects the estimated covariance
+depends on <em class="xref py py-obj">absolute_sigma</em> argument, as described above.</p>
+<p>If the Jacobian matrix at the solution doesn’t have a full rank, then
+‘lm’ method returns a matrix filled with <code class="docutils literal notranslate"><span class="pre">np.inf</span></code>, on the other hand
+‘trf’  and ‘dogbox’ methods use Moore-Penrose pseudoinverse to compute
+the covariance matrix. Covariance matrices with large condition numbers
+(e.g. computed with <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.linalg.cond.html#numpy.linalg.cond" title="(in NumPy v2.2)"><code class="xref py py-obj docutils literal notranslate"><span class="pre">numpy.linalg.cond</span></code></a>) may indicate that results are
+unreliable.</p>
+</dd>
+<dt><strong>infodict</strong><span class="classifier">dict (returned only if <em class="xref py py-obj">full_output</em> is True)</span></dt><dd><p>a dictionary of optional outputs with the keys:</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">nfev</span></code></dt><dd><p>The number of function calls. Methods ‘trf’ and ‘dogbox’ do not
+count function calls for numerical Jacobian approximation,
+as opposed to ‘lm’ method.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">fvec</span></code></dt><dd><p>The residual values evaluated at the solution, for a 1-D <em class="xref py py-obj">sigma</em>
+this is <code class="docutils literal notranslate"><span class="pre">(f(x,</span> <span class="pre">*popt)</span> <span class="pre">-</span> <span class="pre">ydata)/sigma</span></code>.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">fjac</span></code></dt><dd><p>A permutation of the R matrix of a QR
+factorization of the final approximate
+Jacobian matrix, stored column wise.
+Together with ipvt, the covariance of the
+estimate can be approximated.
+Method ‘lm’ only provides this information.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">ipvt</span></code></dt><dd><p>An integer array of length N which defines
+a permutation matrix, p, such that
+fjac*p = q*r, where r is upper triangular
+with diagonal elements of nonincreasing
+magnitude. Column j of p is column ipvt(j)
+of the identity matrix.
+Method ‘lm’ only provides this information.</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">qtf</span></code></dt><dd><p>The vector (transpose(q) * fvec).
+Method ‘lm’ only provides this information.</p>
+</dd>
+</dl>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 1.9.</span></p>
+</div>
+</dd>
+<dt><strong>mesg</strong><span class="classifier">str (returned only if <em class="xref py py-obj">full_output</em> is True)</span></dt><dd><p>A string message giving information about the solution.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 1.9.</span></p>
+</div>
+</dd>
+<dt><strong>ier</strong><span class="classifier">int (returned only if <em class="xref py py-obj">full_output</em> is True)</span></dt><dd><p>An integer flag. If it is equal to 1, 2, 3 or 4, the solution was
+found. Otherwise, the solution was not found. In either case, the
+optional output variable <em class="xref py py-obj">mesg</em> gives more information.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 1.9.</span></p>
+</div>
+</dd>
+</dl>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><dl class="simple">
+<dt>ValueError</dt><dd><p>if either <em class="xref py py-obj">ydata</em> or <em class="xref py py-obj">xdata</em> contain NaNs, or if incompatible options
+are used.</p>
+</dd>
+<dt>RuntimeError</dt><dd><p>if the least-squares minimization fails.</p>
+</dd>
+<dt>OptimizeWarning</dt><dd><p>if covariance of the parameters can not be estimated.</p>
+</dd>
+</dl>
+</dd>
+</dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<dl class="simple">
+<dt><a class="reference internal" href="https://docs.scipy.org/doc/scipy-1.15.2/reference/generated/scipy.optimize.least_squares.html#scipy.optimize.least_squares" title="scipy.optimize.least_squares"><code class="xref py py-obj docutils literal notranslate"><span class="pre">least_squares</span></code></a></dt><dd><p>Minimize the sum of squares of nonlinear functions.</p>
+</dd>
+<dt><a class="reference internal" href="https://docs.scipy.org/doc/scipy-1.15.2/reference/generated/scipy.stats.linregress.html#scipy.stats.linregress" title="scipy.stats.linregress"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scipy.stats.linregress</span></code></a></dt><dd><p>Calculate a linear least squares regression for two sets of measurements.</p>
+</dd>
+</dl>
+</div>
+<p class="rubric">Notes</p>
+<p>Users should ensure that inputs <em class="xref py py-obj">xdata</em>, <em class="xref py py-obj">ydata</em>, and the output of <em class="xref py py-obj">f</em>
+are <code class="docutils literal notranslate"><span class="pre">float64</span></code>, or else the optimization may return incorrect results.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">method='lm'</span></code>, the algorithm uses the Levenberg-Marquardt algorithm
+through <a class="reference internal" href="https://docs.scipy.org/doc/scipy-1.15.2/reference/generated/scipy.optimize.leastsq.html#scipy.optimize.leastsq" title="scipy.optimize.leastsq"><code class="xref py py-obj docutils literal notranslate"><span class="pre">leastsq</span></code></a>. Note that this algorithm can only deal with
+unconstrained problems.</p>
+<p>Box constraints can be handled by methods ‘trf’ and ‘dogbox’. Refer to
+the docstring of <a class="reference internal" href="https://docs.scipy.org/doc/scipy-1.15.2/reference/generated/scipy.optimize.least_squares.html#scipy.optimize.least_squares" title="scipy.optimize.least_squares"><code class="xref py py-obj docutils literal notranslate"><span class="pre">least_squares</span></code></a> for more information.</p>
+<p>Parameters to be fitted must have similar scale. Differences of multiple
+orders of magnitude can lead to incorrect results. For the ‘trf’ and
+‘dogbox’ methods, the <em class="xref py py-obj">x_scale</em> keyword argument can be used to scale
+the parameters.</p>
+<p class="rubric">References</p>
+<div role="list" class="citation-list">
+<div class="citation" id="r765c0da07a13-1" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">1</a><span class="fn-bracket">]</span></span>
+<p>K. Vugrin et al. Confidence region estimation techniques for nonlinear
+regression in groundwater flow: Three case studies. Water Resources
+Research, Vol. 43, W03423, <a class="reference external" href="https://doi.org/10.1029/2005WR004804">DOI:10.1029/2005WR004804</a></p>
+</div>
+</div>
+<p class="rubric">Examples</p>
+<div class="try_examples_outer_container docutils container" id="186ca2b3-d982-47a0-84ab-ee35f7a8bd93">
+<div class="try_examples_content docutils container">
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">matplotlib.pyplot</span> <span class="k">as</span> <span class="nn">plt</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">scipy.optimize</span> <span class="kn">import</span> <span class="n">curve_fit</span>
+</pre></div>
+</div>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span> <span class="nf">func</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">a</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">b</span> <span class="o">*</span> <span class="n">x</span><span class="p">)</span> <span class="o">+</span> <span class="n">c</span>
+</pre></div>
+</div>
+<p>Define the data to be fit with some noise:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">xdata</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="n">xdata</span><span class="p">,</span> <span class="mf">2.5</span><span class="p">,</span> <span class="mf">1.3</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">y_noise</span> <span class="o">=</span> <span class="mf">0.2</span> <span class="o">*</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">xdata</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">ydata</span> <span class="o">=</span> <span class="n">y</span> <span class="o">+</span> <span class="n">y_noise</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">xdata</span><span class="p">,</span> <span class="n">ydata</span><span class="p">,</span> <span class="s1">&#39;b-&#39;</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s1">&#39;data&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Fit for the parameters a, b, c of the function <em class="xref py py-obj">func</em>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">popt</span><span class="p">,</span> <span class="n">pcov</span> <span class="o">=</span> <span class="n">curve_fit</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">xdata</span><span class="p">,</span> <span class="n">ydata</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">popt</span>
+<span class="go">array([2.56274217, 1.37268521, 0.47427475])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">xdata</span><span class="p">,</span> <span class="n">func</span><span class="p">(</span><span class="n">xdata</span><span class="p">,</span> <span class="o">*</span><span class="n">popt</span><span class="p">),</span> <span class="s1">&#39;r-&#39;</span><span class="p">,</span>
+<span class="gp">... </span>         <span class="n">label</span><span class="o">=</span><span class="s1">&#39;fit: a=</span><span class="si">%5.3f</span><span class="s1">, b=</span><span class="si">%5.3f</span><span class="s1">, c=</span><span class="si">%5.3f</span><span class="s1">&#39;</span> <span class="o">%</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">popt</span><span class="p">))</span>
+</pre></div>
+</div>
+<p>Constrain the optimization to the region of <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;=</span> <span class="pre">a</span> <span class="pre">&lt;=</span> <span class="pre">3</span></code>,
+<code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;=</span> <span class="pre">b</span> <span class="pre">&lt;=</span> <span class="pre">1</span></code> and <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">&lt;=</span> <span class="pre">c</span> <span class="pre">&lt;=</span> <span class="pre">0.5</span></code>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">popt</span><span class="p">,</span> <span class="n">pcov</span> <span class="o">=</span> <span class="n">curve_fit</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">xdata</span><span class="p">,</span> <span class="n">ydata</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="p">[</span><span class="mf">3.</span><span class="p">,</span> <span class="mf">1.</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]))</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">popt</span>
+<span class="go">array([2.43736712, 1.        , 0.34463856])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">xdata</span><span class="p">,</span> <span class="n">func</span><span class="p">(</span><span class="n">xdata</span><span class="p">,</span> <span class="o">*</span><span class="n">popt</span><span class="p">),</span> <span class="s1">&#39;g--&#39;</span><span class="p">,</span>
+<span class="gp">... </span>         <span class="n">label</span><span class="o">=</span><span class="s1">&#39;fit: a=</span><span class="si">%5.3f</span><span class="s1">, b=</span><span class="si">%5.3f</span><span class="s1">, c=</span><span class="si">%5.3f</span><span class="s1">&#39;</span> <span class="o">%</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">popt</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s1">&#39;x&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s1">&#39;y&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">plt</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<figure class="align-default">
+<img alt="Example data with unconstrained and bounded exponential fits" class="plot-directive" width="465" height="288" src="data:image/png;base64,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" />
+</figure>
+<p>For reliable results, the model <em class="xref py py-obj">func</em> should not be overparametrized;
+redundant parameters can cause unreliable covariance matrices and, in some
+cases, poorer quality fits. As a quick check of whether the model may be
+overparameterized, calculate the condition number of the covariance matrix:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">cond</span><span class="p">(</span><span class="n">pcov</span><span class="p">)</span>
+<span class="go">34.571092161547405  # may vary</span>
+</pre></div>
+</div>
+<p>The value is small, so it does not raise much concern. If, however, we were
+to add a fourth parameter <code class="docutils literal notranslate"><span class="pre">d</span></code> to <em class="xref py py-obj">func</em> with the same effect as <code class="docutils literal notranslate"><span class="pre">a</span></code>:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span> <span class="nf">func2</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">,</span> <span class="n">c</span><span class="p">,</span> <span class="n">d</span><span class="p">):</span>
+<span class="gp">... </span>    <span class="k">return</span> <span class="n">a</span> <span class="o">*</span> <span class="n">d</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="n">b</span> <span class="o">*</span> <span class="n">x</span><span class="p">)</span> <span class="o">+</span> <span class="n">c</span>  <span class="c1"># a and d are redundant</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">popt</span><span class="p">,</span> <span class="n">pcov</span> <span class="o">=</span> <span class="n">curve_fit</span><span class="p">(</span><span class="n">func2</span><span class="p">,</span> <span class="n">xdata</span><span class="p">,</span> <span class="n">ydata</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">cond</span><span class="p">(</span><span class="n">pcov</span><span class="p">)</span>
+<span class="go">1.13250718925596e+32  # may vary</span>
+</pre></div>
+</div>
+<p>Such a large value is cause for concern. The diagonal elements of the
+covariance matrix, which is related to uncertainty of the fit, gives more
+information:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">np</span><span class="o">.</span><span class="n">diag</span><span class="p">(</span><span class="n">pcov</span><span class="p">)</span>
+<span class="go">array([1.48814742e+29, 3.78596560e-02, 5.39253738e-03, 2.76417220e+28])  # may vary</span>
+</pre></div>
+</div>
+<p>Note that the first and last terms are much larger than the other elements,
+suggesting that the optimal values of these parameters are ambiguous and
+that only one of these parameters is needed in the model.</p>
+<p>If the optimal parameters of <em class="xref py py-obj">f</em> differ by multiple orders of magnitude, the
+resulting fit can be inaccurate. Sometimes, <a class="reference internal" href="#scipy.optimize.curve_fit" title="scipy.optimize.curve_fit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">curve_fit</span></code></a> can fail to find any
+results:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ydata</span> <span class="o">=</span> <span class="n">func</span><span class="p">(</span><span class="n">xdata</span><span class="p">,</span> <span class="mi">500000</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="mi">15</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">try</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">popt</span><span class="p">,</span> <span class="n">pcov</span> <span class="o">=</span> <span class="n">curve_fit</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">xdata</span><span class="p">,</span> <span class="n">ydata</span><span class="p">,</span> <span class="n">method</span> <span class="o">=</span> <span class="s1">&#39;trf&#39;</span><span class="p">)</span>
+<span class="gp">... </span><span class="k">except</span> <span class="ne">RuntimeError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="nb">print</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+<span class="go">Optimal parameters not found: The maximum number of function evaluations is</span>
+<span class="go">exceeded.</span>
+</pre></div>
+</div>
+<p>If parameter scale is roughly known beforehand, it can be defined in
+<em class="xref py py-obj">x_scale</em> argument:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">popt</span><span class="p">,</span> <span class="n">pcov</span> <span class="o">=</span> <span class="n">curve_fit</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">xdata</span><span class="p">,</span> <span class="n">ydata</span><span class="p">,</span> <span class="n">method</span> <span class="o">=</span> <span class="s1">&#39;trf&#39;</span><span class="p">,</span>
+<span class="gp">... </span>                       <span class="n">x_scale</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1000</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">popt</span>
+<span class="go">array([5.00000000e+05, 1.00000000e-02, 1.49999999e+01])</span>
+</pre></div>
+</div>
+</div>
+</div>
+</dd></dl>
+
+</section>
+</article>
+</main>
+<footer><p>© Copyright 2008–2025, The SciPy community.</p></footer>
+</body>
+</html>
