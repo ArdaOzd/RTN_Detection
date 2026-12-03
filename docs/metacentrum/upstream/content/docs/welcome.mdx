@@ -1,0 +1,215 @@
+---
+title: MetaCentrum Documentation
+description: Free computing, storage and AI services for Czech academic research
+---
+
+import { Cards, Card } from 'fumadocs-ui/components/card';
+import { Feather, Fingerprint, Cpu, Database, MoveRight, Network, Cloudy, Container } from 'lucide-react'; 
+import Image from 'next/image';
+import BannerMeta from '@/public/img/meta/welcome/meta-docs-banner.jpg';
+import BannerCloud from '@/public/img/meta/welcome/icon-openstack.svg';
+import BannerElixir from '@/public/img/meta/welcome/elixir_logo.png';
+import BannerGalaxy from '@/public/img/meta/welcome/galaxy.png';
+import BannerGrid from '@/public/img/meta/welcome/icon-pbs.svg';
+import BannerJupyter from '@/public/img/meta/welcome/jupyter.png';
+import BannerKubernetes from '@/public/img/meta/welcome/icon-kubernetes.svg';
+import BannerOnDemand from '@/public/img/meta/welcome/ondemand.jpg';
+import {
+  UserPlus, Terminal, Rocket,
+  Monitor, NotebookPen, BrainCircuit, Workflow, Server, HardDrive, Package,
+  LifeBuoy, MessagesSquare, Activity, Newspaper, GraduationCap, Bot,
+} from 'lucide-react';
+
+MetaCentrum gives researchers at Czech academic institutions **free access to computing power**: 
+
+   * **HPC clusters (Grid)** (distributed HPC computing based on OpenPBS),
+   * **Cloud**, (Openstack cloud computing + CEPH), 
+   * **Kubernetes** (container platform),
+   * Ready-made tools such as **Jupyter**, **Galaxy**, and **OnDemand**, and
+   * LLM services
+
+## Services
+
+<Cards className="pt-4 grid-cols-1 gap-4 sm:grid-cols-3 *:flex *:flex-col [&>*>div:last-child]:flex [&>*>div:last-child]:grow [&>*>div:last-child]:flex-col">
+
+  <Card title="Cloud" icon={<Cloudy />}>
+    <Image src={BannerCloud} alt="OpenStack" className="not-prose mb-3 h-14 w-full object-contain" />
+    OpenStack cloud instances with object storage built on the CEPH storage system.
+
+    <a href="https://docs.platforms.cloud.e-infra.cz/en/docs" className="mt-auto pt-3 text-fd-primary flex items-center gap-2"><MoveRight />Cloud docs</a>
+  </Card>
+
+  <Card title="Kubernetes" icon={<Container />}>
+    <Image src={BannerKubernetes} alt="Kubernetes" className="not-prose mb-3 h-14 w-full object-contain" />
+    Container platform built on the robust Kubernetes orchestrator and utilizing Docker container images.
+
+    <a href="https://docs.cerit.io/en/docs/platform/overview" className="mt-auto pt-3 text-fd-primary flex items-center gap-2"><MoveRight />Kubernetes docs</a>
+  </Card>
+
+  <Card title="Grid" icon={<Network />}>
+    <Image src={BannerGrid} alt="OpenPBS" className="not-prose mb-3 h-14 w-full object-contain" />
+    Distributed HPC computing built on OpenPBS scheduler and NFS filesystem.
+
+    <a href="./computing/run-basic-job" className="mt-auto pt-3 text-fd-primary flex items-center gap-2"><MoveRight />Grid docs</a>
+  </Card>
+
+</Cards>
+
+<Cards className="pt-4 grid-cols-1 gap-4 sm:grid-cols-3 *:flex *:flex-col [&>*>div:last-child]:flex [&>*>div:last-child]:grow [&>*>div:last-child]:flex-col">
+
+  <Card title="Galaxy">
+    <Image src={BannerGalaxy} alt="Galaxy" className="not-prose mb-3 h-14 w-full object-contain" />
+    Web platform for accessible, reproducible, and transparent data analysis backed by MetaCentrum Grid.
+
+    <a href="./graphical/usegalaxy" className="mt-auto pt-3 text-fd-primary flex items-center gap-2"><MoveRight />Galaxy docs</a>
+  </Card>
+
+  <Card title="Elixir">
+    <Image src={BannerElixir} alt="ELIXIR Czech Republic" className="not-prose mb-3 h-14 w-full object-contain" />
+    Group for scientists with research objectives in fields of genomics, proteomics and other life sciences.
+
+    <a href="./access/elixir" className="mt-auto pt-3 text-fd-primary flex items-center gap-2"><MoveRight />Elixir docs</a>
+  </Card>
+
+  <Card title="OnDemand">
+    <Image src={BannerOnDemand} alt="Open OnDemand" className="not-prose mb-3 h-14 w-full object-contain" />
+    Browser-based graphical access to MetaCentrum Grid and Cloud.
+
+    <a href="./graphical/ondemand" className="mt-auto pt-3 text-fd-primary flex items-center gap-2"><MoveRight />OnDemand docs</a>
+  </Card>
+
+</Cards>
+
+
+
+<Callout type="info" title="Publishing results computed here?">
+Please include the [acknowledgement formula](../docs/access/account) in your publications. It supports the future funding of the infrastructure.
+</Callout>
+
+
+
+## New here? Start in three steps
+
+<Cards className="grid-cols-1 gap-4 sm:grid-cols-3">
+
+  <Card title="1. Get an account" icon={<UserPlus />} href="./access/account">
+    Register with your university or institute identity. Applications are approved within a few working days.
+  </Card>
+
+  <Card title="2. Log in" icon={<Terminal />} href="./access/log-in">
+    Connect to a frontend over SSH, or skip the terminal and use OnDemand in your browser.
+  </Card>
+
+  <Card title="3. Run your first job" icon={<Rocket />} href="./computing/run-basic-job">
+    A step-by-step tutorial: upload data, write a batch script, submit it and collect the results.
+  </Card>
+
+</Cards>
+
+
+
+## What do you want to do?
+
+<Cards className="grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+  <Card title="Run batch jobs on HPC clusters" icon={<Cpu />} href="./computing/run-basic-job">
+    **Grid.** Submit scripts to the OpenPBS scheduler and compute on CPUs or GPUs with hundreds of preinstalled software modules.
+  </Card>
+
+  <Card title="Work with graphical apps in a browser" icon={<Monitor />} href="./graphical/ondemand">
+    **OnDemand** with integrated Matlab, RStudio, Jupyter and more.
+  </Card>
+
+  <Card title="Use Jupyter notebooks" icon={<NotebookPen />} href="./software/sw-list/jupyter">
+    **JupyterHub.** Prebuilt images for Python, R, PyTorch and TensorFlow, some with a built-in AI assistant.
+  </Card>
+
+  <Card title="Chat with locally hosted AI models" icon={<BrainCircuit />} href="https://docs.cerit.io/en/docs/ai-as-a-service/introduction">
+    **AI as a Service.** Open LLMs through a web chat or an API. Your data stays inside the academic infrastructure.
+  </Card>
+
+  <Card title="Analyse data without coding" icon={<Workflow />} href="./graphical/usegalaxy">
+    **Galaxy.** Reproducible workflows built from thousands of tools, popular in bioinformatics and beyond.
+  </Card>
+
+  <Card title="Run your own virtual machine" icon={<Server />} href="https://docs.platforms.cloud.e-infra.cz/en/docs">
+    **Cloud.** OpenStack instances with root access, plus object storage built on Ceph.
+  </Card>
+
+  <Card title="Deploy containers and web apps" icon={<Container />} href="https://docs.cerit.io/en/docs/platform/overview">
+    **Kubernetes.** Run Docker images at scale or pick a ready-to-run application from the catalog.
+  </Card>
+
+  <Card title="Store, move and share data" icon={<HardDrive />} href="./data/types-of-storage">
+    **Storage.** Home and scratch directories, large-data transfers, group sharing and quotas.
+  </Card>
+
+  <Card title="Find or install software" icon={<Package />} href="./software/alphabet">
+    **Software.** Browse the module list, run containers, or install your own tools.
+  </Card>
+
+</Cards>
+
+Working in the life sciences? [ELIXIR CZ](./access/elixir) members get additional resources and tools.
+
+## Help and updates
+
+<Cards className="grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+
+  <Card title="User support" icon={<LifeBuoy />} href="./support">
+    E-mail the support team on working days between 9 a.m. and 5 p.m. We answer in English, Czech and Slovak.
+  </Card>
+
+  <Card title="FAQs" icon={<MessagesSquare />} href="./support/faqs">
+    Quick fixes for the most common login, job and storage problems.
+  </Card>
+
+  <Card title="Outages" icon={<Activity />} href="https://metavo.metacentrum.cz/en/news/outages.jsp">
+    Planned maintenance and current incidents.
+  </Card>
+
+  <Card title="News" icon={<Newspaper />} href="https://metavo.metacentrum.cz/en/news/news.jsp">
+    New hardware, software and features.
+  </Card>
+
+  <Card title="Tutorials" icon={<GraduationCap />} href="./tutorials">
+    Webinars, hands-on courses and a PBS cheatsheet.
+  </Card>
+
+  <Card title="AI chat assistant" icon={<Bot />} href="./tutorials/chat-help">
+    Ask the documentation a question, or paste an error message and get troubleshooting help.
+  </Card>
+
+</Cards>
+
+<Callout type="info" title="Publishing results computed here?">
+  Please include the acknowledgement formula from the [Terms and conditions](./access/terms) in your publications. It supports the future funding of the infrastructure and improves your priority in the fairshare system.
+</Callout>
+
+## About MetaCentrum
+
+
+[MetaCentrum](https://metavo.metacentrum.cz) is a virtual organization within the national e-INFRA CZ research infrastructure. Its platforms and services are operated jointly by [CESNET](https://www.cesnet.cz/en) and [CERIT-SC](https://www.cerit-sc.cz/).
+
+<Image src={BannerMeta} alt="MetaCentrum layers: hardware, infrastructure (OpenPBS, Kubernetes, OpenStack), platforms (Galaxy, Jupyter, OnDemand) and interactive applications" width="1200" height="710" />
+
+<center>
+<iframe 
+  width="560" 
+  height="315" 
+  src="https://www.youtube-nocookie.com/embed/m_X7faF70LA?si=T17pKjpH_85HbtDq" 
+  title="YouTube video player" 
+  frameborder="0" 
+  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+  allowfullscreen>
+</iframe>
+</center>
+
+---
+
+## Reference
+
+Background articles about the service appear on the [e-INFRA CZ blog](https://blog.e-infra.cz/). 
+
+You can also ask the "Ask AI" assistant built into this documentation.
+

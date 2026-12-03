@@ -1,0 +1,231 @@
+---
+title: News
+keywords: News, MetaCentrum, Grid computing
+---
+
+import { MoveRight } from 'lucide-react'; 
+
+Welcome to the MetaCentrum **Grid Computing News**.
+
+<a href="https://docs.cerit-sc.cz/en/docs/news" className="text-fd-primary flex items-center gap-2"><MoveRight />Kubernetes News</a>
+<a href="https://metavo.metacentrum.cz/en/news/outages.jsp" className="text-fd-primary flex items-center gap-2"><MoveRight />MetaCentrum outages</a>
+
+
+## 16/10/2026
+### Introducing multijob scratch
+
+**Multijob scratch** lets you reuse temporary data across multiple jobs without
+copying it for every run. Choose the storage that suits your workload:
+
+- **Fast scratch** (`multijob=brno` or `multijob=plzen`): high-speed storage for
+  data-intensive jobs running on Brno or Plzeň nodes.
+- **Global scratch** (`multijob=global`): slower storage accessible from every
+  MetaCentrum compute node, suitable for shared files and job pipelines.
+
+Create your project directory once in
+`/scratch/multijob-{brno|plzen|global}/$USER/` and point your jobs to it.
+
+**Multijob scratch is semi-temporary storage.** Transfer final results to regular
+storage and delete your scratch files when your project is complete. 
+
+For examples and guidance, see the
+[scratch storage documentation](../docs/computing/infrastructure/scratch-storages).
+
+
+## 01/09/2026
+### Important security change: Tightening access rights to home directories
+
+Starting **October 5th**, home directories will be accessible only to their
+owners. Permissions for groups and other users will be removed with
+`chmod go-rwx /home/*`. New accounts will use this setting automatically.
+
+To continue sharing files, use `share-dir-nfsfacl` to grant access to specific
+users or groups. Please configure the required permissions as soon as possible.
+
+See [Data sharing using ACL](../docs/data/data-sharing#sharing-with-acl-usage)
+or contact user support for help.
+
+
+## 28/06/2026
+### New my.MetaCentrum.cz job monitoring application
+
+We would like to inform about a significant update to our computing job management and monitoring tools. The existing monitoring application, PBSmon, has been replaced by a modern web application, my.MetaCentrum, available at [my.metacentrum.cz](my.metacentrum.cz).
+This version brings a clearer user interface reflecting current security and legislative standards.
+
+![pic](/img/meta/computing/mymeta-machines.png)
+
+#### Enhanced Personal Data Protection
+
+In connection with the migration to the new platform and strict adherence to personal data protection regulations (GDPR), the scope of displayed information has been adjusted. For this reason, certain sections and details that you may be familiar with from the previous version of PBSmon are not accessible in the my.MetaCentrum application. 
+[See Documentation](../docs/computing/my-metacentrum) 
+
+
+
+## 2/06/2026
+### New version of Alphafind
+
+CERIT-SC has launched the second generation of [AlphaFind](https://alphafind.ics.muni.cz)! This fast and reliable tool for discovering similar protein structures combines massive datasets with advanced machine learning and high-performance computing power. The service is fully and freely available to the wider scientific community.
+![AlpaFind logo](/img/meta/software/alphafind_logo.png)
+
+AlphaFind v2 is a search engine for protein similarity in the complete (214-million) AlphaFold (v4) and TED (365-million) databases. It allows search at the protein-chain level, with residue-level pLDDT masking at fixed thresholds (70, 80, 90) to limit comparison to stable regions, and enables searches across the database of TED domains in a single-domain or multi-domain search mode that combines all domain matches within a single score.
+
+The search works by fast approximate similarity search on vector embeddings of protein chains and domains followed by the search refinement using TM-Score on raw CIF files.
+
+Results can be downloaded in CSV format, shared via a permanent link, or used to launch a new analysis directly from the results table. This facilitates seamless integration into subsequent research pipelines.
+
+
+## 07/05/2026
+### COMPLETED: Skirit Frontend Upgrade and Introduction of "Lite" Version
+
+A significant upgrade of the skirit frontend to new hardware has been completed. Simultaneously, a lightweight version, skirit-lite, is now available.
+
+**New skirit frontend: Full performance on new HW**
+
+The main frontend `skirit.metacentrum.cz` (alias `skirit.ics.muni.cz`, `skirit.grid.cesnet.cz`) is now running on new, more powerful hardware. This is the primary address we recommend using for all new connections.
+
+**New skirit-lite frontend for lightweight tasks**
+
+The original hardware of the skirit frontend is not being retired but is changing its role. Under the new name `skirit-lite.metacentrum.cz`, it will serve as a "light" frontend (alias `skirit-lite.ics.muni.cz`).
+
+* When to use **skirit-Lite**? It is ideal for quick job management, script editing, or checking the status of calculations.
+* When to use **skirit**? Use it for more demanding interactive work and operations requiring higher computing power on the frontend itself.
+
+**Important migration information**
+
+**SSH key changes**: In connection with the renaming and hardware replacement, your SSH client may warn you about a change in fingerprints (host keys). This is expected behavior in this case. You can verify the list of [SSH keys in the documentation](../docs/access/security/connect-auth)
+
+## 23/04/2026
+### PBS cheatsheet for MetaCentrum users
+A new, succinct PBS cheat sheet is out! Check out the [Tutorials](./tutorials#general) or download it directly from [this link](/img/meta/tutorials/PBS_cheatsheet.pdf).
+![PBS pdf](/img/meta/tutorials/PBS_cheatsheet_view.png)
+
+## 31/03/2026
+### New Clusters in MetaCentrum: Infrastructure Expansion with CESNET and CERIT-SC Resources
+
+New computing clusters owned by CESNET and CERIT-SC have been integrated into the MetaCentrum infrastructure. This hardware update increases CPU and GPU capacity.
+
+1. Owner: CESNET (hildor[1-20].metacentrum.cz, deimos[1-13].meta.zcu.cz, haldan[1-15].metacentrum.cz), České Budějovice, Plzeň, Brno (48 nodes / 6 144 CPU cores)
+
+2. Owner: CERIT-SC (grogu[1-3].cerit-sc.cz, grogu[4-8].cerit-sc.cz), Brno (8 nodes / 768 CPU cores / 12 GPUs)
+
+Link: [MetaCentrum Hardware List](https://my.metacentrum.cz/machines)
+
+
+
+## 24/03/2026
+### Skirit Frontend Upgrade and Introduction of "Lite" Version
+As part of our ongoing infrastructure improvements at MetaCentrum, we have completed a major upgrade of the Skirit frontend. To ensure a more stable and powerful environment for your work, we are migrating to new hardware and introducing a specialized lightweight version.
+ 
+**New Skirit: Full Power on New Hardware**
+
+The main frontend `skirit.metacentrum.cz` (alias `skirit.grid.cesnet.cz`) is now running on brand-new, high-performance hardware. This is the primary address we recommend for all new sessions.
+ 
+**New Skirit-Lite for Lightweight Tasks**
+
+The original Skirit hardware is not retiring; instead, it is transitioning into a new role. Under the new hostname skirit-lite.metacentrum.cz, it will serve as a "lightweight" frontend.
+
+* When to use Skirit-Lite? Ideal for quick job management, script editing, or checking job status.
+* When to use Standard Skirit? Recommended for demanding interactive work and operations requiring higher computational power directly on the frontend.
+
+**Important Migration Details**
+
+* SSH Key Changes: Due to the hardware swap and renaming, your SSH client may warn you about changed host keys. This is expected behavior in this case.
+* The work on the frontends will otherwise remain unchanged for users, and home directories will be preserved without any changes. 
+
+
+## 09/02/2026
+### Encryption for Interactive Jobs
+Starting this week, we are enabling encryption for interactive jobs. This brings two important changes:
+* **Kerberos ticket renew**: If you do not have a valid ticket when connecting to a job, you will be prompted to renew it.
+* **3-hour limit**: You must connect to your interactive job within 3 hours of its start, or it will be automatically cancelled.
+
+## 20/01/2026
+### Your Opinion Matters: Evaluate e-INFRA CZ Services
+Are you computing with us? We want to hear from you.
+
+To ensure our computing and cloud services continue to meet the demands of your research, we need your input. 
+Your feedback is crucial for our strategic planning. It helps us identify exactly which aspects of our infrastructure—from job scheduling to storage availability—need improvement or expansion.
+
+If you have already completed the survey, thank you very much for your feedback.
+
+* **Privacy & Reward**: The survey is anonymous by default. However, if you choose to provide your login, we will credit your MetaCenter account with the equivalent of **0.5** publications as a thank you for your time.
+* **Deadline**: Please submit your responses by **14 February 2026**.
+* **Link**: [User Satisfaction Survey EN](https://survey.eosc.cz/einfra2025en?utm_source=docs&utm_campaign=metacentrum), [User Satisfaction Survey CZ](https://survey.eosc.cz/einfra2025?utm_source=docs&utm_campaign=metacentrum)
+
+
+## 09/01/2025
+### New Clusters in MetaCentrum: Infrastructure Expansion with CESNET and ZČU Resources
+
+New computing clusters owned by CESNET and the University of West Bohemia (ZČU) have been integrated into the MetaCentrum infrastructure. This hardware update increases CPU and GPU capacity and adds a new SMP node with high shared memory.
+
+
+1. **Cluster Adan (CESNET)** `adan[1-48].grid.cesnet.cz` (6,144 CPUs)
+
+This cluster replaces the previous Adan hardware. It consists of 48 nodes designed for CPU-based calculations (no GPU acceleration).
+
+2. **Cluster Alfrid (ZČU)** `alfrid[1-9].meta.zcu.cz` (1,152 CPUs, 24x GPU)
+
+The Alfrid cluster has been updated with 8 GPU nodes (2x NVIDIA L40 or 4x NVIDIA L40S) and 1 SMP node with 4.5 TB RAM and 128 CPUs.
+
+Link: [MetaCentrum Hardware List](https://my.metacentrum.cz/machines)
+
+
+## 06/10/2025
+### Presentations and video from the High-Performance Computing Seminar available
+
+On Thursday, October 2, 2025, the **MetaCentrum 2025 High-Performance Computing Seminar** took place at the Lávka Club in Prague, with more than 90 participants attending in person and another 40 joining online.
+
+The program focused on data processing and storage, security, working with containers and the cloud, as well as the use of AI models on the MetaCentrum and CERIT-SC infrastructure. Experiences were shared not only by experts from CESNET and CERIT-SC, but also by users from research groups at Masaryk University and Charles University.
+
+The seminar presentations are available on the [event page](https://metavo.metacentrum.cz/en/seminars/Seminar2025/index.html). The same link hosts a video recording of the seminar.
+
+
+## 06/10/2025
+
+### New Stable AI Models
+
+The AI models DeepSeek R1 0528, Qwen3‑Coder‑480B, and GPT‑OSS‑120B are publicly available through the [https://chat.ai.e-infra.cz](https://chat.ai.e-infra.cz) service.
+
+## 19/08/2025
+
+### New GPU Cluster in MetaCentrum
+
+We are pleased to announce that a new computing cluster fobos.meta.zcu.cz has been successfully integrated into the MetaCentrum infrastructure.
+Cluster Specification:
+
+    * Number of nodes: 20
+    * Total CPU cores: 1920
+    * Configuration of each node:
+       * CPU: 2x AMD EPYC 9454 2.75GHz 48-core 290W Processor
+       * RAM: 768 GiB
+       * GPU: 4x NVIDIA L40S 48GB
+       * Disk: 4x 3.84 TB NVMe
+       * Network: Ethernet 100Gbit/s, InfiniBand 200Gbit/s
+       * Power (SPECrate 2017_fp_base): 1160
+    * Owner: CESNET
+
+Access to Computing Resources: The cluster is available in regular queues.
+A complete list of available computing servers can be found here: [https://my.metacentrum.cz/machines](https://my.metacentrum.cz/machines)
+
+## 08/08/2025
+
+### BeeGFS: Fast Shared Scratch
+
+We're pleased to announce the availability of a new fast shared scratch using the parallel distributed file system **BeeGFS on our bee.cerit-sc.cz cluster**. This new resource, available as 'scratch_shared', is specifically designed for high-performance computing (HPC) needs and offers several advantages for data-intensive and compute-intensive applications.
+
+**BeeGFS is ideal for demanding jobs that require:** 
+* Working with large files or a huge number of small files
+* Utilizing many threads or processes that read or write in parallel
+* Spanning multiple compute nodes
+* Sequential computations with intermediate results 
+
+**Typical Use Cases:**
+* High-Performance Computing (HPC) – BeeGFS is designed to efficiently handle large files and parallel input/output operations, making it an ideal choice for scientific computing workloads.
+* Machine Learning and AI – With BeeGFS, you can train machine learning models faster by accessing large volumes of data with high-throughput and low-latency.
+* Simulations, Rendering, Genomics, and Big Data Research – BeeGFS is perfect for handling massive datasets, such as those found in 3D rendering, complex simulations, genomic sequencing, and big data research.
+ 
+**More Information:**
+* Blog post: https://blog.e-infra.cz/blog/beegfs/
+* [Documentation](./computing/infrastructure/scratch-storages#shared-scratch-on-cluster-beecerit-sccz)
+
+ 

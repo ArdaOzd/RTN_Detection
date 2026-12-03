@@ -1,0 +1,13 @@
+{
+  "title": "Grid computing",
+  "pages": [
+    "run-basic-job",
+    "advanced",
+    "my-metacentrum",
+    "jobs",
+    "infrastructure",
+    "resources",
+    "gpu-comput",
+    "parallel-comput"
+  ]
+}
