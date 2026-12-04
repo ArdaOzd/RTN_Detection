@@ -13,6 +13,10 @@ The table gives logical file sizes. Directory counts include the input root. Fil
 
 Both trees are ordinary directories on the same BeeGFS mount. The recursive walk found zero symlinks, zero inventory errors, and no other file extensions.
 
+On December 4, 2026 at 10:46 UTC, Slurm job `3340397` matched all 219,917 live FITS paths to the active crop manifests, with zero missing paths or duplicates. It found no non-image files, including `.head` sidecars, and no special filesystem entries. Every C4 directory contains a FITS file among its descendants.
+
+C5 has four empty directories that the image manifests do not cover. They are `.ipynb_checkpoints`, `dark_0.1/.ipynb_checkpoints`, `dark_1/.ipynb_checkpoints`, and `dark_temp_-10_1/.ipynb_checkpoints`. These directories are the only hidden entries in either tree.
+
 | Tree and extension | Files | Bytes | Min bytes | Median bytes | Max bytes |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | C4 `.fits` | 205,939 | 3,231,802,955,520 | 1,365,120 | 12,168,000 | 272,638,080 |
