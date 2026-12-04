@@ -246,7 +246,7 @@ def equal_pixels(first, second, np):
     return first.dtype == second.dtype and np.array_equal(first.view(np.uint8), second.view(np.uint8))
 
 
-def verify_output(destination, index, input_hdu, windows, cards, source_hdus, fits, np, pixels):
+def verify_output(destination, index, input_hdu, windows, cards, source_hdus, fits, np, pixels=False, checksums=False):
     with read_fits(destination, fits) as output_hdus:
         if len(output_hdus) != len(source_hdus):
             raise ValueError("Output HDU count differs from source")
@@ -281,7 +281,7 @@ def verify_output(destination, index, input_hdu, windows, cards, source_hdus, fi
                 if not equal_pixels(crop_data(input_hdu, window, fits), output.data[output_y:output_y + height], np):
                     raise ValueError(f"Output pixels at row {output_y + 1} differ from their source quadrant")
                 output_y += height
-    if pixels:
+    if pixels or checksums:
         with fits.open(destination, disable_image_compression=True, do_not_scale_image_data=True) as stored:
             for hdu in stored:
                 if hdu.verify_checksum() != 1 or hdu.verify_datasum() != 1:
@@ -310,7 +310,7 @@ def handle_file(args, source, destination, fits, np):
         windows = crop_windows(args.camera, hdu.shape)
         cards = crop_cards(hdu.shape, windows, source_stat)
         if destination.is_symlink() or destination.exists() or args.command == "verify":
-            verify_output(destination, index, hdu, windows, cards, hdus, fits, np, args.pixels)
+            verify_output(destination, index, hdu, windows, cards, hdus, fits, np, args.pixels, args.checksums)
             return "verified" if args.command == "verify" else "skipped"
         hdus[index] = make_crop(hdu, windows, cards, fits, np)
         current = source.stat()
@@ -321,7 +321,7 @@ def handle_file(args, source, destination, fits, np):
         try:
             publish(hdus, destination)
         except FileExistsError:
-            verify_output(destination, index, hdu, windows, cards, hdus, fits, np, False)
+            verify_output(destination, index, hdu, windows, cards, hdus, fits, np)
             return "skipped"
         return "written"
 
@@ -330,24 +330,38 @@ def process(args, manifest):
     import numpy as np
     from astropy.io import fits
 
-    source = Path(manifest["config"][args.camera])
-    output = Path(manifest["config"]["output"])
+    source = args.source_root.resolve() if args.source_root else Path(manifest["config"][args.camera])
+    output = args.output_root.resolve() if args.output_root else Path(manifest["config"]["output"])
+    if not source.is_dir():
+        raise FileNotFoundError(f"Missing source directory: {source}")
+    if output.is_relative_to(source) or source.is_relative_to(output):
+        raise ValueError(f"Output and source must not overlap: {output} and {source}")
+
     totals = dict(written=0, skipped=0, verified=0, failed=0, output_bytes=0)
     started = perf_counter()
     for count, relative in enumerate(selected_paths(args, manifest), 1):
         destination = dataset_destination(output, args.camera, relative)
         try:
             result = handle_file(args, source / relative, destination, fits, np)
-            totals[result] += 1
             totals["output_bytes"] += destination.stat().st_size
+            totals[result] += 1
         except Exception as error:
             totals["failed"] += 1
             print(f"{args.camera} {relative}: {error}", file=sys.stderr, flush=True)
         if count % 100 == 0:
             print(f"{args.camera} {args.phase}: {count} files checked", file=sys.stderr, flush=True)
-    emit(dict(totals, camera=args.camera, phase=args.phase, batch=args.batch,
-              command=args.command, elapsed_seconds=round(perf_counter() - started, 3)))
-    return int(totals["failed"] > 0)
+    expected = manifest["cameras"][args.camera]["files"]
+    if args.phase == "pilot":
+        expected = PILOT_SIZE
+    elif args.batch is not None:
+        batch_size = manifest["config"]["batch_size"]
+        expected = min(batch_size, expected - args.batch * batch_size)
+    visited = sum(totals[status] for status in ("written", "skipped", "verified", "failed"))
+    emit(dict(totals, camera=args.camera, phase=args.phase, batch=args.batch, visited=visited,
+              expected=expected, command=args.command, elapsed_seconds=round(perf_counter() - started, 3)))
+    if visited != expected:
+        print(f"Manifest yielded {visited} paths, expected {expected}", file=sys.stderr, flush=True)
+    return int(totals["failed"] > 0 or visited != expected)
 
 
 def main():
@@ -359,15 +373,21 @@ def main():
     setup.add_argument("--output-root", required=True, type=Path)
     setup.add_argument("--run-dir", required=True, type=Path)
     setup.add_argument("--batch-size", type=int, default=1000)
-    for action in ("process", "verify"):
+    for action in ("process", "verify", "paths"):
         command = commands.add_parser(action)
         command.add_argument("--run-dir", required=True, type=Path)
         command.add_argument("--camera", choices=CAMERAS, required=True)
         command.add_argument("--phase", choices=("pilot", "full"), required=True)
         command.add_argument("--batch", type=int, help="Zero-based full batch index (default: all)")
-        command.set_defaults(pixels=False)
+        if action == "paths":
+            command.add_argument("--null", action="store_true", help="Print NUL-terminated source-relative paths")
+            continue
+        command.add_argument("--source-root", type=Path, help="Override the selected camera root for staged inputs")
+        command.add_argument("--output-root", type=Path, help="Override the output root for staged results")
+        command.set_defaults(pixels=False, checksums=False)
         if action == "verify":
             command.add_argument("--pixels", action="store_true", help="Validate all raw pixels and FITS checksums")
+            command.add_argument("--checksums", action="store_true", help="Validate physical FITS checksums")
     args = parser.parse_args()
     if args.command == "prepare":
         if args.batch_size < 1:
@@ -377,6 +397,11 @@ def main():
         emit(prepare(config, args.run_dir))
         return 0
     manifest = json.loads((args.run_dir / "manifest.json").read_text())
+    if args.command == "paths":
+        separator = b"\0" if args.null else b"\n"
+        for path in selected_paths(args, manifest):
+            sys.stdout.buffer.write(os.fsencode(path) + separator)
+        return 0
     return process(args, manifest)
 
 

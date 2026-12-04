@@ -1,0 +1,39 @@
+#!/bin/bash
+#PBS -N rtn_crop_1q
+#PBS -j oe
+#PBS -l select=1:ncpus=1:mem=2gb
+
+set -euo pipefail
+
+: "${RTN_PYTHON:?Set RTN_PYTHON to the absolute path of Python with Astropy and NumPy}"
+: "${RTN_SCRIPT:?Set RTN_SCRIPT to the absolute path of crop_first_quadrant.py}"
+: "${RTN_RUN_DIR:?Set RTN_RUN_DIR to the absolute path of the prepared manifest directory}"
+: "${RTN_CAMERA:?Set RTN_CAMERA to c4 or c5}"
+
+batch=${PBS_ARRAY_INDEX:-${RTN_BATCH:-}}
+if [[ ! "$batch" =~ ^[0-9]+$ ]]; then
+    printf 'Supply a zero-based PBS array index or set RTN_BATCH for a single job.\n' >&2
+    exit 2
+fi
+
+for path in "$RTN_PYTHON" "$RTN_SCRIPT" "$RTN_RUN_DIR" \
+    "${RTN_SOURCE_ROOT:-/}" "${RTN_OUTPUT_ROOT:-/}"; do
+    if [[ "$path" != /* ]]; then
+        printf 'Use an absolute RTN path, received %s\n' "$path" >&2
+        exit 2
+    fi
+done
+
+# Each subjob runs a single crop or verification process at a time.
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+
+crop_args=(--run-dir "$RTN_RUN_DIR" --camera "$RTN_CAMERA" --phase full --batch "$batch")
+if [[ -n "${RTN_SOURCE_ROOT:-}" ]]; then
+    crop_args+=(--source-root "$RTN_SOURCE_ROOT")
+fi
+if [[ -n "${RTN_OUTPUT_ROOT:-}" ]]; then
+    crop_args+=(--output-root "$RTN_OUTPUT_ROOT")
+fi
+
+"$RTN_PYTHON" "$RTN_SCRIPT" process "${crop_args[@]}"
+exec "$RTN_PYTHON" "$RTN_SCRIPT" verify "${crop_args[@]}" --checksums
