@@ -1,0 +1,44 @@
+# RTN project memory
+
+## Repository map
+
+- RTN detects and characterizes random telegraph noise in sCMOS sensors. The [C4 analysis notebook](C4_RTN_analysis.ipynb) and [C5 analysis notebook](C5_RTN_analysis.ipynb) contain saved results. To rerun them as saved, set `base` to directories of original frames. Both use `*.fits` and assume full-frame geometry. [Notebook setup](docs/metacentrum/README.md#before-running-rtn)
+- The [paper](papers/2505.24540.pdf) and [index of its 17 references](<paper references/README.md>) describe the original research. The [repository graph](graphify-out/graph.html) maps relationships in the November 24, 2026 snapshot.
+- The [quadrant crop script](scripts/crop_first_quadrant.py) prepares camera manifests and processes and verifies images. The [PBS wrapper](scripts/crop_first_quadrant.pbs) runs one batch per job or subjob and checks FITS checksums. The [layout audit](scripts/verify_crop_layout.py) verifies the directory and companion-file mapping. Use `--phase full --publish-list` to publish the processed image list after a successful audit. A full layout audit expects readable source and output roots from the prepared manifest.
+
+## Hosts and schedulers
+
+RTN host observations as of 2026-12-05. Check live resources and limits before sizing a job or transfer.
+
+| System | Access and role | Scheduler and storage |
+| --- | --- | --- |
+| Phoebe (CEICO/FZU) | `ssh phoebe` uses `ozdogru@phoebe.fzu.cz` and landed on `login1.phoebe.lan`. Home of the original C4 and C5 acquisitions. | Slurm for compute. Use `sinfo`, `sbatch`, `squeue`, and `sacct`. Run large scans on a compute node. Camera directories are on BeeGFS. [Phoebe inventory](docs/phoebe-camera-inventory.md) |
+| FEL (CTU) | `ssh fel` from the Mac uses the FEL VPN and connects as `ozdogard` to `13137-p3d85f2.feld.cvut.cz`. Home of the working first-quadrant dataset. | OpenPBS 23.06.06 on a single login and execution node. AMD Ryzen 7 9700X with 8 cores and 16 threads, about 60.4 GiB RAM visible to Linux, and one NVIDIA GeForce RTX 4090. `/mnt/data` is Btrfs on `/dev/md0[/@data]`, about 15 TiB total. |
+| MetaCentrum (national grid) | MetaCentrum has its own accounts and frontends. The FZU frontend is `metafzu.metacentrum.cz`, with home storage on `/storage/praha1`. The 2026-12-05 documentation check left account login and job submission unverified. | OpenPBS on the grid, with frontend-specific homes under `/storage`. Check the account, frontend, volumes, and queues before use. The local guide includes an offline copy of the official documentation. [MetaCentrum guide](docs/metacentrum/README.md) · [Access and storage](docs/metacentrum/access-and-storage.md) |
+
+Phoebe's `cpu` partition listed 17 nodes with 128 configured Slurm CPUs and about 503 GiB configured RAM per node, including `n4`, which ran the crop audit. Its `gpu` partition listed two other nodes with eight A100 GPUs each. These are Slurm inventory observations from `sinfo` and `scontrol`. Access depends on the account and partition. [Phoebe hardware](https://hpc.ceico.cz/systems/phoebe/infrastructure/) · [CEICO Slurm guide](https://hpc.ceico.cz/compute/)
+
+On FEL, use `/opt/pbs/bin` for `qsub`, `qstat`, `qdel`, and `pbsnodes`, or add it to the shell's `PATH`. Reuse the portable command syntax in the PBS guide and resolve resources and scratch paths on FEL itself. `/opt/pbs/bin/qstat -Qf cpuq workq` and `/opt/pbs/bin/pbsnodes -a` show the live setup. On MetaCentrum, omit `-q` for ordinary jobs to use the grid's routing queue. [PBS job guide](docs/metacentrum/jobs.md)
+
+On FEL, submit CPU-only work with `qsub -q cpuq`. Use `workq` for GPU requests. The live checks showed a limit of 14 CPUs and 48 hours in `cpuq` and eight CPUs, one GPU, and four hours in `workq`. Both queues reported a `64gb` memory limit and defaults of one CPU, `1gb` of memory, and one hour. The default queue was `workq`, which also requested one GPU by default. During the migration, a second `cpuq` job for `ozdogard` waited on the per-user running-job limit while a `workq` job could run concurrently.
+
+## Camera data
+
+The original directories remain in Phoebe's BeeGFS home. First-quadrant crops live on FEL as of 2026-12-05.
+
+| Camera | Phoebe original root | FEL crop root, relative to `/mnt/data/ozdogard/images_1q` | FITS count | Original bytes | Crop bytes |
+| --- | --- | --- | ---: | ---: | ---: |
+| C4 | `/home/ozdogru/c4/img` | `c4_img_1q/` | 206,059 | 3,235,830,577,920 | 804,221,697,600 |
+| C5 | `/home/ozdogru/c4/img_c5` | `c5_img_1q/` | 13,858 | 839,183,492,160 | 210,200,486,400 |
+| Total | | | 219,917 | 4,075,014,070,080 | 1,014,422,184,000 |
+
+- The crop takes the first quadrant in FITS pixel coordinates after accounting for overscan. For dual-gain C4, it takes each plane's first quadrant and stacks the cropped planes in high-then-low order. The image HDU and lossless `RICE_1` compression are preserved where present. Crop provenance is in the FITS header, including `QUADRANT`, `ORIGNAX1`, `ORIGNAX2`, and source pixel bounds. [Crop implementation](scripts/crop_first_quadrant.py) · [Raw FITS formats](docs/phoebe-camera-inventory.md#image-formats-and-dimensions)
+- The source inventory found 120 C4 `.fit` frames, zero sidecar files, and four empty C5 `.ipynb_checkpoints` directories. All four appear in the crop tree with the `_1q` suffix. [Source inventory](docs/phoebe-camera-inventory.md#files-and-directories)
+- The Mac relayed the Phoebe-to-FEL transfer over the FEL VPN without staging FITS files. Before removing the Phoebe crop copy on 2026-12-05, independent source and destination inventories matched every relative file path, file length, and SHA-256. The inventories matched 4,261 C4 and 17 C5 directories, including the camera roots. The verification receipt records comparison SHA-256 `21d8bf86e1ce51eb3ecaccf04f58665e2bf008d515e8b8d3eba2ed1ce5089510` for the matched content and layout.
+- `/mnt/data/ozdogard/images_1q/processed_images.txt` contains 219,917 sorted FITS paths relative to that FEL root. The same list is the sole remaining entry in Phoebe's `/home/ozdogru/images_1q`. Both copies matched SHA-256 `ab6cdfc47998f03fee6409a630cd0d4d28c1ae0ae3b9379f54bb972be4ffe2eb` on 2026-12-05.
+
+## Project decisions and preferences
+
+- 2026-12-05, RTN project. The user wants this document to stay current throughout the project and capture what future agents need to know about progress, decisions, and preferences. [Maintenance instructions](AGENTS.md)
+- 2026-12-05, C4/C5 quadrant delivery. Keep the complete first-quadrant dataset, including coadds and `.fit` frames. Preserve filenames and extensions, mirror directories with the `_1q` suffix, and carry over companion files and hidden or empty directories. List crop FITS paths relative to the output root. [Layout audit](scripts/verify_crop_layout.py)
+- 2026-12-05, Phoebe-to-FEL migration. FEL became the working crop location. The scope of this move included removing the Phoebe crop copy after the full cross-host verification recorded in [Camera data](#camera-data).
