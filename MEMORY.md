@@ -40,5 +40,6 @@ The original directories remain in Phoebe's BeeGFS home. First-quadrant crops li
 ## Project decisions and preferences
 
 - 2026-12-05, RTN project. The user wants this document to stay current throughout the project and capture what future agents need to know about progress, decisions, and preferences. [Maintenance instructions](AGENTS.md)
+- 2026-12-05, RTN project. The user requires agents to never print or display sensitive data or save it to project memory or any other agent memory. [Sensitive-data instructions](AGENTS.md#sensitive-data)
 - 2026-12-05, C4/C5 quadrant delivery. Keep the complete first-quadrant dataset, including coadds and `.fit` frames. Preserve filenames and extensions, mirror directories with the `_1q` suffix, and carry over companion files and hidden or empty directories. List crop FITS paths relative to the output root. [Layout audit](scripts/verify_crop_layout.py)
 - 2026-12-05, Phoebe-to-FEL migration. FEL became the working crop location. The scope of this move included removing the Phoebe crop copy after the full cross-host verification recorded in [Camera data](#camera-data).
