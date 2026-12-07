@@ -10,6 +10,7 @@ from shutil import disk_usage
 from tempfile import TemporaryDirectory
 
 import numpy as np
+from astropy import __version__ as ASTROPY_VERSION
 from astropy.io import fits
 
 
@@ -26,6 +27,7 @@ C4_ACTIVE = {
 _DUAL_C4 = ((8192, 4096), (8192, 4160))
 _WORKING_BYTES = 64 * 1024**2
 _FLOAT_BYTES = np.dtype(np.float64).itemsize
+_LEGACY_RICE_HEADERS = ASTROPY_VERSION.split('.', 1)[0] == '6'
 
 
 def read_manifest(path):
@@ -86,9 +88,20 @@ def _active_bounds(source_shape, camera, plane):
     return 0, height, 0, width
 
 
-def _crop_bounds(hdu, camera, plane, source_shape):
-    header = hdu.header
-    height, width = hdu.shape
+def _geometry_header(hdu):
+    # Astropy 6's RICE table retains the custom RTN crop cards verbatim. It
+    # lazily builds the logical image header by copying and renaming reserved
+    # FITS cards. Only inspect the custom cards here, and keep section decoding
+    # on the regular API. Other layouts and releases use the public header.
+    if _LEGACY_RICE_HEADERS and isinstance(hdu, fits.CompImageHDU) and isinstance(hdu, fits.BinTableHDU):
+        physical = getattr(hdu, '_header', None)
+        if isinstance(physical, fits.Header) and physical.get('ZIMAGE') is True and physical.get('ZCMPTYPE') == 'RICE_1':
+            return physical
+    return hdu.header
+
+
+def _crop_bounds(header, shape, camera, plane, source_shape):
+    height, width = shape
     n_planes = header.get('NQPLANE', 1)
     if header['QUADRANT'] != 1 or n_planes not in (1, 2):
         raise _LayoutError('Unsupported FITS crop layout')
@@ -117,10 +130,10 @@ def _crop_bounds(hdu, camera, plane, source_shape):
 
 def _stored_window(hdu, camera, plane, roi):
     """Return local section bounds for an ROI in the camera's analysis coordinates."""
-    cropped = 'QUADRANT' in hdu.header
-    if cropped:
-        original = hdu.header['ORIGNAX2'], hdu.header['ORIGNAX1']
-        available, (stored_y, stored_x) = _crop_bounds(hdu, camera, plane, original)
+    header = _geometry_header(hdu)
+    if 'QUADRANT' in header:
+        original = header['ORIGNAX2'], header['ORIGNAX1']
+        available, (stored_y, stored_x) = _crop_bounds(header, hdu.shape, camera, plane, original)
     else:
         original = hdu.shape
         available = 0, original[0], 0, original[1]

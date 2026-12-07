@@ -14,6 +14,7 @@ from astropy.io.fits.hdu.image import Section
 
 from rtn.data import (
     _center_traces,
+    _geometry_header,
     _stored_window,
     discover_groups,
     load_centered_band,
@@ -205,6 +206,37 @@ class DataTests(TestCase):
             fits.PrimaryHDU(np.zeros((6, 7))).writeto(invalid)
             with self.assertRaisesRegex(ValueError, 'image in HDU 1'):
                 prepare_stack([[invalid, files[0]]], 'c5', plan.roi, scratch=root)
+
+    def test_compressed_geometry_header_matches_public_metadata_and_pixels(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            pixels = np.arange(6 * 8, dtype=np.uint16).reshape(6, 8) + 32_000
+            cards = {'QUADRANT': 1, 'QXSTART': 45, 'QXEND': 52, 'QYSTART': 1,
+                     'QYEND': 6, 'ORIGNAX1': 11_752, 'ORIGNAX2': 8_750}
+            for compression in ('RICE_1', 'GZIP_1'):
+                for cropped in (False, True):
+                    with self.subTest(compression=compression, cropped=cropped):
+                        file = root / 'fixture.fits'
+                        image = fits.CompImageHDU(pixels, compression_type=compression, tile_shape=(1, 8))
+                        if cropped:
+                            image.header.update(cards)
+                        fits.HDUList([fits.PrimaryHDU(), image]).writeto(file, overwrite=True)
+                        start = 45 if cropped else 1
+                        roi = (1, 4, start, start + 5)
+                        with fits.open(file, memmap=False) as hdus:
+                            hdu = hdus[1]
+                            window, source = _stored_window(hdu, 'c5', None, roi)
+                            public = hdu.header
+                            chosen = _geometry_header(hdu)
+                            for key in cards:
+                                self.assertEqual(chosen.get(key), public.get(key))
+                            if compression == 'GZIP_1':
+                                self.assertIs(chosen, public)
+                            with patch('rtn.data._LEGACY_RICE_HEADERS', False):
+                                self.assertIs(_geometry_header(hdu), public)
+                                self.assertEqual(_stored_window(hdu, 'c5', None, roi), (window, source))
+                            y0, y1, x0, x1 = window
+                            np.testing.assert_array_equal(hdu.section[y0:y1, x0:x1], pixels[1:4, 1:6])
 
     def test_singleton_blocks_keep_frame_major_reductions(self):
         rng = np.random.default_rng(744)
