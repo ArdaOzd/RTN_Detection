@@ -7,7 +7,7 @@ from scipy.special import log_ndtr
 SIGNIFICANCE_LEVELS = np.array([15, 10, 5, 2.5, 1])
 
 
-def screen_traces(traces, *, seed=None, block_pixels=None):
+def screen_traces(traces, *, seed=None, block_pixels=None, rng=None):
     """Return the statistic map and the SciPy normal critical values.
 
     Draw PCG64 uniforms once in row-major (row, column, frame) order.
@@ -20,7 +20,10 @@ def screen_traces(traces, *, seed=None, block_pixels=None):
         block_pixels = max(1, 64 * 1024**2 // (32 * n_frames))
     if block_pixels < 1:
         raise ValueError('Anderson–Darling block size must be positive')
-    rng = np.random.Generator(np.random.PCG64(seed))
+    if rng is None:
+        rng = np.random.Generator(np.random.PCG64(seed))
+    elif seed is not None:
+        raise ValueError('Pass either a screening seed or a shared generator')
     rank = np.arange(1, n_frames + 1)
     weights = (2 * rank - 1.0) / n_frames
     critical = np.around(np.array([0.576, 0.656, 0.787, 0.918, 1.092]) /
@@ -46,7 +49,7 @@ def screen_traces(traces, *, seed=None, block_pixels=None):
 
 def candidate_coordinates(stats, cutoff, *, cap=1_000_000, seed=None):
     coords = np.argwhere(stats > cutoff)
-    if len(coords) > cap:
+    if cap is not None and len(coords) > cap:
         # The cap operates once on the global coordinate list, independently of dither.
         sampled = np.random.default_rng(seed).choice(len(coords), size=cap, replace=False)
         coords = coords[sampled]
