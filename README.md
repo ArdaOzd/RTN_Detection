@@ -1,8 +1,8 @@
 # RTN_Detection
 Automatic detection and characterization of random telegraph noise in sCMOS sensors
 
-- .ipynb files are saved together with the results for our datasets.
-- Please adjust the base image folder paths to try it on your datasets.
+- The notebooks retain historical results for the published datasets.
+- Set the input directories or ordered manifest to analyze your own acquisition.
 - Datasets might be uploaded later.
 
 
