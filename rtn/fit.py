@@ -105,6 +105,8 @@ def _fit_pixel(data, camera, levels, lr=0):
         return solved[key]
 
     one = solve('1g', [1., median, initial_std], [0.999, median - 5, min_std], [1., median + 5, max_std])
+    if one is None:
+        return {}, diagnostics, edges
     winners = {}
     max_level = max(levels)
     for shift in FIT_STARTS[camera][:1 if max_level == 1 else None]:
@@ -142,16 +144,23 @@ def _fit_pixel(data, camera, levels, lr=0):
     return winners, diagnostics, edges
 
 
+def _failed_result(diagnostics):
+    reason = next(iter(diagnostics), 'no_accepted_fit')
+    if isinstance(reason, tuple):
+        reason = '.'.join(reason)
+    return {'best_model': 'failed', 'sse': {}, 'shift': None, 'failure_reason': reason}
+
+
 def fit_gaussians_compare(data, camera, n_comp=None, plot=True, print_flag=False, lr=0):
     """Fit one trace with the same model families and tuple layout as the notebooks."""
     level = (3 if camera == 'c4' else 5) if n_comp is None else n_comp
     allowed = (1, 2, 3) if camera == 'c4' else (1, 2, 3, 5)
     if camera not in FIT_STARTS or level not in allowed:
         raise ValueError('Unsupported camera or component count')
-    data = np.asarray(data, dtype=np.float64)
+    data = np.asarray(data)
     with _native_limits():
         winners, diagnostics, edges = _fit_pixel(data, camera, (level,), lr)
-    result = winners.get(level, {'best_model': 'failed', 'sse': {}, 'shift': None})
+    result = winners[level] if level in winners else _failed_result(diagnostics)
     model = result['best_model']
     if print_flag:
         print(result['sse'])
@@ -194,7 +203,7 @@ def _fit_batch(traces, coords, camera):
     for row, col in coords:
         winners, reasons, _ = _fit_pixel(traces[row, col], camera, levels)
         diagnostics.update(reasons)
-        result = winners.get(initial, {'best_model': 'failed', 'sse': {}, 'shift': None})
+        result = winners[initial] if initial in winners else _failed_result(reasons)
         needed = {}
         model = result['best_model']
         while model in DOWNGRADE:
