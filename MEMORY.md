@@ -3,6 +3,7 @@
 ## Repository map
 
 - RTN detects and characterizes random telegraph noise in sCMOS sensors. The [C4 analysis notebook](C4_RTN_analysis.ipynb) and [C5 analysis notebook](C5_RTN_analysis.ipynb) contain saved results. To rerun them as saved, set `base` to directories of original frames. Both use `*.fits` and assume full-frame geometry. [Notebook setup](docs/metacentrum/README.md#before-running-rtn)
+- The [CPU analysis guide](docs/rtn-cpu-analysis.md) describes the shared notebook and headless FEL path. Set the intended acquisition group order explicitly for reproducibility.
 - The [paper](papers/2505.24540.pdf) and [index of its 17 references](<paper references/README.md>) describe the original research. The [repository graph](graphify-out/graph.html) maps relationships in the November 24, 2026 snapshot.
 - The [quadrant crop script](scripts/crop_first_quadrant.py) prepares camera manifests and processes and verifies images. The [PBS wrapper](scripts/crop_first_quadrant.pbs) runs one batch per job or subjob and checks FITS checksums. The [layout audit](scripts/verify_crop_layout.py) verifies the directory and companion-file mapping. Use `--phase full --publish-list` to publish the processed image list after a successful audit. A full layout audit expects readable source and output roots from the prepared manifest.
 
@@ -45,3 +46,5 @@ The original directories remain in Phoebe's BeeGFS home. First-quadrant crops li
 - 2026-12-05, Phoebe-to-FEL migration. FEL became the working crop location. The scope of this move included removing the Phoebe crop copy after the full cross-host verification recorded in [Camera data](#camera-data).
 
 - 2026-12-05: The [CPU performance audit](docs/rtn-performance-report.md) reviews the C4 and C5 notebooks at `b06d87ea38aa` against the RTN paper. It records the clean-kernel C4 refit blocker, synthetic serial timings, and the scientific equivalence checks needed before testing FITS reads, fit reuse, or bounded parallelism on FEL. FEL speedup remains unmeasured.
+
+- 2026-12-07, CPU analysis. Both notebooks now use the paper's per-pixel sample SD in Eq. (1), including C4. Bounded FITS sections and shared scratch traces feed a PCG64 dithered AD screen and cached Gaussian solves. The default worker cap is four. Local generated-input tests covered physical FITS sections, batched AD and fitting parity. FEL throughput remains unmeasured. [CPU analysis guide](docs/rtn-cpu-analysis.md#verification)
