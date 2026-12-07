@@ -108,7 +108,8 @@ def run_notebook(camera, manifest, output, environment):
 from pathlib import Path
 from rtn.__main__ import write_run
 write_run(Path({str(output)!r}), {{'initial_counts': initial_counts, 'final_counts': model_counts,
-                                 'workers': workers}}, prepared_stack, ad_stat_map, all_results, fit_rounds)
+                                 'workers': workers}}, prepared_stack.origin, pixel_rms, ad_stat_map,
+          all_results, fit_rounds)
 '''))
     client = NotebookClient(notebook, timeout=100, kernel_name='python3', resources={'metadata': {'path': str(working)}})
     try:

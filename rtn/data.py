@@ -1,6 +1,8 @@
 """Read physical FITS values and prepare time-contiguous pixel traces."""
 
+import errno
 import json
+import os
 from dataclasses import dataclass
 from glob import glob
 from pathlib import Path
@@ -182,11 +184,18 @@ def plan_groups(frame_groups, camera, roi=None, *, plane=None, band_rows=None,
 
 
 def _read_frames(plan, traces, rows):
-    """Write each requested FITS section into its final trace slot."""
+    """Read each FITS frame once and populate bounded, contiguous frame stripes."""
     width = plan.shape[1]
+    height = rows.stop - rows.start
+    frame_bytes = height * width * _FLOAT_BYTES
+    stripe_size = max(1, min(plan.shape[2], plan.working_bytes // (2 * frame_bytes)))
+    # Hold a small set of frames in RAM to avoid faulting nearly every trace
+    # page for each frame. Very wide sections fall back to writing directly.
+    buffer = np.empty((stripe_size, height, width), dtype=np.float64) if stripe_size > 1 else None
     # Astropy can hold both row pieces and their combined section during a read.
     section_rows = min(plan.band_rows, max(1, plan.working_bytes // (4 * _FLOAT_BYTES * width)))
     offset = 0
+    buffered = 0
     for group_index, group in enumerate(plan.frame_groups, 1):
         expected_shape = None
         for frame_index, filename in enumerate(group, 1):
@@ -200,10 +209,11 @@ def _read_frames(plan, traces, rows):
                     if source_shape != expected_shape:
                         raise _LayoutError('Acquisition group has mixed FITS geometry')
                     stored_top, _, left, right = window
+                    target = buffer[buffered] if buffer is not None else traces[:, :, offset]
                     for start in range(rows.start, rows.stop, section_rows):
                         stop = min(start + section_rows, rows.stop)
                         section = hdu.section[stored_top + start:stored_top + stop, left:right]
-                        traces[start - rows.start:stop - rows.start, :, offset] = section
+                        target[start - rows.start:stop - rows.start] = section
             except _LayoutError as error:
                 raise ValueError(f'Acquisition group {group_index}, frame {frame_index}: {error}') from None
             except (OSError, ValueError, IndexError, KeyError, TypeError):
@@ -211,6 +221,11 @@ def _read_frames(plan, traces, rows):
                     f'Cannot read FITS or crop metadata in acquisition group {group_index}, frame {frame_index}'
                 ) from None
             offset += 1
+            if buffer is not None:
+                buffered += 1
+                if buffered == stripe_size or offset == plan.shape[2]:
+                    traces[:, :, offset - buffered:offset] = buffer[:buffered].transpose(1, 2, 0)
+                    buffered = 0
 
 
 def clip_center(values):
@@ -290,6 +305,19 @@ class PreparedStack:
         self.close()
 
 
+def open_trace_stack(filename, shape):
+    """Create and reserve writable NumPy scratch storage where supported."""
+    traces = np.lib.format.open_memmap(filename, mode='w+', dtype=np.float64, shape=shape)
+    if hasattr(os, 'posix_fallocate'):
+        try:
+            with filename.open('r+b') as file:
+                os.posix_fallocate(file.fileno(), 0, filename.stat().st_size)
+        except OSError as error:
+            if error.errno not in (errno.ENOSYS, errno.EOPNOTSUPP, errno.EINVAL):
+                raise OSError(error.errno, 'Could not reserve RTN trace scratch') from None
+    return traces
+
+
 def prepare_stack(frame_groups, camera, roi=None, *, plane=None, scratch=None, band_rows=None,
                   working_bytes=_WORKING_BYTES):
     """Use one disk stack and one open per FITS frame for a retained analysis.
@@ -305,8 +333,7 @@ def prepare_stack(frame_groups, camera, roi=None, *, plane=None, scratch=None, b
         staged = _FLOAT_BYTES * plan.shape[0] * plan.shape[1] * plan.shape[2]
         if disk_usage(workspace).free < staged + 4096:
             raise OSError('Insufficient scratch space for the prepared stack')
-        output = np.lib.format.open_memmap(workspace / 'traces.npy', mode='w+', dtype=np.float64,
-                                           shape=plan.shape)
+        output = open_trace_stack(workspace / 'traces.npy', plan.shape)
         _, rms = load_centered_band(plan, slice(None), out=output)
         output.flush()
         del output

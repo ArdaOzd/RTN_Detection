@@ -1,7 +1,5 @@
 """Plan bounded scratch usage and fit one reusable FITS row band at a time."""
 
-import errno
-import os
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,7 +10,7 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from .data import load_centered_band
+from .data import load_centered_band, open_trace_stack
 from .fit import initial_fitter, review_fits
 from .screen import candidate_coordinates, screen_traces
 
@@ -66,18 +64,6 @@ class BandedRun:
     band_reads: int
 
 
-def _open_band(filename, shape):
-    traces = np.lib.format.open_memmap(filename, mode='w+', dtype=np.float64, shape=shape)
-    if hasattr(os, 'posix_fallocate'):
-        try:
-            with filename.open('r+b') as file:
-                os.posix_fallocate(file.fileno(), 0, filename.stat().st_size)
-        except OSError as error:
-            if error.errno not in (errno.ENOSYS, errno.EOPNOTSUPP, errno.EINVAL):
-                raise
-    return traces
-
-
 def _set_band_origin(fitted, coords, top):
     # The worker reads band-local rows. Keep result and fallback coordinates
     # identical before comparing them in a global pass.
@@ -104,7 +90,7 @@ def run_banded(plan, storage, camera, *, scratch=None, seed, max_threads=None,
     fitted = []
     with TemporaryDirectory(prefix='rtn-band-', dir=scratch) as directory:
         path = Path(directory) / 'traces.npy'
-        stack = SimpleNamespace(filename=path, traces=_open_band(path, shape))
+        stack = SimpleNamespace(filename=path, traces=open_trace_stack(path, shape))
         with initial_fitter(stack, camera, max_threads=max_threads, batch_size=batch_size) as fit:
             def read(rows):
                 nonlocal band_reads

@@ -92,7 +92,7 @@ def main():
     parser.add_argument('--candidate-limit', type=int, default=1_000_000,
                         help='Global AD candidate cap. Pass 0 to fit all eligible pixels.')
     parser.add_argument('--seed', type=int, default=os.environ.get('RTN_SEED'))
-    parser.add_argument('--max-threads', type=int, help='Worker ceiling. Defaults to MAX_THREADS or 4.')
+    parser.add_argument('--max-threads', type=int, help='Whole-run CPU ceiling. Defaults to MAX_THREADS or 4.')
     parser.add_argument('--output', type=Path, required=True, help='New numeric result archive path')
     args = parser.parse_args()
     if args.output.exists():
@@ -121,7 +121,15 @@ def main():
     if potential_second_pass:
         message += ' A global candidate cap may require rereading selected bands.'
     print(message, flush=True)
+    try:
+        _run(args, groups, plan, storage, seed, cap)
+    except FileExistsError:
+        parser.error('Output already exists. Choose a new run path.')
+    except OSError as error:
+        parser.error(error.strerror or 'Could not access scratch or publish the output archive')
 
+
+def _run(args, groups, plan, storage, seed, cap):
     if storage.mode == 'banded':
         run = run_banded(plan, storage, args.camera, scratch=args.scratch, seed=seed,
                          max_threads=args.max_threads, candidate_cap=cap)

@@ -1,11 +1,12 @@
 """Regression coverage for retained FITS reads and shared band geometry."""
 
+import errno
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
-import json
 
 import numpy as np
 from astropy.io import fits
@@ -94,6 +95,38 @@ class DataTests(TestCase):
                 with self.assertRaisesRegex(ValueError, 'group 1, frame 2'):
                     prepare_stack([[files[0], root / 'missing.fits']], 'c4', roi, scratch=scratch)
                 self.assertEqual(list(scratch.iterdir()), [])
+
+    def test_retained_scratch_reservation_validates_quota_before_reading(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            group = [root / 'first.fits', root / 'second.fits']
+            with (patch('rtn.data.os.posix_fallocate', create=True,
+                        side_effect=OSError(errno.ENOSPC, 'full')) as reserve,
+                  patch('rtn.data.fits.open') as fits_open):
+                with self.assertRaises(OSError) as exc:
+                    prepare_stack([group], 'c4', (0, 1, 0, 1), scratch=root)
+            reserve.assert_called_once()
+            fits_open.assert_not_called()
+            self.assertEqual(exc.exception.errno, errno.ENOSPC)
+            self.assertEqual(list(root.iterdir()), [])
+
+    def test_frame_stripes_keep_order_across_groups_and_final_partial_stripe(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            rng = np.random.default_rng(42)
+            values = rng.integers(10, 30_000, size=(7, 2, 4), dtype=np.int16)
+            paths = [root / f'{index}.fits' for index in range(len(values))]
+            for path, frame in zip(paths, values):
+                fits.PrimaryHDU(frame).writeto(path)
+            # Three frames per stripe, crossing the group boundary, then a short final stripe.
+            expected = reference(values, (2,))
+            with patch('rtn.data.os.posix_fallocate', create=True,
+                       side_effect=OSError(errno.EOPNOTSUPP, 'unsupported')) as reserve:
+                with prepare_stack([paths[:2], paths[2:]], 'c4', (0, 2, 0, 4), scratch=root,
+                                   band_rows=1, working_bytes=2 * 3 * values[0].size * 8) as stack:
+                    np.testing.assert_array_equal(stack.images, expected)
+                    np.testing.assert_array_equal(stack.rms, expected.std(axis=0))
+            reserve.assert_called_once()
 
     def test_c4_active_origins_and_bounds(self):
         # The default C4 patch is relative to the overscan-trimmed image.
