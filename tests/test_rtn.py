@@ -6,9 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from rtn.runtime import configure_native_environment, fit_worker_count
-
-configure_native_environment()
+from rtn.runtime import fit_worker_count
 
 import numpy as np
 from astropy.io import fits
@@ -112,7 +110,7 @@ class PipelineTests(unittest.TestCase):
                 with (patch('rtn.runtime.os.cpu_count', return_value=8),
                       patch('rtn.runtime.os.sched_getaffinity', create=True, return_value=set(range(7))),
                       patch('rtn.runtime._quota_limits', return_value=iter(()))):
-                    self.assertEqual(fit_worker_count(), 3)
+                    self.assertEqual(fit_worker_count(), 2)
                     self.assertEqual(fit_worker_count(1), 1)
 
     def test_global_downgrades_keep_pass_boundary_and_center_exemption(self):
@@ -149,7 +147,7 @@ class PipelineTests(unittest.TestCase):
             stack = SimpleNamespace(filename=path, traces=np.load(path, mmap_mode='r'))
             for camera in ('c4', 'c5'):
                 serial = fit_candidates(stack, coords, camera, max_threads=1, batch_size=3)
-                parallel = fit_candidates(stack, coords, camera, max_threads=2, batch_size=2)
+                parallel = fit_candidates(stack, coords, camera, max_threads=3, batch_size=2)
                 self.assertEqual(serial[2], parallel[2])
                 self.assertEqual(serial[4], parallel[4])
                 self.assertEqual(serial[0][0]['best_model'], 'failed')

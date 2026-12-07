@@ -1,26 +1,20 @@
 """Deterministic per-pixel histogram fitting and global covariance review."""
 
 import multiprocessing
-import sys
 import warnings
 from collections import Counter, defaultdict
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
-from contextlib import nullcontext
+from contextlib import contextmanager
 from functools import partial
-
-from .runtime import configure_native_environment, fit_worker_count
-
-configure_native_environment()
 
 import numpy as np
 from scipy.optimize import OptimizeWarning, curve_fit
 
 from .models import gaussian_1, gaussian_3, gaussian_5
 
-try:
-    from threadpoolctl import threadpool_limits
-except ImportError:
-    threadpool_limits = None
+from .runtime import (
+    exclusive_fit, fit_worker_count, native_thread_limiter, single_native_thread, spawn_environment,
+)
 
 
 FIT_STARTS = {'c4': (30, 25, 20, 15), 'c5': (70, 42, 25, 15, 12)}
@@ -158,7 +152,7 @@ def fit_gaussians_compare(data, camera, n_comp=None, plot=True, print_flag=False
     if camera not in FIT_STARTS or level not in allowed:
         raise ValueError('Unsupported camera or component count')
     data = np.asarray(data)
-    with _native_limits():
+    with single_native_thread():
         winners, diagnostics, edges = _fit_pixel(data, camera, (level,), lr)
     result = winners[level] if level in winners else _failed_result(diagnostics)
     model = result['best_model']
@@ -183,15 +177,10 @@ def fit_gaussians_compare(data, camera, n_comp=None, plot=True, print_flag=False
     return result, model
 
 
-def _native_limits():
-    return threadpool_limits(limits=1) if threadpool_limits is not None else nullcontext()
-
-
 def _initialize_worker(trace_file):
     global _worker_traces, _worker_limits
     # The spawned interpreter also inherits all pre-import environment caps.
-    _worker_limits = _native_limits()
-    _worker_limits.__enter__()
+    _worker_limits = native_thread_limiter()(limits=1)
     _worker_traces = np.load(trace_file, mmap_mode='r')
 
 
@@ -228,52 +217,111 @@ def _worker_batch(coords, camera):
     return _fit_batch(_worker_traces, coords, camera)
 
 
-def _fit_all(stack, coords, camera, workers, batch_size):
-    batches = iter(range(0, len(coords), batch_size))
-    results = [None] * len(coords)
-    diagnostics = Counter()
-    if not results:
-        return results, diagnostics
-    if workers == 1 and threadpool_limits is not None:
-        with _native_limits():
-            for start in batches:
-                batch, reasons = _fit_batch(stack.traces, coords[start:start + batch_size], camera)
-                results[start:start + len(batch)] = batch
-                diagnostics.update(reasons)
-        return results, diagnostics
+class _InitialFitter:
+    def __init__(self, stack, camera, worker_limit, batch_size):
+        self.stack = stack
+        self.camera = camera
+        self.worker_limit = worker_limit
+        self.batch_size = batch_size
+        self.pool = None
+        self.workers = 1
 
-    configure_native_environment()
-    main = sys.modules['__main__']
-    # Some kernels omit the standard module attribute multiprocessing reads.
-    if not hasattr(main, '__spec__'):
-        main.__spec__ = None
-    with ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context('spawn'),
-                             initializer=_initialize_worker, initargs=(stack.filename,)) as pool:
+    def __call__(self, coordinates):
+        with exclusive_fit():
+            return self._collect(coordinates)
+
+    def _collect(self, coordinates):
+        size = len(coordinates)
+        fitted = [None] * size
+        diagnostics = Counter()
+        if not size:
+            return fitted, diagnostics
+        batches = iter(range(0, size, self.batch_size))
+        workers = min(self.worker_limit, (size + self.batch_size - 1) // self.batch_size)
+        if workers == 1:
+            with single_native_thread():
+                for start in batches:
+                    batch, reasons = _fit_batch(self.stack.traces, coordinates[start:start + self.batch_size], self.camera)
+                    fitted[start:start + len(batch)] = batch
+                    diagnostics.update(reasons)
+            return fitted, diagnostics
+
+        if self.pool is None:
+            # Fail in the caller with an installation hint before spawning.
+            native_thread_limiter()
+            self.pool = ProcessPoolExecutor(
+                max_workers=self.worker_limit, mp_context=multiprocessing.get_context('spawn'),
+                initializer=_initialize_worker, initargs=(self.stack.filename,),
+            )
+        self.workers = max(self.workers, workers)
         pending = {}
         while True:
-            while len(pending) < 2 * workers:
-                start = next(batches, None)
-                if start is None:
-                    break
-                future = pool.submit(_worker_batch, coords[start:start + batch_size], camera)
-                pending[future] = start
+            # submit() can spawn a child at any point in the lifetime of the pool.
+            with spawn_environment():
+                while len(pending) < 2 * workers:
+                    start = next(batches, None)
+                    if start is None:
+                        break
+                    future = self.pool.submit(_worker_batch, coordinates[start:start + self.batch_size], self.camera)
+                    pending[future] = start
             if not pending:
                 break
             completed, _ = wait(pending, return_when=FIRST_COMPLETED)
             for future in completed:
                 start = pending.pop(future)
                 batch, reasons = future.result()
-                results[start:start + len(batch)] = batch
+                fitted[start:start + len(batch)] = batch
                 diagnostics.update(reasons)
-    return results, diagnostics
+        return fitted, diagnostics
+
+    def close(self):
+        with exclusive_fit():
+            if self.pool is not None:
+                self.pool.shutdown(cancel_futures=True)
+
+
+def _fitter_workers(camera, max_threads, batch_size, candidate_count):
+    if camera not in FIT_STARTS or batch_size < 1:
+        raise ValueError('Select a supported camera and a positive fit batch size')
+    workers = fit_worker_count(max_threads)
+    if candidate_count is not None:
+        workers = min(workers, max(1, (candidate_count + batch_size - 1) // batch_size))
+    return workers
+
+
+@contextmanager
+def initial_fitter(stack, camera, *, max_threads=None, batch_size=32, candidate_count=None):
+    """Reuse a fit pool across ordered batches and return cached fit alternatives.
+
+    A caller using a writable scratch band must finish writing it before calling
+    the fitter. Each call finishes all reads before returning, so the next band
+    can then overwrite the same file. `fit.workers` records the largest dispatch.
+    """
+    workers = _fitter_workers(camera, max_threads, batch_size, candidate_count)
+    fitter = _InitialFitter(stack, camera, workers, batch_size)
+    try:
+        yield fitter
+    finally:
+        fitter.close()
+
+
+def _fit_all(stack, coords, camera, workers, batch_size):
+    fitter = _InitialFitter(stack, camera, workers, batch_size)
+    try:
+        return fitter(coords)
+    finally:
+        fitter.close()
 
 
 def fit_candidates(stack, coords, camera, *, max_threads=None, batch_size=32):
     """Fit pixel batches and apply each covariance review over the entire candidate set."""
-    if camera not in FIT_STARTS or batch_size < 1:
-        raise ValueError('Select a supported camera and a positive fit batch size')
-    workers = min(fit_worker_count(max_threads), max(1, (len(coords) + batch_size - 1) // batch_size))
+    workers = _fitter_workers(camera, max_threads, batch_size, len(coords))
     fitted, diagnostics = _fit_all(stack, coords, camera, workers, batch_size)
+    return *review_fits(fitted), diagnostics, workers
+
+
+def review_fits(fitted):
+    """Run the global correction over all cached fits in coordinate order."""
     results = [result for result, _ in fitted]
     initial_counts = Counter(result['best_model'] for result in results)
     changed = {}
@@ -286,7 +334,7 @@ def fit_candidates(stack, coords, camera, *, max_threads=None, batch_size=32):
             changed[result['idx']] = result
         if len(updates) < 10:
             break
-    return results, changed, initial_counts, rounds, diagnostics, workers
+    return results, changed, initial_counts, rounds
 
 
 def _review_round(results, fitted):
