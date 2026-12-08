@@ -1,6 +1,8 @@
 # Phoebe camera image inventory
 
-The December 4, 2026 inventory found **219,917 FITS files totaling 4,075,014,070,080 bytes** under `/home/ozdogru/c4` on Phoebe. The count includes the `.fit` files in C4's external observations and the coadded images in both trees.
+The December 4, 2026 inventory found **219,917 FITS files totaling 4,075,014,070,080 bytes** under `$RTN_SOURCE_PARENT` on Phoebe. The count includes the `.fit` files in C4's external observations and the coadded images in both trees.
+
+`$RTN_SOURCE_PARENT` denotes the parent of the inventory folders on the source host. `$RTN_RETAINED_ARCHIVE_ROOT` denotes the directory holding the retained archive on the working-data host. Resolve these locations using the configured hosts and storage in [project memory](../MEMORY.md) before running the inventory commands.
 
 ## Files and directories
 
@@ -8,8 +10,8 @@ The table gives logical file sizes. Directory counts include the input root. Fil
 
 | Input root | Regular files | Bytes | Directories | File depth and count |
 | --- | ---: | ---: | ---: | --- |
-| `/home/ozdogru/c4/img` | 206,059 | 3,235,830,577,920 | 4,261 | 2: 2, 3: 4,133, 4: 201,864, 6: 60 |
-| `/home/ozdogru/c4/img_c5` | 13,858 | 839,183,492,160 | 17 | 1: 2, 2: 10,723, 3: 3,133 |
+| `$RTN_SOURCE_PARENT/img` | 206,059 | 3,235,830,577,920 | 4,261 | 2: 2, 3: 4,133, 4: 201,864, 6: 60 |
+| `$RTN_SOURCE_PARENT/img_c5` | 13,858 | 839,183,492,160 | 17 | 1: 2, 2: 10,723, 3: 3,133 |
 
 Both trees are ordinary directories on the same BeeGFS mount. The recursive walk found zero symlinks, zero inventory errors, and no other file extensions.
 
@@ -75,7 +77,7 @@ The 206 sampled headers had no WCS, detector-section, acquisition ROI, or Bayer 
 
 ## Destination storage
 
-`/home/ozdogru/images_1q` did not exist at the inventory snapshot. Its parent is on BeeGFS and had 40,907,658,231,808 bytes available, about 37.2 TiB. BeeGFS reported unlimited hard byte and chunk-file quotas for the account and for the `ozdogru` and `c4` groups. `df -i` did not report aggregate inode capacity for the mount. The capacity is shared. [CEICO storage documentation](https://hpc.ceico.cz/systems/storage/#home-directories)
+`$RTN_RETAINED_ARCHIVE_ROOT` did not exist at the inventory snapshot. Its parent is on BeeGFS and had 40,907,658,231,808 bytes available, about 37.2 TiB. BeeGFS reported unlimited hard byte and chunk-file quotas for the account and for the `<working-host-account>` and `c4` groups. `df -i` did not report aggregate inode capacity for the mount. The capacity is shared. [CEICO storage documentation](https://hpc.ceico.cz/systems/storage/#home-directories)
 
 Keeping a quarter of each active image, including a quarter of each plane in the dual-gain inputs, would require roughly 2.55 TB before FITS headers if written uncompressed at the sampled native data types. The estimate uses the observed coadd sizes and compressed frame profiles. Actual storage use depends on output encoding and the number of float64 coadds.
 
@@ -88,7 +90,8 @@ Job `3340360` opened a representative sample of 196 C4 and 10 C5 files with Astr
 The GNU `find` command below reproduces the type, depth, and logical size observations. Run the scans inside a Phoebe compute allocation. [CEICO Slurm documentation](https://hpc.ceico.cz/compute/)
 
 ```sh
-for root in /home/ozdogru/c4/img /home/ozdogru/c4/img_c5; do
+: "${RTN_SOURCE_PARENT:?Set RTN_SOURCE_PARENT to the parent of the inventory folders}"
+for root in "$RTN_SOURCE_PARENT/img" "$RTN_SOURCE_PARENT/img_c5"; do
   find "$root" -printf '%y\t%d\t%s\t%f\n' |
     awk -F '\t' '
       $1 == "f" { count[$2]++; files++; bytes += $3 }
