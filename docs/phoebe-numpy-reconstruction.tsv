@@ -1,0 +1,5 @@
+retained_path	restore_path	bytes	sha256
+c4/RTN/RTN_res/gmm3_all_dark_combined.npz	c4/RTN/gmm3_1_sph_big/gmm3_all_dark_combined.npz	1505760509	85ed0511b319a72e7401da09577f5f6668c4932f564dd96110837655e6b8ca0a
+c4/RTN/RTN_res/gmm3_folder_00.npz	c4/RTN/gmm3_1_sph/gmm3_folder_00.npz	1493177918	621702009cb403c4f962f1fc7d0752ade027aa846898d3616b986901f71ac26f
+c4/RTN/RTN_res/gmm_all_dark_combined.npz	c4/RTN/gmm3_1_sph_big/gmm_all_dark_combined.npz	1405097102	ed32e029dff0d40af28784d7276bacecbddb69a44083bb26df5d6d771989a43a
+c4/RTN/RTN_res/gmm_folder_00.npz	c4/RTN/gmm3_1_sph/gmm_folder_00.npz	1392514195	71adb675f7791843141085532c5bce11b2fd76b8975d9abea64e9fb621c21fc4
