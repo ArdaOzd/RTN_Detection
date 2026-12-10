@@ -8,6 +8,8 @@ Phoebe Slurm job `3346293` read both files in each pair through EOF and verified
 
 Slurm job `3346299` restored all four files to isolated scratch and independently matched their SHA-256 digests to the originals. Running the script again verified all four existing outputs. The extra and retained files each had distinct inodes, and each extra file had one hard link.
 
+Slurm job `3346333` removed the four archive copies. It verified that the four paths were absent and that the four retained archives still matched the manifest. The removed copies occupied 5,796,551,168 allocated bytes.
+
 Run the [restore script](../scripts/restore_phoebe_numpy.py) with Python 3.11 or later from the RTN checkout. Set `RTN_PHOEBE_ROOT` to the parent of `c4` on Phoebe and `RTN_RESTORE_ROOT` to the destination parent. Use the same root for both variables to restore the original paths, or use a scratch destination to test the restore.
 
 ```sh
@@ -16,4 +18,22 @@ Run the [restore script](../scripts/restore_phoebe_numpy.py) with Python 3.11 or
 python3 scripts/restore_phoebe_numpy.py \
   --source-root "$RTN_PHOEBE_ROOT" \
   --output-root "$RTN_RESTORE_ROOT"
+```
+
+## Recompute the 128 × 128 covariance arrays
+
+The [covariance manifest](phoebe-covariance-reconstruction.sha256) lists 62 files under `c4/BIAS_DC/std3med_data/std3med_fits`. The two families `fits_curvefit_sigma_false` and `fits_with_pix_std` each contain `cov_b000.npy` through `cov_b030.npy`. Each file is 524,416 bytes. The replay matched the complete serialized `.npy` bytes for every batch, including shape `(2, 2, 16384)` and little-endian `float64` values. Slurm job `3346337` ran the standalone script into scratch and independently matched all 62 output files with `sha256sum --strict -c`.
+
+Keep the 217 FITS pairs in `dark_hot_mean` and `dark_hot_std` under `std3med_fits`. The [covariance recovery script](../scripts/recover_small_covariance.py) sorts the pairs by filename, takes the crop `[2000:2128, 2000:2128]`, and fits seven exposures per batch. It reproduces `BIAS_DC_mad3med-sigma_false.ipynb` code cell 3 for the weighted polynomial fit and code cell 8 with `absolute_sigma=False` for the SciPy fit, using zero-based cell indices. Each output must match the manifest digest before the script publishes it.
+
+Use the tested Phoebe environment with Python 3.11.7, NumPy 1.26.4, SciPy 1.13.0, and Astropy 6.0.1. Set `RTN_COVARIANCE_ROOT` to a scratch directory to test a restore. To restore the original paths, set it to `"$RTN_PHOEBE_ROOT/c4/BIAS_DC/std3med_data/std3med_fits"`. Use `--verify-only` in place of `--output` and its argument to compare hashes without writing files.
+
+```sh
+: "${RTN_PHOEBE_ROOT:?Set to the parent of c4 on Phoebe}"
+: "${RTN_COVARIANCE_ROOT:?Set to the covariance destination parent}"
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+python3 scripts/recover_small_covariance.py \
+	--bias-dc "$RTN_PHOEBE_ROOT/c4/BIAS_DC" \
+	--manifest docs/phoebe-covariance-reconstruction.sha256 \
+	--output "$RTN_COVARIANCE_ROOT"
 ```
