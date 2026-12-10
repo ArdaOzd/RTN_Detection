@@ -85,3 +85,30 @@ python3 scripts/recover_global_covariance.py \
 	--manifest docs/phoebe-global-covariance-reconstruction.sha256 \
 	--output "$RTN_COVARIANCE_ROOT"
 ```
+
+## Recompute the full-frame SciPy covariance arrays
+
+The [full-frame curve-fit manifest](phoebe-full-curve-covariance-reconstruction.sha256) lists `cov_b000.npy` through `cov_b030.npy` in each of `fits_curvefit_sigma_true` and `fits_with_curvefit`. Each file is 536,871,040 bytes. The 62 files total 33,286,004,480 logical bytes.
+
+The [full-frame curve-fit script](../scripts/recover_full_curve_covariance.py) uses the same 217 FITS pairs, ordered in batches of seven. Both recipes fit each pixel with SciPy `curve_fit` and `absolute_sigma=True`. The files store C-contiguous, little-endian `float64` values.
+
+| Family | Input `sigma` | NumPy shape |
+| --- | --- | --- |
+| `fits_curvefit_sigma_true` | Divide temporal standard deviation by `sqrt(10)` after replacing zeros with the batch mean of the nonzero values. | `(16777216, 2, 2)` |
+| `fits_with_curvefit` | Add `1e-6` to the temporal standard deviation and divide by `sqrt(10)`. | `(2, 2, 16777216)`, a direct reshape of the per-pixel matrices |
+
+The current sigma recipe comes from `BIAS_DC_mad3med-sigma_false.ipynb`, code cell 2 using zero-based indices. The legacy `fits_with_curvefit` files have November 4 and 5, 2024 modification dates. The nearest surviving notebook lead is `BIAS_DC_mad3med.ipynb`, code cell 2. Replaying the legacy `1e-6` adjustment matched the recorded arrays from the retained October 28 FITS inputs.
+
+Slurm jobs `3346354`, `3346355`, and `3346381` matched all 31 sigma-true files. Jobs `3346377` and `3346378` matched all 31 legacy files. The standalone script rebuilt `cov_b030.npy` for the sigma-true family and `cov_b000.npy` for the legacy family in scratch. `cmp` verified both against the original files.
+
+Use the same Python environment and thread limits as for the 128 × 128 recipe. Set `RTN_CURVE_FAMILY` to the family you want to restore and use the worker count from your compute allocation. The tested runs used eight workers. Use `--batch` to recover one batch at a time. To check hashes without publishing files, replace `--output` with `--verify-only` and give a scratch directory with room for one 536,871,040-byte staged file per running batch.
+
+```sh
+: "${RTN_CURVE_FAMILY:?Set to fits_curvefit_sigma_true or fits_with_curvefit}"
+python3 scripts/recover_full_curve_covariance.py \
+	--bias-dc "$RTN_PHOEBE_ROOT/c4/BIAS_DC" \
+	--manifest docs/phoebe-full-curve-covariance-reconstruction.sha256 \
+	--family "$RTN_CURVE_FAMILY" \
+	--output "$RTN_COVARIANCE_ROOT" \
+	--workers 8
+```
