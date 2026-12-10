@@ -20,6 +20,12 @@ python3 scripts/restore_phoebe_numpy.py \
   --output-root "$RTN_RESTORE_ROOT"
 ```
 
+## Legacy RTN archives retained on Phoebe
+
+The 19 unique RTN archives remain on Phoebe. Eighteen store estimators with `random_state=None`, and their original global random state is unknown. Changing the global seed changed 31 of 32 tested fits using real input data.
+
+The remaining archive, `c4/RTN/2D_gmm/gmm_2D.npz`, stores a fixed seed of 42. Slurm job `3346362` replayed `RTN_2D_3gmm_FOLDERS.ipynb` code cell 2 on all 262,144 pixels and 999 frames with scikit-learn 1.5.0. The archive and both members, `gmms.npy` and `gmm_aic.npy`, differed from the originals by SHA-256. The measured AIC relative error was about `2.92e-13`.
+
 ## Recompute the 128 × 128 covariance arrays
 
 The [covariance manifest](phoebe-covariance-reconstruction.sha256) lists 62 files under `c4/BIAS_DC/std3med_data/std3med_fits`. The two families `fits_curvefit_sigma_false` and `fits_with_pix_std` each contain `cov_b000.npy` through `cov_b030.npy`. Each file is 524,416 bytes. The replay matched the complete serialized `.npy` bytes for every batch, including shape `(2, 2, 16384)` and little-endian `float64` values. Slurm job `3346337` ran the standalone script into scratch and independently matched all 62 output files with `sha256sum --strict -c`.
@@ -47,6 +53,8 @@ The [full-frame manifest](phoebe-global-covariance-reconstruction.sha256) lists 
 The [full-frame recovery script](../scripts/recover_global_covariance.py) uses the same 217 FITS pairs as the smaller covariance recipe. It fits seven exposures per batch using reciprocal whole-frame mean or median temporal standard deviations as weights for first-degree `numpy.polyfit`. The archived lead is the mean and median output blocks in `BIAS_DC_mad3med.ipynb`, code cell 3 using zero-based indices. The retained FITS had October 28, 2024 modification dates. The original covariance files had October 24, 2024 modification dates. The full replay from the retained FITS matched every original digest.
 
 Slurm job `3346340` rebuilt the first batch and independently compared the two files byte for byte with `cmp`. Job array `3346341` rebuilt and matched the other 60 files by SHA-256. The initial scan found 54 covariance paths with backing blobs staged in the source Git index, outside the reachable commit history. The recovery evidence above comes from the FITS replay.
+
+Slurm job `3346380` repeated the rebuild and hash check before removing the 62 original paths. It verified that those paths were absent and that the 217 FITS pairs, notebook source, and installed recipe remained available. The removed files occupied 33,286,028,288 allocated bytes. The removal kept the source Git index and history intact.
 
 Use the same Python environment, thread limits, and root variables as for the 128 × 128 recipe. To verify the fits without publishing files, replace `--output` with `--verify-only` and give a scratch directory. Allow space for two 536,871,040-byte staged files at a time.
 
