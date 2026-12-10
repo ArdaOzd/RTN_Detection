@@ -2,6 +2,17 @@
 
 On 2026-12-10, the Phoebe scan found 23 legacy RTN `.npz` archives and 186 covariance `.npy` files across the two project trees examined. Four RTN archives have retained copies with identical whole-file SHA-256 digests. The [manifest](phoebe-numpy-reconstruction.tsv) gives each recoverable path, its retained source, its size, and the expected digest. The four paths total 5,796,549,724 logical bytes.
 
+## Run from the Phoebe recovery folder
+
+Phoebe has an owner-private `numpy_recovery_2026-12-10` directory in the account home. Change into the directory for your recipe, then run its command below. The package directories preserve the `docs` and `scripts` layout used in the commands.
+
+| Recipe | Directory inside `numpy_recovery_2026-12-10` |
+| --- | --- |
+| Restore the four archive copies | `.` |
+| Verify the retained covariance FITS | `.` |
+| Recompute 128 × 128 covariance arrays | `small-covariance-688b246` |
+| Recompute full-frame mean and median covariance arrays | `global-covariance-b7dfaa5` |
+
 ## Restore the four archive copies
 
 Phoebe Slurm job `3346293` read both files in each pair through EOF and verified matching size and SHA-256. The retained files are in `c4/RTN/RTN_res/`. The matching copies are in `c4/RTN/gmm3_1_sph/` and `c4/RTN/gmm3_1_sph_big/`. The restore script copies the retained bytes and checks the manifest before publishing a new file. It also checks the digest of any existing output.
@@ -22,9 +33,19 @@ python3 scripts/restore_phoebe_numpy.py \
 
 ## Legacy RTN archives retained on Phoebe
 
-The 19 unique RTN archives remain on Phoebe. Eighteen store estimators with `random_state=None`, and their original global random state is unknown. Changing the global seed changed 31 of 32 tested fits using real input data.
+The 19 unique RTN archives remain on Phoebe. Eighteen store estimators with `random_state=None`, and their original global random state is unknown. Changing the global seed changed 31 of 32 tested three-component fits using real input data.
 
 The remaining archive, `c4/RTN/2D_gmm/gmm_2D.npz`, stores a fixed seed of 42. Slurm job `3346362` replayed `RTN_2D_3gmm_FOLDERS.ipynb` code cell 2 on all 262,144 pixels and 999 frames with scikit-learn 1.5.0. The archive and both members, `gmms.npy` and `gmm_aic.npy`, differed from the originals by SHA-256. The measured AIC relative error was about `2.92e-13`.
+
+## Verify the retained covariance FITS
+
+Slurm job `3346391` hashed all 434 retained files in `dark_hot_mean` and `dark_hot_std`. The [source FITS manifest](phoebe-covariance-source-fits.jsonl) records the size and SHA-256 of each file and a SHA-256 of its role directory and basename. Rows follow lexical filename order within each role, with the mean files first. The footer records the digest of all rows. Use the [input verifier](../scripts/verify_phoebe_covariance_inputs.py) in a Phoebe compute allocation to compare the current files with the manifest. The check reads 58,253,771,520 bytes of retained FITS data.
+
+```sh
+: "${RTN_PHOEBE_ROOT:?Set to the parent of c4 on Phoebe}"
+python3 scripts/verify_phoebe_covariance_inputs.py \
+	--bias-dc "$RTN_PHOEBE_ROOT/c4/BIAS_DC"
+```
 
 ## Recompute the 128 × 128 covariance arrays
 
