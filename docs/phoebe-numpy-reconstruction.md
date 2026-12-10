@@ -1,6 +1,8 @@
 # Phoebe NumPy reconstruction
 
-On 2026-12-10, the Phoebe scan found 23 legacy RTN `.npz` archives and 186 covariance `.npy` files across the two project trees examined. Four RTN archives have retained copies with identical whole-file SHA-256 digests. The [manifest](phoebe-numpy-reconstruction.tsv) gives each recoverable path, its retained source, its size, and the expected digest. The four paths total 5,796,549,724 logical bytes.
+On 2026-12-10, the Phoebe scan found 23 legacy RTN `.npz` archives and 186 covariance `.npy` files across the two project trees examined. The cleanup removed 190 NumPy files after verifying exact reconstruction by SHA-256. These comprised all 186 covariance arrays and four archive copies. The removed paths totaled 72,401,072,476 logical bytes and occupied 72,401,145,344 allocated bytes. The 19 unique RTN archives remain on Phoebe.
+
+Slurm job `3346446` confirmed that the 19 `.npz` archives account for all remaining NumPy files in scope. Code and results, including the archives, totaled 26,007,539,087 logical bytes. Adding other archive formats and unclassified files brought the total to 26,107,064,912 bytes. The FITS inventory remained at 229,665 entries and 5,127,189,733,440 logical bytes, including all 217 source pairs. The job checked the four installed recovery packages and the source FITS fingerprint files.
 
 ## Run from the Phoebe recovery folder
 
@@ -12,8 +14,11 @@ Phoebe has an owner-private `numpy_recovery_2026-12-10` directory in the account
 | Verify the retained covariance FITS | `.` |
 | Recompute 128 × 128 covariance arrays | `small-covariance-688b246` |
 | Recompute full-frame mean and median covariance arrays | `global-covariance-b7dfaa5` |
+| Recompute full-frame SciPy covariance arrays | `full-curve-covariance-c73ad30` |
 
 ## Restore the four archive copies
+
+The [archive manifest](phoebe-numpy-reconstruction.tsv) records each path, its retained source, size, and expected SHA-256. The four paths total 5,796,549,724 logical bytes.
 
 Phoebe Slurm job `3346293` read both files in each pair through EOF and verified matching size and SHA-256. The retained files are in `c4/RTN/RTN_res/`. The matching copies are in `c4/RTN/gmm3_1_sph/` and `c4/RTN/gmm3_1_sph_big/`. The restore script copies the retained bytes and checks the manifest before publishing a new file. It also checks the digest of any existing output.
 
@@ -36,6 +41,8 @@ python3 scripts/restore_phoebe_numpy.py \
 The 19 unique RTN archives remain on Phoebe. Eighteen store estimators with `random_state=None`, and their original global random state is unknown. Changing the global seed changed 31 of 32 tested three-component fits using real input data.
 
 The remaining archive, `c4/RTN/2D_gmm/gmm_2D.npz`, stores a fixed seed of 42. Slurm job `3346362` replayed `RTN_2D_3gmm_FOLDERS.ipynb` code cell 2 on all 262,144 pixels and 999 frames with scikit-learn 1.5.0. The archive and both members, `gmms.npy` and `gmm_aic.npy`, differed from the originals by SHA-256. The measured AIC relative error was about `2.92e-13`.
+
+Slurm job `3346445` checked all 19 retained archives, totaling 19,789,809,551 bytes. It matched the 222 member streams, their order, and their headers to the initial recorded inventory. It also matched the four whole-archive hashes captured for the retained copies.
 
 ## Verify the retained covariance FITS
 
@@ -100,6 +107,8 @@ The [full-frame curve-fit script](../scripts/recover_full_curve_covariance.py) u
 The current sigma recipe comes from `BIAS_DC_mad3med-sigma_false.ipynb`, code cell 2 using zero-based indices. The legacy `fits_with_curvefit` files have November 4 and 5, 2024 modification dates. The nearest surviving notebook lead is `BIAS_DC_mad3med.ipynb`, code cell 2. Replaying the legacy `1e-6` adjustment matched the recorded arrays from the retained October 28 FITS inputs.
 
 Slurm jobs `3346354`, `3346355`, and `3346381` matched all 31 sigma-true files. Jobs `3346377` and `3346378` matched all 31 legacy files. The standalone script rebuilt `cov_b030.npy` for the sigma-true family and `cov_b000.npy` for the legacy family in scratch. `cmp` verified both against the original files.
+
+Slurm job `3346444` rehashed the 62 originals and all 434 retained source FITS files before removing the arrays. It verified that the 62 paths were absent and that the input FITS, source notebooks, and recovery package remained available. The removed files occupied 33,286,028,288 allocated bytes.
 
 Use the same Python environment and thread limits as for the 128 × 128 recipe. Set `RTN_CURVE_FAMILY` to the family you want to restore and use the worker count from your compute allocation. The tested runs used eight workers. Use `--batch` to recover one batch at a time. To check hashes without publishing files, replace `--output` with `--verify-only` and give a scratch directory with room for one 536,871,040-byte staged file per running batch.
 
