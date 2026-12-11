@@ -493,6 +493,144 @@ def counts_by_class(labels):
     return {str(value): int(count) for value, count in zip(values, counts)}
 
 
+def improvement_mask(proposed, incumbent, config):
+    threshold = np.maximum(config["absolute_tolerance"], config["relative_tolerance"] * incumbent)
+    return np.isfinite(proposed) & (~np.isfinite(incumbent) | (proposed < incumbent - threshold))
+
+
+def verify_refinement_trials(family, original, fits, trials, metadata, allowed_rows, hist):
+    prefix = f"g{family}_"
+    score = prefix + "weighted_sse"
+    previous = original[score]
+    raw_score = previous.copy()
+    review_score = previous.copy()
+    review_class = original[prefix + "review_pass"].copy()
+    raw_kind = np.zeros(len(previous), dtype=np.uint8)
+    installed = raw_kind.copy()
+    triggered = np.zeros(len(previous), dtype=bool)
+    config = metadata["refinement_config"]
+    family_policy = config["policy"]["families"].get(str(family), {})
+    checked = 0
+    for kind, code in (("residual", 1), ("nested", 2)):
+        marker = prefix + kind + "_"
+        if not family_policy.get(kind):
+            require(not any(key.startswith(marker) for key in trials), "trial archive includes a disabled strategy")
+            continue
+        fields = {key.removeprefix(marker): value for key, value in trials.items() if key.startswith(marker)}
+        rows = fields["rows"]
+        require(rows.ndim == 1 and rows.dtype.kind in "iu" and (rows[1:] > rows[:-1]).all()
+                and np.isin(rows, allowed_rows).all(), "trial contains duplicate, unordered or out-of-scope fit rows")
+        triggered[rows] = True
+        if not len(rows):
+            continue
+        starts = fields["starts"]
+        require(starts.shape == (len(rows), 2, PARAMETER_COUNT[family]), "invalid trial start parameter shape")
+        require(fields["seed_weighted_sse"].shape == starts.shape[:2], "invalid trial starting objective shape")
+        candidate_indices = original["candidate_index"][rows]
+        count_key = "train_counts" if metadata["fit_split"] == "train" else "counts"
+        for start in range(starts.shape[1]):
+            weighted, _ = reconstruct_scores(family, starts[:, start], hist, candidate_indices, count_key)
+            close(fields["seed_weighted_sse"][:, start], weighted, "refinement start score cannot be reconstructed")
+        trial_fits = {prefix + key: value for key, value in fields.items()}
+        verify_family(trial_fits, family, metadata["fit_split"], hist, candidate_indices)
+        checked += len(rows)
+
+        proposal = fields["weighted_sse"]
+        better_raw = improvement_mask(proposal, raw_score[rows], config)
+        raw_score[rows[better_raw]] = proposal[better_raw]
+        raw_kind[rows[better_raw]] = code
+        proposed_review = fields["review_pass"].astype(int)
+        current_review = review_class[rows].astype(int)
+        strong_enough = improvement_mask(proposal, previous[rows], config)
+        better_primary = improvement_mask(proposal, review_score[rows], config)
+        takes_priority = (proposed_review > current_review) | ((proposed_review == current_review) & better_primary)
+        replacement = strong_enough & takes_priority
+        installed[rows[replacement]] = code
+        review_score[rows[replacement]] = proposal[replacement]
+        review_class[rows[replacement]] = fields["review_pass"][replacement]
+        recorded = fits[f"r2_g{family}_trial_kind"][rows] == code
+        for key in original:
+            if key.startswith(prefix):
+                require(np.array_equal(fits[key][rows[recorded]], fields[key.removeprefix(prefix)][recorded],
+                                       equal_nan=True), f"installed refinement {key} differs from its trial")
+    stem = f"r2_g{family}_"
+    same(fits[stem + "triggered"], triggered, "refinement trigger mask differs from archived attempts")
+    same(fits[stem + "trial_kind"], installed, "refinement installed a different review-priority trial")
+    same(fits[stem + "accepted"], installed != 0, "refinement acceptance mask differs from installed trials")
+    same(fits[stem + "objective_kind"], raw_kind, "refinement selected a different best raw trial")
+    same(fits[stem + "objective_improved"], raw_kind != 0, "raw objective improvement mask differs from the trials")
+    require(np.array_equal(fits[stem + "best_weighted_sse"], raw_score, equal_nan=True),
+            "archive best raw objective differs from the trials")
+    require(np.array_equal(fits[score], review_score, equal_nan=True), "archive review objective differs from the trials")
+    return checked
+
+
+def verify_refinement(directory, metadata, fits, model_counts, hist):
+    baseline_dir = resolve_reference(directory, metadata["baseline"])
+    require(sha256(baseline_dir / "metadata.json") == metadata["baseline_metadata_sha256"],
+            "refinement baseline metadata digest mismatch")
+    require(sha256(baseline_dir / "fits.npz") == metadata["baseline_fits_sha256"],
+            "refinement baseline fit digest mismatch")
+    require(sha256(directory / "trials.npz") == metadata["trials_sha256"], "refinement trials digest mismatch")
+    trials = read_arrays(directory / "trials.npz")
+    original = read_arrays(baseline_dir / "fits.npz")
+    for key in ("candidate_index", "coords", "sensor_coords", "split"):
+        same(fits[key], original[key], f"refinement changed baseline {key}")
+    all_triggered = np.zeros(len(fits["candidate_index"]), dtype=bool)
+    config = metadata["refinement_config"]
+    body = json.dumps(config, sort_keys=True, separators=(",", ":")).encode()
+    require(hashlib.sha256(body).hexdigest() == metadata["refinement_fingerprint"],
+            "refinement configuration fingerprint mismatch")
+    for digest_field in ("prepared_metadata_sha256", "baseline_metadata_sha256", "baseline_fits_sha256"):
+        require(config[digest_field] == metadata[digest_field], "refinement configuration source digest mismatch")
+    scope = metadata["refinement_scope"]
+    require(scope == config["scope"] and scope in {"all", "development", "heldout"}, "invalid refinement scope")
+    allowed_rows = np.arange(len(all_triggered)) if scope == "all" else np.flatnonzero(fits["split"] == (scope == "heldout"))
+    limit = config["max_rows"]
+    if limit is not None and len(allowed_rows) > limit:
+        allowed_rows = np.sort(np.random.default_rng(config["policy"]["seed"]).choice(allowed_rows, limit, replace=False))
+    require(len(allowed_rows) == metadata["refinement_candidate_count"], "refinement candidate scope size mismatch")
+    summary = {}
+    for family in model_counts:
+        prefix = f"g{family}_"
+        if family == 1:
+            accepted = np.zeros_like(all_triggered)
+        else:
+            fields = f"r2_g{family}_"
+            triggered = fits[fields + "triggered"]
+            accepted = fits[fields + "accepted"]
+            improved = fits[fields + "objective_improved"]
+            strategy = fits[fields + "trial_kind"]
+            for mask in (triggered, accepted, improved):
+                require(mask.dtype.kind == "b" and mask.shape == all_triggered.shape,
+                        "invalid refinement decision mask")
+            require((~accepted | improved).all() and (~improved | triggered).all(),
+                    "refinement accepted a candidate before a measured improvement")
+            require(strategy.shape == triggered.shape and np.isin(strategy, [0, 1, 2]).all(),
+                    "refinement refers to an invalid trial strategy")
+            old_score, new_score = original[prefix + "weighted_sse"], fits[prefix + "weighted_sse"]
+            best_score = fits[fields + "best_weighted_sse"]
+            require(best_score.shape == triggered.shape, "bad refinement best-score shape")
+            require((np.isfinite(new_score[accepted])
+                     & (~np.isfinite(old_score[accepted]) | (new_score[accepted] < old_score[accepted]))).all(),
+                    "refinement replaced an incumbent without improving its weighted objective")
+            require((np.isfinite(best_score[improved])
+                     & (~np.isfinite(old_score[improved]) | (best_score[improved] < old_score[improved]))).all(),
+                    "a refinement marked an improved trial without a lower archived objective")
+            require((~original[prefix + "review_pass"][accepted] | fits[prefix + "review_pass"][accepted]).all(),
+                    "a refinement replaced a review-admissible incumbent with an inadmissible attempt")
+            all_triggered |= triggered
+            checked = verify_refinement_trials(family, original, fits, trials, metadata, allowed_rows, hist)
+            summary[str(family)] = {"triggered": int(triggered.sum()), "objective_improved": int(improved.sum()),
+                                    "accepted": int(accepted.sum()), "attempts_verified": checked}
+        for key in original:
+            if key.startswith(prefix):
+                require(np.array_equal(original[key][~accepted], fits[key][~accepted], equal_nan=True),
+                        f"refinement changed unaccepted baseline {key}")
+    same(fits["r2_triggered"], all_triggered, "combined refinement trigger differs from its family masks")
+    return summary
+
+
 def verify_fit(directory, prepared, sensor, screen, hist, paper):
     metadata = read_metadata(directory)
     require(metadata["sensor"] == sensor, "fit metadata changed sensor")
@@ -551,7 +689,7 @@ def verify_fit(directory, prepared, sensor, screen, hist, paper):
                 f"metadata {label} totals differ from the actual labels")
     backend = metadata["backend"]
     require(backend in ROUND_BACKENDS, "unrecognized comparison fitter backend")
-    return {
+    result = {
         "backend": backend,
         "candidate_count": len(index),
         "fit_split": fit_split,
@@ -561,6 +699,11 @@ def verify_fit(directory, prepared, sensor, screen, hist, paper):
         "initial_classes": counts_by_class(fits["initial_class"]),
         "final_classes": counts_by_class(fits["final_class"]),
     }
+    if "baseline_fits_sha256" in metadata:
+        result["refinement"] = verify_refinement(directory, metadata, fits, model_counts, hist)
+        result["refinement_scope"] = metadata["refinement_scope"]
+        result["policy_sha256"] = metadata["refinement_config"]["policy_sha256"]
+    return result
 
 
 class ReportParser(HTMLParser):
@@ -599,6 +742,29 @@ def decode_column(field):
     if field["dtype"] == "b1":
         require(np.isin(values, [0, 1]).all(), "report has non-Boolean values in a Boolean column")
         values = values.astype(bool)
+    return values
+
+
+def report_family_column(method, family, key, methods_by_id, row_index):
+    column = method["families"][family][key]
+    encoding = column.get("kind")
+    if encoding is None:
+        return decode_column(column)
+    require(encoding in {"base", "patch"}, "unsupported embedded report column encoding")
+    base = methods_by_id.get(method.get("baseline"))
+    require(base is not None, "embedded report column has no earlier baseline method")
+    same(row_index[method["id"]], row_index[base["id"]], "embedded report delta has different candidate order")
+    base_values = report_family_column(base, family, key, methods_by_id, row_index)
+    if encoding == "base":
+        return base_values
+    rows = decode_column(column["indices"])
+    changes = decode_column(column["data"])
+    require(rows.ndim == 1 and rows.dtype.kind in "iu" and (rows[1:] > rows[:-1]).all()
+            and ((rows >= 0) & (rows < len(base_values))).all(), "invalid embedded report patch rows")
+    require(changes.shape == (len(rows), *base_values.shape[1:]) and changes.dtype == base_values.dtype,
+            "embedded report patch does not match its baseline shape or dtype")
+    values = base_values.copy()
+    values[rows] = changes
     return values
 
 
@@ -699,6 +865,8 @@ def verify_report_payload(data, sensor, expected=None, fit_references=None, pilo
             "report has invalid default comparison")
     examples = []
     found = set()
+    methods_by_id = {}
+    row_index = {}
     for method in methods:
         name = method["id"]
         require(name not in found, "report has duplicate method IDs for one camera")
@@ -706,6 +874,7 @@ def verify_report_payload(data, sensor, expected=None, fit_references=None, pilo
         sample_rows = decode_column(method["indices"])
         require(sample_rows.ndim == 1 and (sample_rows[1:] > sample_rows[:-1]).all()
                 and ((sample_rows >= 0) & (sample_rows < len(coords))).all(), "report run has invalid candidate indices")
+        row_index[name] = sample_rows
         labels = {key: decode_column(field) for key, field in method["labels"].items()}
         require(all(label.shape == sample_rows.shape for label in labels.values()), "short report class array")
         exact = fit_references.get(name) if fit_references else None
@@ -714,8 +883,8 @@ def verify_report_payload(data, sensor, expected=None, fit_references=None, pilo
             for key, label in labels.items():
                 same(label, exact[f"{key}_class"], f"report {key} class differs from the fit archive")
         for family, fields in method["families"].items():
-            for key, field in fields.items():
-                values = decode_column(field)
+            for key in fields:
+                values = report_family_column(method, family, key, methods_by_id, row_index)
                 require(values.shape and values.shape[0] == len(sample_rows), "short report fit field")
                 if exact is not None:
                     require(np.array_equal(values, exact[f"g{family}_{key}"], equal_nan=True),
@@ -725,8 +894,7 @@ def verify_report_payload(data, sensor, expected=None, fit_references=None, pilo
             row = successful[len(successful) // 2]
             candidate = sample_rows[row]
             family = int(labels["final"][row])
-            fields = method["families"][str(family)]
-            params = decode_column(fields["params"])[row : row + 1]
+            params = report_family_column(method, str(family), "params", methods_by_id, row_index)[row : row + 1]
             begin, end = hist["offsets"][candidate : candidate + 2]
             archive_counts = hist["counts"][begin:end]
             require(len(archive_counts) > PARAMETER_COUNT[family] and archive_counts.sum() > 0,
@@ -736,6 +904,7 @@ def verify_report_payload(data, sensor, expected=None, fit_references=None, pilo
             require(np.isfinite(model).all() and model.max() > 0, "cannot reconstruct report example density")
             examples.append({"method": name, "local_row_column": coords[candidate].tolist(),
                              "model": family, "histogram_samples": int(archive_counts.sum())})
+        methods_by_id[name] = method
     require(not fit_references or fit_references.keys() <= found, f"report lacks an expected {sensor} comparison run")
     trials = verify_report_pilots(data.get("pilots", []), coords, split, hist, pilot_references)
     return {"methods": len(methods), "candidate_coordinates": len(coords), "verified_examples": examples,
@@ -777,6 +946,8 @@ def main(argv=None):
     parser.add_argument("--paper", action="store_true", help="enforce historical paper tiles and full frame counts")
     parser.add_argument("--full-round", action="store_true",
                         help="require one archive for each fitter covering all candidates in all three families")
+    parser.add_argument("--expect-policy", type=Path, help="require the same externally frozen policy on every supplied run")
+    parser.add_argument("--expect-refinement-scope", choices=("all", "development", "heldout"))
     parser.add_argument("--report", type=Path)
     parser.add_argument("--telemetry", type=Path, action="append", default=[],
                         help="verify recorded GNU time and available NVIDIA telemetry in each stage directory")
@@ -789,10 +960,13 @@ def main(argv=None):
         parser.error("--prepared requires --sensor")
     if not args.prepared and (args.run or args.sensor or args.manifest or args.tile or args.raw or args.fits_source
                               or args.paper or args.full_round or args.report_run or args.report_pilot
+                              or args.expect_policy or args.expect_refinement_scope
                               or not (args.report or args.telemetry)):
         parser.error("supply --prepared with --sensor, --report, or --telemetry")
     if (args.report_run or args.report_pilot) and not args.report:
         parser.error("--report-run and --report-pilot need --report")
+    if (args.expect_policy or args.expect_refinement_scope) and not args.run:
+        parser.error("refinement policy and scope checks require --run")
     result = {}
     screen_reference = None
     try:
@@ -802,6 +976,16 @@ def main(argv=None):
             )
             result["prepared"] = summary
             result["runs"] = [verify_fit(path, args.prepared, args.sensor, screen, hist, args.paper) for path in args.run]
+            if args.expect_policy:
+                frozen_sha = sha256(args.expect_policy)
+                frozen_policy = json.loads(args.expect_policy.read_text())
+                for path, run in zip(args.run, result["runs"], strict=True):
+                    config = read_metadata(path).get("refinement_config", {})
+                    require(run.get("policy_sha256") == frozen_sha and config.get("policy") == frozen_policy,
+                            "run differs from the externally frozen refinement policy")
+            if args.expect_refinement_scope:
+                require(all(run.get("refinement_scope") == args.expect_refinement_scope for run in result["runs"]),
+                        "run used a different refinement scope")
             if args.full_round:
                 require(len(result["runs"]) == len(ROUND_BACKENDS)
                         and {run["backend"] for run in result["runs"]} == ROUND_BACKENDS,
