@@ -1,0 +1,750 @@
+{
+  "title": "Gaussian fits on the C4 and C5 paper blocks",
+  "subtitle": "Coordinate agreement, fit uncertainty, optimizer performance and evidence for random telegraph noise",
+  "methods": [
+    {
+      "label": "SciPy CPU",
+      "description": [
+        "Bounded trust-region reflective least squares evaluates the shared histogram residuals and analytic Jacobian. Every configured start competes with the lowest weighted SSE retained. The final parameter vector and its diagnostics use the shared scoring code. CPU work is split across independent pixel batches within the allocated CPU budget."
+      ]
+    },
+    {
+      "label": "GPU implicit center",
+      "description": [
+        "The archived gpu_codes workflow motivates a projected Adam variant. The solver optimizes physically bounded sidelobe masses and derives the center mass as one minus their sum. CUDA evaluates batches across pixels, bins and starts. The run retains the best valid iterate for recomputing the scores and covariance."
+      ]
+    },
+    {
+      "label": "GPU explicit center",
+      "description": [
+        "The gpu_codes_w0 variant optimizes an explicit center mass and normalized sidelobe ratios. Its projection preserves the same physical mass bounds and removes the redundant ratio scale. It uses the same weighted residuals, shared model geometry, start vectors and physical-parameter covariance calculation."
+      ]
+    }
+  ],
+  "cameras": [
+    {
+      "id": "c4",
+      "prepared": "prepared/c4",
+      "ingest": "inputs/c4",
+      "runs": [
+        {
+          "id": "r1.c4.cpu",
+          "label": "SciPy CPU",
+          "path": "fits/r1/c4/cpu",
+          "round": 1,
+          "scope": "full"
+        },
+        {
+          "id": "r1.c4.gpu_codes",
+          "label": "GPU implicit center",
+          "path": "fits/r1/c4/gpu_codes",
+          "round": 1,
+          "scope": "full"
+        },
+        {
+          "id": "r1.c4.gpu_codes_w0",
+          "label": "GPU explicit center",
+          "path": "fits/r1/c4/gpu_codes_w0",
+          "round": 1,
+          "scope": "full"
+        },
+        {
+          "id": "holdout-r1.c4.cpu",
+          "label": "SciPy CPU · held out",
+          "path": "fits/holdout-r1/c4/cpu",
+          "round": 1,
+          "scope": "heldout"
+        },
+        {
+          "id": "holdout-r1.c4.gpu_codes",
+          "label": "GPU implicit center · held out",
+          "path": "fits/holdout-r1/c4/gpu_codes",
+          "round": 1,
+          "scope": "heldout"
+        },
+        {
+          "id": "holdout-r1.c4.gpu_codes_w0",
+          "label": "GPU explicit center · held out",
+          "path": "fits/holdout-r1/c4/gpu_codes_w0",
+          "round": 1,
+          "scope": "heldout"
+        },
+        {
+          "id": "r2.c4.cpu",
+          "label": "R2 SciPy CPU",
+          "path": "fits/r2/c4/cpu",
+          "round": 2,
+          "scope": "full"
+        },
+        {
+          "id": "r2.c4.gpu_codes",
+          "label": "R2 GPU implicit center",
+          "path": "fits/r2/c4/gpu_codes",
+          "round": 2,
+          "scope": "full"
+        },
+        {
+          "id": "r2.c4.gpu_codes_w0",
+          "label": "R2 GPU explicit center",
+          "path": "fits/r2/c4/gpu_codes_w0",
+          "round": 2,
+          "scope": "full"
+        },
+        {
+          "id": "holdout-r2.c4.cpu",
+          "label": "R2 SciPy CPU · held out",
+          "path": "fits/holdout-r2/c4/cpu",
+          "round": 2,
+          "scope": "heldout"
+        },
+        {
+          "id": "holdout-r2.c4.gpu_codes",
+          "label": "R2 GPU implicit center · held out",
+          "path": "fits/holdout-r2/c4/gpu_codes",
+          "round": 2,
+          "scope": "heldout"
+        },
+        {
+          "id": "holdout-r2.c4.gpu_codes_w0",
+          "label": "R2 GPU explicit center · held out",
+          "path": "fits/holdout-r2/c4/gpu_codes_w0",
+          "round": 2,
+          "scope": "heldout"
+        }
+      ],
+      "evidence": {
+        "synthetic": [
+          {
+            "path": "controls/r1/c4/score/score.json",
+            "label": "R1 recovery on known controls"
+          },
+          {
+            "path": "controls/r2/c4/score/score.json",
+            "label": "R2 recovery on known controls"
+          }
+        ],
+        "real": [
+          {
+            "path": "checks/r1/c4/development/score.json",
+            "label": "R1 development fit and trace evidence"
+          },
+          {
+            "path": "checks/r1/c4/real-extended/score.json",
+            "label": "R1 full-block fit and trace evidence"
+          },
+          {
+            "path": "checks/r2/c4/comparison/score.json",
+            "label": "R2 round comparison fit and trace evidence"
+          },
+          {
+            "path": "checks/r2/c4/real/score.json",
+            "label": "R2 full-block fit and trace evidence"
+          },
+          {
+            "path": "checks/holdout-r1/c4/score.json",
+            "label": "R1 held-out coordinate and frame prediction"
+          },
+          {
+            "path": "checks/holdout-r2/c4/score.json",
+            "label": "R2 held-out coordinate and frame prediction"
+          }
+        ],
+        "validation": [
+          {
+            "path": "checks/r2-heldout/c4/cpu/score.json",
+            "label": "SciPy CPU · paired R1/R2 held-out changes"
+          },
+          {
+            "path": "checks/r2-heldout/c4/gpu_codes/score.json",
+            "label": "GPU implicit center · paired R1/R2 held-out changes"
+          },
+          {
+            "path": "checks/r2-heldout/c4/gpu_codes_w0/score.json",
+            "label": "GPU explicit center · paired R1/R2 held-out changes"
+          }
+        ]
+      },
+      "pairs": [
+        [
+          "r1.c4.cpu",
+          "r1.c4.gpu_codes"
+        ],
+        [
+          "r1.c4.cpu",
+          "r1.c4.gpu_codes_w0"
+        ],
+        [
+          "r1.c4.gpu_codes",
+          "r1.c4.gpu_codes_w0"
+        ],
+        [
+          "holdout-r1.c4.cpu",
+          "holdout-r1.c4.gpu_codes"
+        ],
+        [
+          "holdout-r1.c4.cpu",
+          "holdout-r1.c4.gpu_codes_w0"
+        ],
+        [
+          "holdout-r1.c4.gpu_codes",
+          "holdout-r1.c4.gpu_codes_w0"
+        ],
+        [
+          "r2.c4.cpu",
+          "r2.c4.gpu_codes"
+        ],
+        [
+          "r2.c4.cpu",
+          "r2.c4.gpu_codes_w0"
+        ],
+        [
+          "r2.c4.gpu_codes",
+          "r2.c4.gpu_codes_w0"
+        ],
+        [
+          "holdout-r2.c4.cpu",
+          "holdout-r2.c4.gpu_codes"
+        ],
+        [
+          "holdout-r2.c4.cpu",
+          "holdout-r2.c4.gpu_codes_w0"
+        ],
+        [
+          "holdout-r2.c4.gpu_codes",
+          "holdout-r2.c4.gpu_codes_w0"
+        ],
+        [
+          "r1.c4.cpu",
+          "r2.c4.cpu"
+        ],
+        [
+          "r1.c4.gpu_codes",
+          "r2.c4.gpu_codes"
+        ],
+        [
+          "r1.c4.gpu_codes_w0",
+          "r2.c4.gpu_codes_w0"
+        ],
+        [
+          "holdout-r1.c4.cpu",
+          "holdout-r2.c4.cpu"
+        ],
+        [
+          "holdout-r1.c4.gpu_codes",
+          "holdout-r2.c4.gpu_codes"
+        ],
+        [
+          "holdout-r1.c4.gpu_codes_w0",
+          "holdout-r2.c4.gpu_codes_w0"
+        ]
+      ],
+      "pilots": [
+        {
+          "path": "checks/r2-pilot/c4/cpu",
+          "id": "polish-cpu",
+          "label": "Round 2 development polish · SciPy CPU"
+        },
+        {
+          "path": "checks/r2-pilot/c4/gpu_codes",
+          "id": "polish-gpu_codes",
+          "label": "Round 2 development polish · GPU implicit center"
+        },
+        {
+          "path": "checks/r2-pilot/c4/gpu_codes_w0",
+          "id": "polish-gpu_codes_w0",
+          "label": "Round 2 development polish · GPU explicit center"
+        }
+      ],
+      "residual_trials": [],
+      "artifacts": [
+        {
+          "path": "inputs/c4/chronology.json",
+          "label": "Independently verified FITS chronology"
+        },
+        {
+          "path": "inputs/c4/raw-archive.json",
+          "label": "Lossless raw tile archive digests"
+        },
+        {
+          "path": "checks/r1/c4/verified/stdout.log",
+          "label": "Independent numerical verification"
+        },
+        {
+          "path": "controls/r1/c4/input/truth.npz",
+          "label": "Synthetic control truth and generating conditions"
+        },
+        {
+          "path": "controls/r1/c4/cpu/fits.npz",
+          "label": "SciPy CPU synthetic-control fit arrays"
+        },
+        {
+          "path": "controls/r1/c4/gpu_codes/fits.npz",
+          "label": "GPU implicit center synthetic-control fit arrays"
+        },
+        {
+          "path": "controls/r1/c4/gpu_codes_w0/fits.npz",
+          "label": "GPU explicit center synthetic-control fit arrays"
+        },
+        {
+          "path": "controls/r2/c4/cpu/fits.npz",
+          "label": "R2 SciPy CPU synthetic-control consolidated fits"
+        },
+        {
+          "path": "controls/r2/c4/cpu/trials.npz",
+          "label": "R2 SciPy CPU synthetic-control attempted fits"
+        },
+        {
+          "path": "controls/r2/c4/gpu_codes/fits.npz",
+          "label": "R2 GPU implicit center synthetic-control consolidated fits"
+        },
+        {
+          "path": "controls/r2/c4/gpu_codes/trials.npz",
+          "label": "R2 GPU implicit center synthetic-control attempted fits"
+        },
+        {
+          "path": "controls/r2/c4/gpu_codes_w0/fits.npz",
+          "label": "R2 GPU explicit center synthetic-control consolidated fits"
+        },
+        {
+          "path": "controls/r2/c4/gpu_codes_w0/trials.npz",
+          "label": "R2 GPU explicit center synthetic-control attempted fits"
+        },
+        {
+          "path": "controls/r1/c4/prepared/hist.npz",
+          "label": "Shared synthetic-control histograms"
+        }
+      ],
+      "findings": [
+        "The full-block CPU and implicit GPU labels differed at 10 of 14,432 screened pixels. The CPU and explicit GPU differed at six. Every different label in either CPU pairing coincided with more than a 1% same-family weighted-SSE difference. The competing-family review decisions agreed in those cases.",
+        "Round 2 eliminated all 10 implicit GPU label differences against SciPy on the complete C4 block. The CPU labels stayed unchanged and its one-round fit took 185.09 s, compared with 414.59 s cumulative for the implicit GPU. The explicit GPU ended with one label difference and 551.99 s cumulative.",
+        "On the Round 1 coordinate-and-frame holdout, the summed selected-family weighted scores for both GPUs were approximately 0.025% higher than SciPy’s. Each CPU–GPU pairing had only three score differences beyond the 1% margin, all favoring SciPy.",
+        "All three methods recovered the exact order in 84 of 132 labeled controls. Each reported 96 true positives and 49 false positives under marginal detection. The corroborated tier yielded 91 true positives and one false positive. In 59 stratified real traces, zero met the persistent-return criterion at the verified 0.75 s median cadence.",
+        "Round 2 change in summed selected-family weighted SSE on the reserved within-acquisition test and in exact-order accuracy on the fixed synthetic controls. For SciPy CPU, the held-out SSE changed by less than 0.001% and known-order accuracy went from 63.6% to 63.6%. For GPU implicit center, the held-out SSE decreased by 0.003% and known-order accuracy went from 63.6% to 63.6%. For GPU explicit center, the held-out SSE decreased by 0.003% and known-order accuracy went from 63.6% to 63.6%."
+      ],
+      "examples": [
+        {
+          "row": 38,
+          "col": 99,
+          "text": "At C4 (38, 99), the implicit GPU left the 3G fit at weighted SSE 91.794 with shift error 1.599 ADU. The CPU found 58.576 with shift error 0.748 ADU. Their 5G costs both reached 54.871. With the complexity penalty the CPU chose 3G and the implicit GPU chose 5G. The independent trace repeated peaks near 0 and 25.5 ADU. The persistent-return test was negative."
+        },
+        {
+          "row": 2,
+          "col": 60,
+          "text": "At C4 (2, 60), 1G weighted SSE was 43.590. The CPU found a 3G cost of 27.035 and retained 3G after the penalty. The implicit GPU reached 34.608 at the update cap and retained 1G. Only the center peak recurred in both trace halves."
+        },
+        {
+          "row": 81,
+          "col": 198,
+          "text": "At C4 (81, 198), the explicit GPU differed from the CPU after Round 2. All methods gave 3G weighted SSE 50.185. The CPU and implicit GPU reduced 5G SSE to 37.954, just enough for the CPU 5G penalized score to win by 0.155. The explicit GPU reached 47.267 at 5G, with closely spaced shifts of 12.95 and 14.69 ADU and shift errors of 8.02 and 8.90 ADU. It passed review and selected 3G by the penalized score. This coordinate was outside the refinement triggers."
+        }
+      ]
+    },
+    {
+      "id": "c5",
+      "prepared": "prepared/c5",
+      "ingest": "inputs/c5",
+      "runs": [
+        {
+          "id": "r1.c5.cpu",
+          "label": "SciPy CPU",
+          "path": "fits/r1/c5/cpu",
+          "round": 1,
+          "scope": "full"
+        },
+        {
+          "id": "r1.c5.gpu_codes",
+          "label": "GPU implicit center",
+          "path": "fits/r1/c5/gpu_codes",
+          "round": 1,
+          "scope": "full"
+        },
+        {
+          "id": "r1.c5.gpu_codes_w0",
+          "label": "GPU explicit center",
+          "path": "fits/r1/c5/gpu_codes_w0",
+          "round": 1,
+          "scope": "full"
+        },
+        {
+          "id": "holdout-r1.c5.cpu",
+          "label": "SciPy CPU · held out",
+          "path": "fits/holdout-r1/c5/cpu",
+          "round": 1,
+          "scope": "heldout"
+        },
+        {
+          "id": "holdout-r1.c5.gpu_codes",
+          "label": "GPU implicit center · held out",
+          "path": "fits/holdout-r1/c5/gpu_codes",
+          "round": 1,
+          "scope": "heldout"
+        },
+        {
+          "id": "holdout-r1.c5.gpu_codes_w0",
+          "label": "GPU explicit center · held out",
+          "path": "fits/holdout-r1/c5/gpu_codes_w0",
+          "round": 1,
+          "scope": "heldout"
+        },
+        {
+          "id": "r2.c5.cpu",
+          "label": "R2 SciPy CPU",
+          "path": "fits/r2/c5/cpu",
+          "round": 2,
+          "scope": "full"
+        },
+        {
+          "id": "r2.c5.gpu_codes",
+          "label": "R2 GPU implicit center",
+          "path": "fits/r2/c5/gpu_codes",
+          "round": 2,
+          "scope": "full"
+        },
+        {
+          "id": "r2.c5.gpu_codes_w0",
+          "label": "R2 GPU explicit center",
+          "path": "fits/r2/c5/gpu_codes_w0",
+          "round": 2,
+          "scope": "full"
+        },
+        {
+          "id": "holdout-r2.c5.cpu",
+          "label": "R2 SciPy CPU · held out",
+          "path": "fits/holdout-r2/c5/cpu",
+          "round": 2,
+          "scope": "heldout"
+        },
+        {
+          "id": "holdout-r2.c5.gpu_codes",
+          "label": "R2 GPU implicit center · held out",
+          "path": "fits/holdout-r2/c5/gpu_codes",
+          "round": 2,
+          "scope": "heldout"
+        },
+        {
+          "id": "holdout-r2.c5.gpu_codes_w0",
+          "label": "R2 GPU explicit center · held out",
+          "path": "fits/holdout-r2/c5/gpu_codes_w0",
+          "round": 2,
+          "scope": "heldout"
+        }
+      ],
+      "evidence": {
+        "synthetic": [
+          {
+            "path": "controls/r1/c5/score/score.json",
+            "label": "R1 recovery on known controls"
+          },
+          {
+            "path": "controls/r2/c5/score/score.json",
+            "label": "R2 recovery on known controls"
+          }
+        ],
+        "real": [
+          {
+            "path": "checks/r1/c5/development/score.json",
+            "label": "R1 development fit and trace evidence"
+          },
+          {
+            "path": "checks/r1/c5/real-extended/score.json",
+            "label": "R1 full-block fit and trace evidence"
+          },
+          {
+            "path": "checks/r2/c5/comparison/score.json",
+            "label": "R2 round comparison fit and trace evidence"
+          },
+          {
+            "path": "checks/r2/c5/real/score.json",
+            "label": "R2 full-block fit and trace evidence"
+          },
+          {
+            "path": "checks/holdout-r1/c5/score.json",
+            "label": "R1 held-out coordinate and frame prediction"
+          },
+          {
+            "path": "checks/holdout-r2/c5/score.json",
+            "label": "R2 held-out coordinate and frame prediction"
+          }
+        ],
+        "validation": [
+          {
+            "path": "checks/r2-heldout/c5/cpu/score.json",
+            "label": "SciPy CPU · paired R1/R2 held-out changes"
+          },
+          {
+            "path": "checks/r2-heldout/c5/gpu_codes/score.json",
+            "label": "GPU implicit center · paired R1/R2 held-out changes"
+          },
+          {
+            "path": "checks/r2-heldout/c5/gpu_codes_w0/score.json",
+            "label": "GPU explicit center · paired R1/R2 held-out changes"
+          }
+        ]
+      },
+      "pairs": [
+        [
+          "r1.c5.cpu",
+          "r1.c5.gpu_codes"
+        ],
+        [
+          "r1.c5.cpu",
+          "r1.c5.gpu_codes_w0"
+        ],
+        [
+          "r1.c5.gpu_codes",
+          "r1.c5.gpu_codes_w0"
+        ],
+        [
+          "holdout-r1.c5.cpu",
+          "holdout-r1.c5.gpu_codes"
+        ],
+        [
+          "holdout-r1.c5.cpu",
+          "holdout-r1.c5.gpu_codes_w0"
+        ],
+        [
+          "holdout-r1.c5.gpu_codes",
+          "holdout-r1.c5.gpu_codes_w0"
+        ],
+        [
+          "r2.c5.cpu",
+          "r2.c5.gpu_codes"
+        ],
+        [
+          "r2.c5.cpu",
+          "r2.c5.gpu_codes_w0"
+        ],
+        [
+          "r2.c5.gpu_codes",
+          "r2.c5.gpu_codes_w0"
+        ],
+        [
+          "holdout-r2.c5.cpu",
+          "holdout-r2.c5.gpu_codes"
+        ],
+        [
+          "holdout-r2.c5.cpu",
+          "holdout-r2.c5.gpu_codes_w0"
+        ],
+        [
+          "holdout-r2.c5.gpu_codes",
+          "holdout-r2.c5.gpu_codes_w0"
+        ],
+        [
+          "r1.c5.cpu",
+          "r2.c5.cpu"
+        ],
+        [
+          "r1.c5.gpu_codes",
+          "r2.c5.gpu_codes"
+        ],
+        [
+          "r1.c5.gpu_codes_w0",
+          "r2.c5.gpu_codes_w0"
+        ],
+        [
+          "holdout-r1.c5.cpu",
+          "holdout-r2.c5.cpu"
+        ],
+        [
+          "holdout-r1.c5.gpu_codes",
+          "holdout-r2.c5.gpu_codes"
+        ],
+        [
+          "holdout-r1.c5.gpu_codes_w0",
+          "holdout-r2.c5.gpu_codes_w0"
+        ]
+      ],
+      "pilots": [
+        {
+          "path": "checks/r2-pilot/c5/cpu",
+          "id": "polish-cpu",
+          "label": "Round 2 development polish · SciPy CPU"
+        },
+        {
+          "path": "checks/r2-pilot/c5/gpu_codes",
+          "id": "polish-gpu_codes",
+          "label": "Round 2 development polish · GPU implicit center"
+        },
+        {
+          "path": "checks/r2-pilot/c5/gpu_codes_w0",
+          "id": "polish-gpu_codes_w0",
+          "label": "Round 2 development polish · GPU explicit center"
+        }
+      ],
+      "residual_trials": [
+        {
+          "path": "checks/r2-seed/real/c5/cpu",
+          "id": "residual-real-cpu",
+          "label": "SciPy CPU"
+        },
+        {
+          "path": "checks/r2-seed/real/c5/gpu_codes",
+          "id": "residual-real-gpu_codes",
+          "label": "GPU implicit center"
+        },
+        {
+          "path": "checks/r2-seed/real/c5/gpu_codes_w0",
+          "id": "residual-real-gpu_codes_w0",
+          "label": "GPU explicit center"
+        },
+        {
+          "path": "checks/r2-seed/controls/c5/cpu",
+          "id": "residual-controls-cpu",
+          "label": "SciPy CPU",
+          "control_prepared": "controls/r1/c5/prepared",
+          "baseline": "controls/r1/c5/cpu/metadata.json",
+          "truth": "controls/r1/c5/input/truth.npz"
+        },
+        {
+          "path": "checks/r2-seed/controls/c5/gpu_codes",
+          "id": "residual-controls-gpu_codes",
+          "label": "GPU implicit center",
+          "control_prepared": "controls/r1/c5/prepared",
+          "baseline": "controls/r1/c5/gpu_codes/metadata.json",
+          "truth": "controls/r1/c5/input/truth.npz"
+        },
+        {
+          "path": "checks/r2-seed/controls/c5/gpu_codes_w0",
+          "id": "residual-controls-gpu_codes_w0",
+          "label": "GPU explicit center",
+          "control_prepared": "controls/r1/c5/prepared",
+          "baseline": "controls/r1/c5/gpu_codes_w0/metadata.json",
+          "truth": "controls/r1/c5/input/truth.npz"
+        }
+      ],
+      "artifacts": [
+        {
+          "path": "inputs/c5/chronology.json",
+          "label": "Independently verified FITS chronology"
+        },
+        {
+          "path": "inputs/c5/raw-archive.json",
+          "label": "Lossless raw tile archive digests"
+        },
+        {
+          "path": "checks/r1/c5/verified/stdout.log",
+          "label": "Independent numerical verification"
+        },
+        {
+          "path": "controls/r1/c5/input/truth.npz",
+          "label": "Synthetic control truth and generating conditions"
+        },
+        {
+          "path": "controls/r1/c5/cpu/fits.npz",
+          "label": "SciPy CPU synthetic-control fit arrays"
+        },
+        {
+          "path": "controls/r1/c5/gpu_codes/fits.npz",
+          "label": "GPU implicit center synthetic-control fit arrays"
+        },
+        {
+          "path": "controls/r1/c5/gpu_codes_w0/fits.npz",
+          "label": "GPU explicit center synthetic-control fit arrays"
+        },
+        {
+          "path": "controls/r2/c5/cpu/fits.npz",
+          "label": "R2 SciPy CPU synthetic-control consolidated fits"
+        },
+        {
+          "path": "controls/r2/c5/cpu/trials.npz",
+          "label": "R2 SciPy CPU synthetic-control attempted fits"
+        },
+        {
+          "path": "controls/r2/c5/gpu_codes/fits.npz",
+          "label": "R2 GPU implicit center synthetic-control consolidated fits"
+        },
+        {
+          "path": "controls/r2/c5/gpu_codes/trials.npz",
+          "label": "R2 GPU implicit center synthetic-control attempted fits"
+        },
+        {
+          "path": "controls/r2/c5/gpu_codes_w0/fits.npz",
+          "label": "R2 GPU explicit center synthetic-control consolidated fits"
+        },
+        {
+          "path": "controls/r2/c5/gpu_codes_w0/trials.npz",
+          "label": "R2 GPU explicit center synthetic-control attempted fits"
+        },
+        {
+          "path": "controls/r1/c5/prepared/hist.npz",
+          "label": "Shared synthetic-control histograms"
+        }
+      ],
+      "findings": [
+        "The CPU and implicit GPU differed at 798 of 14,526 screened coordinates. The CPU and explicit GPU differed at 811. The implicit GPU pair had 796 of 798 disagreements with a same-family weighted-SSE difference beyond 1%, and 186 with a different review decision on at least one competing family. A favored component below 0.5% weight occurred at 682 of the 798 disagreements. Conditions can overlap.",
+        "On the Round 1 coordinate-and-frame holdout, summed selected-family weighted SSE was 2.292% higher for implicit CUDA and 0.577% higher for explicit CUDA compared with SciPy. In the implicit pairing there were 116 CPU wins and 36 GPU wins beyond the 1% margin. The explicit pairing gave 120 CPU and 59 GPU wins.",
+        "The CPU recovered the exact order in 107 of 132 labeled controls. Both GPU methods recovered 100. On the rare-outer 5-state scenario the exact label was recovered for 10 of 12 CPU trials and four of 12 for each GPU. Under marginal RTN detection the implicit GPU matched the CPU’s 121 true positives and recorded 50 false positives versus 55 on CPU. The corroborated tier yielded 90 true positives and two false positives for all three methods.",
+        "The implicit GPU recovered all 12 rare-outer 5-state controls in Round 2 and corrected the two high-error clear 5G fits. Its maximum clear-control center MAE fell from 11.375 ADU to 0.088 ADU. It reached 109 of 132 known orders, the same count as the refined CPU. Marginal true positives stayed at 121 and false positives rose by five isolated-spike controls. The corroborated counts stayed at 90 true positives and two false positives.",
+        "Component order and amplitude accuracy differed in Round 1. The implicit GPU selected 5G in all 12 clear 5G controls. In controls 168 and 176 its outer shift reached 69.505 and 65.725 ADU against injected shifts of 41.10 and 40.03 ADU. Its weighted SSE exceeded 1,300 in both cases, compared with about 70 and 75 on CPU. Asymmetric injected 5-state traces yielded median center errors around 10–11 ADU even with a correct 5G label, consistent with the symmetric model constraint.",
+        "On the complete C5 block, the CPU–implicit GPU disagreement count fell from 798 in Round 1 to 105 in Round 2, and the CPU–explicit GPU count fell from 811 to 133. Total application fit time across the two rounds was 727.69 s for CPU, 507.30 s for implicit CUDA, and 828.36 s for explicit CUDA.",
+        "In C5 held-out implicit GPU alternatives, Round 2 reduced invalid covariance from 91 to 45 in 3G and from 830 to 480 in 5G. Coincident 5G shifts declined from 186 to 117, while 5G fits with at least one active bound rose from 1,816 to 1,839. The local covariance remains conditional on the fitted family and solution.",
+        "Zero of the 229 stratified Round 1 real C5 traces met the persistent-return criterion at the verified 6.33 s median cadence. The trace sample is stratified by joint label, and its criteria require enough sampled mode visits to identify returns.",
+        "Round 2 change in summed selected-family weighted SSE on the reserved within-acquisition test and in exact-order accuracy on the fixed synthetic controls. For SciPy CPU, the held-out SSE decreased by 0.161% and known-order accuracy went from 81.1% to 82.6%. For GPU implicit center, the held-out SSE decreased by 2.432% and known-order accuracy went from 75.8% to 82.6%. For GPU explicit center, the held-out SSE decreased by 0.529% and known-order accuracy went from 75.8% to 82.6%."
+      ],
+      "examples": [
+        {
+          "row": 337,
+          "col": 349,
+          "text": "At C5 (337, 349), the CPU retained a 3G shift of 19.756 ADU with 0.799 ADU shift error and weighted SSE 33.37. The implicit GPU reached a 42.483 ADU shift with standard error about 1.77 million ADU and weighted SSE 55.76. Its 5G result had rank-deficient covariance, and final selection retained 1G."
+        },
+        {
+          "row": 451,
+          "col": 391,
+          "text": "At C5 (451, 391), the CPU’s 3G shift of 22.87 ADU gave weighted SSE 54.98. The implicit GPU’s 3G stopped at the 8 ADU lower shift bound and gave 104.60. Both 5G fits reached 49.97. After the complexity penalty, the CPU retained 3G and the implicit GPU retained 5G."
+        },
+        {
+          "row": 283,
+          "col": 276,
+          "text": "At C5 (283, 276), both CPU and implicit GPU gave 3G weighted SSE 91.27. The CPU’s 5G separated shifts at 10.91 and 17.22 ADU and improved its cost to 63.50. The GPU’s two shifts converged near 16.37 and 16.38 ADU. Review excluded that coincident-shift 5G alternative and final selection retained 3G."
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "path": "../paper_tile_replay.md",
+      "label": "Paper tile replay and raw archive guide"
+    },
+    {
+      "path": "checks/refinement_policy_v2.json",
+      "label": "Frozen Round 2 refinement policy"
+    },
+    {
+      "path": "../../docs/conference-paper-provenance.md",
+      "label": "Paper figures and historical run provenance"
+    },
+    {
+      "path": "../../docs/phoebe-gpu-migration-report.md",
+      "label": "Earlier GPU prototypes and migration audit"
+    },
+    {
+      "path": "checks/slurm-accounting.psv",
+      "label": "Recorded Slurm runtime and allocation measures"
+    }
+  ],
+  "method_notes": [
+    "The measured runs used AMD EPYC 7543 CPUs. The GPU allocations used NVIDIA A100 SXM4 80 GB devices with driver 615.71.09. Timed runs record the CPU affinity, fit settings and batch size individually.",
+    "The measured software was Python 3.11.13, NumPy 2.2.6, SciPy 1.15.3, Astropy 7.1.0, and Torch 2.7.0+cu126."
+  ],
+  "round_overview": "The first round compared all three methods on both complete paper blocks and synthetic controls. The development pilots motivated a fixed second-round policy before the held-out results were opened. The same policy was used on the complete blocks, the reserved coordinate-and-frame evaluation, and synthetic controls.",
+  "rounds": [
+    {
+      "number": 1,
+      "change": "Share preprocessing, physical families, bounds, objective and review across SciPy and both Adam variants.",
+      "evaluation": "Both complete paper blocks, fixed synthetic controls, and a separately fit reserved coordinate-and-frame cohort.",
+      "decision": "Use the full baseline as the common reference. On development data, test repeatable mechanisms for improving competing 3G and 5G objective values."
+    },
+    {
+      "number": 2,
+      "change": "Try residual-guided 3G and 5G starts when their initial weighted SSE improves by more than 1%. Try both projected 5G-to-3G starts when their score improves by more than 1% or when at least 35% of the 1G-to-5G gain remains and the gain covers the 1G-to-3G complexity penalty.",
+      "evaluation": "Apply the frozen policy to the same complete blocks, reserve coordinates and frame partitions, and same known synthetic controls. Compare exact order, marginal and corroborated detection, within-acquisition scores, and added runtime.",
+      "decision": "Stop after the frozen comparison. The remaining limitation is identifying physical states from traces. The reserved evaluation has now been used for assessment, so another tuning round would require a fresh reserve set."
+    }
+  ],
+  "summary": [
+    "For C4, use the Round 1 SciPy fit. It took 185.09 s, its labels stayed unchanged with refinement, and the refined implicit GPU exactly matched them. The 84 of 132 known-order control recoveries were unchanged for every method.",
+    "For C5, the two-round implicit-center GPU fit gives the best measured time and numerical accuracy tradeoff. It took 507.30 s of cumulative fit-stage application wall time versus 727.69 s for the refined CPU, agreed with its labels on 99.28% of screened coordinates, and had 0.035% lower summed selected-family error on the within-acquisition test. All three refined C5 methods recovered 109 of 132 known orders.",
+    "The corroborated detection results stayed the same across rounds on these controls. Each camera’s 24 persistent/shuffled pairs kept the same fitted family. The independent temporal test distinguished all 24 pairs on each camera, and the real trace evidence remains conditional on cadence and resolved mode visits."
+  ]
+}

@@ -1,0 +1,1147 @@
+{
+  "schema_version": 1,
+  "experiment_date": "2026-12-11",
+  "report": {
+    "path": "report.html",
+    "bytes": 201509479,
+    "sha256": "ccea25ee30f4dfe672e3a4325b1e372982aae1312082a5d86cefb6eaf16ec022"
+  },
+  "report_config": {
+    "path": "report-config.json",
+    "bytes": 31087,
+    "sha256": "ecc223a0746b252cb014725156f7595cdbd6599fe6e3b293a88dc04a426a6472"
+  },
+  "summary": {
+    "path": "../paper_tile_results.md",
+    "bytes": 5204,
+    "sha256": "ddd4b454a66cefa15a4ebefb7fb246d98cc8874a73ff7214a91bae750993b43d"
+  },
+  "replay": {
+    "path": "../paper_tile_replay.md",
+    "bytes": 2427,
+    "sha256": "f6988143067b57ea7666715e2d0d0c25e81271e4fb7a7a908ea6e078dd34c189"
+  },
+  "frozen_refinement_policy": {
+    "path": "../refinement_policy_v2.json",
+    "bytes": 260,
+    "sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b"
+  },
+  "final_report_audit": {
+    "exact_fit_arrays": 24,
+    "links": 208,
+    "per_pixel_fit_examples": 24,
+    "development_trial_examples": 12,
+    "whole_tile_histograms_checked": 2
+  },
+  "cameras": {
+    "c4": {
+      "shape_fyx": [
+        999,
+        256,
+        256
+      ],
+      "origin_yx": [
+        0,
+        0
+      ],
+      "source_hdu": 1,
+      "screened_candidates": 14432,
+      "heldout_candidates": 2892,
+      "packed_raw_on_phoebe": {
+        "archive_bytes": 50225777,
+        "archive_sha256": "2ffc7be4e3b4d5e69d7ed39f866bac490f2974f923fdcd279d9fe58ad49a749e",
+        "decoded_bytes": 130941056,
+        "decoded_sha256": "aa45e8d7598a91992b212d676ba09a005f999860abdfec3f4b871931549ee450",
+        "path_relative_to_phoebe_replay_workspace": "inputs/c4/raw.npy.gz",
+        "retention_receipt": {
+          "path": "checks/packed-retention/c4/stdout.log",
+          "bytes": 187,
+          "sha256": "022e9b6cb28af7a7bf66aeba67565ab692ca18fdf0660339708ef492ff1763cb"
+        }
+      },
+      "input_provenance": {
+        "tile.json": {
+          "path": "inputs/c4/tile.json",
+          "bytes": 691,
+          "sha256": "b13dc5a968cfa8ff3b5ae88223e1a479ad7d12c7072accf7756994b2b8db26a2"
+        },
+        "frames.jsonl": {
+          "path": "inputs/c4/frames.jsonl",
+          "bytes": 90799,
+          "sha256": "7d1a44a2519ab176fed42e21413e96404a962a3894a8efcddc0d7c7eb8c9201e"
+        },
+        "chronology.json": {
+          "path": "inputs/c4/chronology.json",
+          "bytes": 90898,
+          "sha256": "03231ce1f18ff6b32d447769a211405e72b537f325496067cd00ccd1dd701eba"
+        },
+        "raw-archive.json": {
+          "path": "inputs/c4/raw-archive.json",
+          "bytes": 489,
+          "sha256": "d1c81918ad6be20145b92b59d1f3ff1090ec9b48296c2b65da0bd043605a449a"
+        },
+        "preparation.time": {
+          "path": "inputs/c4/preparation.time",
+          "bytes": 100,
+          "sha256": "13ae3d6520193de9153070f583f60c34b8e4a08c4ba2d681d576c5e6defc6e19"
+        }
+      },
+      "prepared_archives": {
+        "metadata.json": {
+          "path": "prepared/c4/metadata.json",
+          "bytes": 3283,
+          "sha256": "19f9e97bef92b3ee222f069f24a8ddcabf9ec4ca7d35836ccd0f88a4cda56488"
+        },
+        "screen.npz": {
+          "path": "prepared/c4/screen.npz",
+          "bytes": 1535189,
+          "sha256": "8804848353c10bd455fd8c19c11537b1301a63a675394cf2acddbc969eebaa4a"
+        },
+        "hist.npz": {
+          "path": "prepared/c4/hist.npz",
+          "bytes": 1638001,
+          "sha256": "7bdf1a41f758472daae8ec3f07829e4abd972f86549dd8911492c129020cfffe"
+        },
+        "all_hist.npz": {
+          "path": "prepared/c4/all_hist.npz",
+          "bytes": 2590468,
+          "sha256": "e7394e5fd4fa751b9b36bdaa16821fd51ca5c16783cd8b87c11e337fd62e9439"
+        }
+      },
+      "fit_archives": {
+        "full_r1": {
+          "cpu": {
+            "metadata.json": {
+              "path": "fits/r1/c4/cpu/metadata.json",
+              "bytes": 7108,
+              "sha256": "18e7ca8695fd2801c05f292ee6fd3e7ed6e46128eba6bbe0fe6f4fb51c4b834b"
+            },
+            "fits.npz": {
+              "path": "fits/r1/c4/cpu/fits.npz",
+              "bytes": 12319940,
+              "sha256": "95a9a19f0b7c8371959ba0b8d85aa71b32b8333b59d5031c374c6040cc489500"
+            },
+            "process-time.json": {
+              "path": "fits/r1/c4/cpu/process-time.json",
+              "bytes": 103,
+              "sha256": "89a02f98f0e63c95d042fcbcac6da3f1ef4bc0069cffc8050dc729a18843d758"
+            }
+          },
+          "gpu_codes": {
+            "metadata.json": {
+              "path": "fits/r1/c4/gpu_codes/metadata.json",
+              "bytes": 7295,
+              "sha256": "fda849851aab1d39a4c8031b0a3ddd8026022437f830424c821fc7f0f5ca6661"
+            },
+            "fits.npz": {
+              "path": "fits/r1/c4/gpu_codes/fits.npz",
+              "bytes": 11623616,
+              "sha256": "d94968dbebf4e86d0bd0b814ddc60a79354e304eecd2c42b75845318f1c0092d"
+            },
+            "process-time.json": {
+              "path": "fits/r1/c4/gpu_codes/process-time.json",
+              "bytes": 104,
+              "sha256": "d9274db6427daede8e995e9217fc46b85f1cf4bb358297de6a04ab6fb653ce49"
+            },
+            "nvidia-smi.csv": {
+              "path": "fits/r1/c4/gpu_codes/nvidia-smi.csv",
+              "bytes": 12638,
+              "sha256": "8f48c1f93b1f259539820a9006b52a17d5c7f9b7c7b6482b9fc7237807298260"
+            }
+          },
+          "gpu_codes_w0": {
+            "metadata.json": {
+              "path": "fits/r1/c4/gpu_codes_w0/metadata.json",
+              "bytes": 7301,
+              "sha256": "b85c079bd682b3682d0587efd342ae54896ecaf4377b6fd6913f7f2f42744a5b"
+            },
+            "fits.npz": {
+              "path": "fits/r1/c4/gpu_codes_w0/fits.npz",
+              "bytes": 11653503,
+              "sha256": "1905de251d89b02dc228dea7ce5ce89dc451ec3351385883159caca1547d1c61"
+            },
+            "process-time.json": {
+              "path": "fits/r1/c4/gpu_codes_w0/process-time.json",
+              "bytes": 104,
+              "sha256": "72128aff507d21ddfd506111a47786966a985d678df629550f959566c1e03dfd"
+            },
+            "nvidia-smi.csv": {
+              "path": "fits/r1/c4/gpu_codes_w0/nvidia-smi.csv",
+              "bytes": 17006,
+              "sha256": "bf07d0a222574cca5c875214dc1f0fcc687f1b2f0c8924058c68480ff9bb7d3f"
+            }
+          }
+        },
+        "full_r2": {
+          "cpu": {
+            "metadata.json": {
+              "path": "fits/r2/c4/cpu/metadata.json",
+              "bytes": 14292,
+              "sha256": "2af71d458e2fa4d47c0823aafdffbb150583a6b14feee516be39b887396c0f53"
+            },
+            "fits.npz": {
+              "path": "fits/r2/c4/cpu/fits.npz",
+              "bytes": 12546104,
+              "sha256": "c9047a0a33098aaf24873a5f83e5e55dac844f6a9c8e2b80955f3af858d0c5d8"
+            },
+            "process-time.json": {
+              "path": "fits/r2/c4/cpu/process-time.json",
+              "bytes": 101,
+              "sha256": "2b28bbac6ac968c0d592cfc49c63ddd8bdf99332a3553ec0c3ea5a21d6e5209b"
+            },
+            "trials.npz": {
+              "path": "fits/r2/c4/cpu/trials.npz",
+              "bytes": 792518,
+              "sha256": "10e1299a420a12a29242dfaee6f7a4a6120b5c6e2fbf6ea9e2847c8b08efd67d"
+            }
+          },
+          "gpu_codes": {
+            "metadata.json": {
+              "path": "fits/r2/c4/gpu_codes/metadata.json",
+              "bytes": 14630,
+              "sha256": "e348554ff5518476d449a92e04aa909110e440f44cc27ac901d8c77002573937"
+            },
+            "fits.npz": {
+              "path": "fits/r2/c4/gpu_codes/fits.npz",
+              "bytes": 11858784,
+              "sha256": "64a2cf35bd45705e98f243ac172389012c396859809565927a3b0d2571e5add8"
+            },
+            "process-time.json": {
+              "path": "fits/r2/c4/gpu_codes/process-time.json",
+              "bytes": 104,
+              "sha256": "c9c4d5f9bc45c0bf74390b7fe37c0447aedc96be2b2f4cceca87b268df767e71"
+            },
+            "trials.npz": {
+              "path": "fits/r2/c4/gpu_codes/trials.npz",
+              "bytes": 977225,
+              "sha256": "86deaec7f01312d27d1b312ae488395aa15ba4ca5b0893b16a6289bf53a2c6d7"
+            },
+            "nvidia-smi.csv": {
+              "path": "fits/r2/c4/gpu_codes/nvidia-smi.csv",
+              "bytes": 5242,
+              "sha256": "12cdb1002e74d567b2a18e919373a1095304224fea01156f1e6eddf0d2b692a8"
+            }
+          },
+          "gpu_codes_w0": {
+            "metadata.json": {
+              "path": "fits/r2/c4/gpu_codes_w0/metadata.json",
+              "bytes": 14601,
+              "sha256": "66963eecc2d97019ea9a428149345f8cce3cef584cb9efbdf92e5fa914b83238"
+            },
+            "fits.npz": {
+              "path": "fits/r2/c4/gpu_codes_w0/fits.npz",
+              "bytes": 11880127,
+              "sha256": "fdf37fc99ca5008c6c4c438ef0cb34145625399bf0a35854476363de25f971ed"
+            },
+            "process-time.json": {
+              "path": "fits/r2/c4/gpu_codes_w0/process-time.json",
+              "bytes": 104,
+              "sha256": "2a32f49ed2161cf85b09617a4f34fbd9fb2269d2c06fe500690483df5df5d8cd"
+            },
+            "trials.npz": {
+              "path": "fits/r2/c4/gpu_codes_w0/trials.npz",
+              "bytes": 892513,
+              "sha256": "231b154bc7bd83df31a14f3f508e80e4d073cbdc5acd46582fe707663f7a5c53"
+            },
+            "nvidia-smi.csv": {
+              "path": "fits/r2/c4/gpu_codes_w0/nvidia-smi.csv",
+              "bytes": 6670,
+              "sha256": "de82a99bfd2023ecab52d42ff080d010f2aa75f99dc22945dfe16715c8cb5d0f"
+            }
+          }
+        },
+        "heldout_r1": {
+          "cpu": {
+            "metadata.json": {
+              "path": "fits/holdout-r1/c4/cpu/metadata.json",
+              "bytes": 6730,
+              "sha256": "3104102d297037ea34fbca366fac08f0681c30fa79f26f707664d3c1ab967774"
+            },
+            "fits.npz": {
+              "path": "fits/holdout-r1/c4/cpu/fits.npz",
+              "bytes": 2594099,
+              "sha256": "a41bc4a8463daccb675c270391ae677093067e33904c9784b26296002cf1997c"
+            },
+            "process-time.json": {
+              "path": "fits/holdout-r1/c4/cpu/process-time.json",
+              "bytes": 101,
+              "sha256": "c436940355a0f83837f3d0bece5658c8cae27a6db70d7e264d659c4c919e2328"
+            }
+          },
+          "gpu_codes": {
+            "metadata.json": {
+              "path": "fits/holdout-r1/c4/gpu_codes/metadata.json",
+              "bytes": 6889,
+              "sha256": "7779c586c9c0a129159d7905a0955fe193d25c78c2d9d310f84f75de32bd7137"
+            },
+            "fits.npz": {
+              "path": "fits/holdout-r1/c4/gpu_codes/fits.npz",
+              "bytes": 2459149,
+              "sha256": "da0cc364b9c328a1e6859e2ba8a6f1f55a257a1360163159c8c60c9e8fa11ca7"
+            },
+            "process-time.json": {
+              "path": "fits/holdout-r1/c4/gpu_codes/process-time.json",
+              "bytes": 102,
+              "sha256": "ade4ee7bbf8ab4e8d079877e4979567db3f8250060ad56436fe0722770c5556e"
+            },
+            "nvidia-smi.csv": {
+              "path": "fits/holdout-r1/c4/gpu_codes/nvidia-smi.csv",
+              "bytes": 2980,
+              "sha256": "e592aa039bb00b8e2b0bf272fb8fc5ef3b99970db3d5020faba6abc5e4158571"
+            }
+          },
+          "gpu_codes_w0": {
+            "metadata.json": {
+              "path": "fits/holdout-r1/c4/gpu_codes_w0/metadata.json",
+              "bytes": 6891,
+              "sha256": "73e5d9951e1ca9d61697d23a5f9c636ef5d50f772ef5aaedf4a8c634545b3f9f"
+            },
+            "fits.npz": {
+              "path": "fits/holdout-r1/c4/gpu_codes_w0/fits.npz",
+              "bytes": 2471506,
+              "sha256": "ab387d24c512ecbce95a8b3a444ac82bfe8e7a16a95452dc79e92de3a8361973"
+            },
+            "process-time.json": {
+              "path": "fits/holdout-r1/c4/gpu_codes_w0/process-time.json",
+              "bytes": 102,
+              "sha256": "5a5594543c0cdbb07bea3ad3e040022f05ed23fe1b37fcbfdb3d768fdc400a7a"
+            },
+            "nvidia-smi.csv": {
+              "path": "fits/holdout-r1/c4/gpu_codes_w0/nvidia-smi.csv",
+              "bytes": 3734,
+              "sha256": "9830173017d5314cfcc0acb41669f90a9e3bd4b5ffac444973e5733e36bdcb4a"
+            }
+          }
+        },
+        "heldout_r2": {
+          "cpu": {
+            "metadata.json": {
+              "path": "fits/holdout-r2/c4/cpu/metadata.json",
+              "bytes": 13902,
+              "sha256": "3427b867618f2ae898b4a93afd4fdef28c5b9529c3a3c139b71dbbdbc9b63630"
+            },
+            "fits.npz": {
+              "path": "fits/holdout-r2/c4/cpu/fits.npz",
+              "bytes": 2641044,
+              "sha256": "c5dfb831f5e6b02c6f10d19e31d6f1b9f393f04ec0a27d415f4b89548a691a09"
+            },
+            "process-time.json": {
+              "path": "fits/holdout-r2/c4/cpu/process-time.json",
+              "bytes": 100,
+              "sha256": "fdcd3cae9381f81f09ff58bb02676f652c0334d60921963c410a729dfb759c4b"
+            },
+            "trials.npz": {
+              "path": "fits/holdout-r2/c4/cpu/trials.npz",
+              "bytes": 174266,
+              "sha256": "bb46f2be1945659d4df166f00d4dbfd7825b8c700ca7d63b267ef19eda45bb2c"
+            }
+          },
+          "gpu_codes": {
+            "metadata.json": {
+              "path": "fits/holdout-r2/c4/gpu_codes/metadata.json",
+              "bytes": 14157,
+              "sha256": "9ed5468ce7e44945329c382181a8366cf5df2c7cff35ccbeb2d478b53b174133"
+            },
+            "fits.npz": {
+              "path": "fits/holdout-r2/c4/gpu_codes/fits.npz",
+              "bytes": 2509189,
+              "sha256": "b135999bd814c6c8c7d38c03363435e6b51578408ea0d2f6d559c0a9391e1abc"
+            },
+            "process-time.json": {
+              "path": "fits/holdout-r2/c4/gpu_codes/process-time.json",
+              "bytes": 102,
+              "sha256": "143103a7e8fc21b512e509e96485f6a260b7811853ae768197382fa2bb37fc5d"
+            },
+            "trials.npz": {
+              "path": "fits/holdout-r2/c4/gpu_codes/trials.npz",
+              "bytes": 218138,
+              "sha256": "01480cdc4737572a730b0e1b8ccdc19351997e62c8103b6dbabb78dc122726aa"
+            },
+            "nvidia-smi.csv": {
+              "path": "fits/holdout-r2/c4/gpu_codes/nvidia-smi.csv",
+              "bytes": 1631,
+              "sha256": "e2660e158d9124f9162e999a9afa09bbf934114f7bac5354f2e26c5a0d19f63b"
+            }
+          },
+          "gpu_codes_w0": {
+            "metadata.json": {
+              "path": "fits/holdout-r2/c4/gpu_codes_w0/metadata.json",
+              "bytes": 14181,
+              "sha256": "ab6af9c2d51b90e89dfeaacb8c7d8fa9ce089cb0d37a2443150098ede2ff78df"
+            },
+            "fits.npz": {
+              "path": "fits/holdout-r2/c4/gpu_codes_w0/fits.npz",
+              "bytes": 2518636,
+              "sha256": "0e884f7dc531739b9efca42977a2c6ebc0d3745483c21325ad14ffbeef8ad8bd"
+            },
+            "process-time.json": {
+              "path": "fits/holdout-r2/c4/gpu_codes_w0/process-time.json",
+              "bytes": 102,
+              "sha256": "c5a2067db5f4faf585bdbb27b83cc55bcf49da9888e589675db9957502306bcc"
+            },
+            "trials.npz": {
+              "path": "fits/holdout-r2/c4/gpu_codes_w0/trials.npz",
+              "bytes": 192478,
+              "sha256": "4bbb64096a8d5305dba200a574b7379dd18b56b7007bfe2ddc040d93790f0af7"
+            },
+            "nvidia-smi.csv": {
+              "path": "fits/holdout-r2/c4/gpu_codes_w0/nvidia-smi.csv",
+              "bytes": 1716,
+              "sha256": "8cef2fd290450701c9e66bbcd21cef709ab726dd435f94461d10f128bb319f42"
+            }
+          }
+        },
+        "controls_r1": {
+          "cpu": {
+            "metadata.json": {
+              "path": "controls/r1/c4/cpu/metadata.json",
+              "bytes": 7053,
+              "sha256": "ac78f59bc0822918cc9f231fc52c1e3da69ef5f49d6135cf228805000588030e"
+            },
+            "fits.npz": {
+              "path": "controls/r1/c4/cpu/fits.npz",
+              "bytes": 178756,
+              "sha256": "4ab06c82b6de63bd9ffe5405f7978babfd3a8d980787e2a01a592a5c99ea3f7a"
+            },
+            "process-time.json": {
+              "path": "controls/r1/c4/cpu/process-time.json",
+              "bytes": 99,
+              "sha256": "e42771d14a02e4ab658eae0819f4ee766065d6e0f0751a071e63021a097c0a74"
+            }
+          },
+          "gpu_codes": {
+            "metadata.json": {
+              "path": "controls/r1/c4/gpu_codes/metadata.json",
+              "bytes": 7254,
+              "sha256": "4dc917463ccbe7f7fe3a498ac795c03a0be4c0e2c49b872475c2f7cd7a6b8d20"
+            },
+            "fits.npz": {
+              "path": "controls/r1/c4/gpu_codes/fits.npz",
+              "bytes": 186346,
+              "sha256": "3d5d87f04ab3675b064976c1bff64b6418763a24d2b22bc861794c3807197f8b"
+            },
+            "process-time.json": {
+              "path": "controls/r1/c4/gpu_codes/process-time.json",
+              "bytes": 101,
+              "sha256": "940dbbb26c83ec2638c19e8a4a6183005ee69ae74d0613c61f2a46d6c2b36aed"
+            },
+            "nvidia-smi.csv": {
+              "path": "controls/r1/c4/gpu_codes/nvidia-smi.csv",
+              "bytes": 794,
+              "sha256": "a36306c9db37b0d32f791b33c584e9c4a4d7e73daaaa303cc708c495256b5bac"
+            }
+          },
+          "gpu_codes_w0": {
+            "metadata.json": {
+              "path": "controls/r1/c4/gpu_codes_w0/metadata.json",
+              "bytes": 7248,
+              "sha256": "7ba6397a5f96bafdd1e63c61f11f97be2bb023bbb99aa1ca26848cc2551b0bd1"
+            },
+            "fits.npz": {
+              "path": "controls/r1/c4/gpu_codes_w0/fits.npz",
+              "bytes": 187100,
+              "sha256": "85f02a677f99bb8de5be51a880a9a37e4e7098efa87357d782bf6d44799fe1b7"
+            },
+            "process-time.json": {
+              "path": "controls/r1/c4/gpu_codes_w0/process-time.json",
+              "bytes": 102,
+              "sha256": "f7045065c4cf7c6630b3e97c85a636feb751d4b79ae05adf83757fb1fdcccb15"
+            },
+            "nvidia-smi.csv": {
+              "path": "controls/r1/c4/gpu_codes_w0/nvidia-smi.csv",
+              "bytes": 878,
+              "sha256": "1461953ee85d915e90b2db8c7c0adb285a7258b5e0dad6b95f2b9b6fabb9a1b4"
+            }
+          }
+        },
+        "controls_r2": {
+          "cpu": {
+            "metadata.json": {
+              "path": "controls/r2/c4/cpu/metadata.json",
+              "bytes": 14220,
+              "sha256": "ddabd7308bae5073a1513c68807aec63d9ce54b9525678b7e35233cb99748274"
+            },
+            "fits.npz": {
+              "path": "controls/r2/c4/cpu/fits.npz",
+              "bytes": 186285,
+              "sha256": "678732d343e1ce616903b9811b48002d90b4300d21fb18270e9263f17e2744f7"
+            },
+            "process-time.json": {
+              "path": "controls/r2/c4/cpu/process-time.json",
+              "bytes": 99,
+              "sha256": "6417599eee8929d536efd9909940688cad889c987f6e2b334dcd4cea0a09b428"
+            },
+            "trials.npz": {
+              "path": "controls/r2/c4/cpu/trials.npz",
+              "bytes": 39623,
+              "sha256": "bc88ef2e4496e25c40d3e6f7016cb0c4a0fcea1906eb03fe47433f06bb0ff299"
+            }
+          },
+          "gpu_codes": {
+            "metadata.json": {
+              "path": "controls/r2/c4/gpu_codes/metadata.json",
+              "bytes": 14484,
+              "sha256": "b19e5b6dbbc464d6c65d9cb68880b6e8b276d3ca60fdf41189d61e118a89b7b4"
+            },
+            "fits.npz": {
+              "path": "controls/r2/c4/gpu_codes/fits.npz",
+              "bytes": 192549,
+              "sha256": "c903fbf3fa86940646bb012bbb298de3f0a050fa05a0e7d5423b9036b919a260"
+            },
+            "process-time.json": {
+              "path": "controls/r2/c4/gpu_codes/process-time.json",
+              "bytes": 101,
+              "sha256": "f31a418d9f1eb0b471dcc7668209342dfdb09176ad6172c6f93e7802cb0d68e1"
+            },
+            "trials.npz": {
+              "path": "controls/r2/c4/gpu_codes/trials.npz",
+              "bytes": 40856,
+              "sha256": "ca9f12fff8f52b34a5c6ece4f2cc3ff953ae5a0aa86788713a42bdc072ab012b"
+            },
+            "nvidia-smi.csv": {
+              "path": "controls/r2/c4/gpu_codes/nvidia-smi.csv",
+              "bytes": 709,
+              "sha256": "a97cbdaeb7f01d6eeda3f6773ab221ff94861a32d21d1ae462d56bc908132090"
+            }
+          },
+          "gpu_codes_w0": {
+            "metadata.json": {
+              "path": "controls/r2/c4/gpu_codes_w0/metadata.json",
+              "bytes": 14500,
+              "sha256": "559413e3524dd76f43c21c7915c1a7d353b300075bec4ea03775a3a367489453"
+            },
+            "fits.npz": {
+              "path": "controls/r2/c4/gpu_codes_w0/fits.npz",
+              "bytes": 193846,
+              "sha256": "f6d56a8f83ce8a0da6d48a00c99a9107c674c5fa5445348b361752fca03be2af"
+            },
+            "process-time.json": {
+              "path": "controls/r2/c4/gpu_codes_w0/process-time.json",
+              "bytes": 101,
+              "sha256": "ade164d435de7337b64bfcc2ad59a36cb350a0cbe4034c49be04ad5857565ad7"
+            },
+            "trials.npz": {
+              "path": "controls/r2/c4/gpu_codes_w0/trials.npz",
+              "bytes": 43660,
+              "sha256": "3c5844b5ae68eb857ce2e9130e897a38b3a0ee497285be0c559a84e96c825802"
+            },
+            "nvidia-smi.csv": {
+              "path": "controls/r2/c4/gpu_codes_w0/nvidia-smi.csv",
+              "bytes": 709,
+              "sha256": "54a8b193516d0d7111fe0675db8d9d39e4569ce5bec61e35327b67b43d525423"
+            }
+          }
+        }
+      },
+      "verification_receipts": {
+        "full_r1": {
+          "path": "checks/r1/c4/verified/stdout.log",
+          "bytes": 4795,
+          "sha256": "55491bb9a322cbd79a37528fe57ad0381a0ba039f41fec52a4715775d32842e9"
+        },
+        "full_r2": {
+          "path": "checks/r2/c4/verified/full/stdout.log",
+          "bytes": 5893,
+          "sha256": "73043d69afb5dcf5313ec956ce40441c08ceabc7a99d94a42dcd9686e6dfc964"
+        },
+        "heldout_r2": {
+          "path": "checks/r2/c4/verified/heldout/stdout.log",
+          "bytes": 5854,
+          "sha256": "204750ed29a1707f63f70dde50730ffbebbc8cd6badf53d777212f364b9aecec"
+        },
+        "controls_r2": {
+          "path": "checks/r2/c4/verified/controls/stdout.log",
+          "bytes": 5786,
+          "sha256": "add6c516770da3cf1be976e152e61ef0097888ccd01a1775309b2122a0fcd007"
+        },
+        "local_baseline_heldout_and_control_run_counts": {
+          "heldout": 3,
+          "controls": 3
+        }
+      },
+      "accuracy_evidence": {
+        "heldout_cpu": {
+          "path": "checks/r2-heldout/c4/cpu/score.json",
+          "bytes": 17544,
+          "sha256": "7297bffc09b30c32ce540dca0360a59d8b0a47a82256277d331fa75930de7652"
+        },
+        "heldout_gpu_codes": {
+          "path": "checks/r2-heldout/c4/gpu_codes/score.json",
+          "bytes": 19969,
+          "sha256": "88f0f5a4097518686048037bd82820ea4e1b119b50510082d96ea25160bf6ae3"
+        },
+        "heldout_gpu_codes_w0": {
+          "path": "checks/r2-heldout/c4/gpu_codes_w0/score.json",
+          "bytes": 19932,
+          "sha256": "86fb720362c3be9700a3c78b8ef364568bd6bb96f1ce9a37d649619ae95765dd"
+        },
+        "controls": {
+          "path": "controls/r2/c4/score/score.json",
+          "bytes": 103368,
+          "sha256": "b15643039ce67cb9fc6a9be9b900cf9c991822c75de545c6ed49e3a6e4196305"
+        },
+        "full_round_comparison": {
+          "path": "checks/r2/c4/comparison/score.json",
+          "bytes": 1736807,
+          "sha256": "0acdbfbd7d2ca0c21e85d4ef08ca3969d84430ce67e9b9a66c530107b1985b7a"
+        }
+      }
+    },
+    "c5": {
+      "shape_fyx": [
+        10000,
+        256,
+        256
+      ],
+      "origin_yx": [
+        256,
+        256
+      ],
+      "source_hdu": 1,
+      "screened_candidates": 14526,
+      "heldout_candidates": 2853,
+      "packed_raw_on_phoebe": {
+        "archive_bytes": 441783061,
+        "archive_sha256": "7aba867291167285de3ac74c236573f3733d28e12a163308ac455e43ffec591d",
+        "decoded_bytes": 1310720128,
+        "decoded_sha256": "6740bf6f911f682daed1c4c9203ae5bbf291118f8f94e1b84b21f18b442c02e3",
+        "path_relative_to_phoebe_replay_workspace": "inputs/c5/raw.npy.gz",
+        "retention_receipt": {
+          "path": "checks/packed-retention/c5/stdout.log",
+          "bytes": 188,
+          "sha256": "a332508cb58bdb31f0fc38f0010bc22491b2d0fefc31cf70d714db69fe8875fe"
+        }
+      },
+      "input_provenance": {
+        "tile.json": {
+          "path": "inputs/c5/tile.json",
+          "bytes": 673,
+          "sha256": "f2c174d8bd26e8c0b882da5f7842fca5308fa68090c9b92ddbd0f74ff19890d2"
+        },
+        "frames.jsonl": {
+          "path": "inputs/c5/frames.jsonl",
+          "bytes": 918890,
+          "sha256": "f45550e53020049f02b3eafd70e1e3d310fa92ac7de5a7580ccd722b660d43cd"
+        },
+        "chronology.json": {
+          "path": "inputs/c5/chronology.json",
+          "bytes": 918254,
+          "sha256": "76669fd3a56a039eb83fa76401abd26179d23e6d9c0ed29d5de4ec24f3ce02e2"
+        },
+        "raw-archive.json": {
+          "path": "inputs/c5/raw-archive.json",
+          "bytes": 492,
+          "sha256": "90b7cbee6e5ff89ede3d43233daa9277623b08e358adcd4dfe2045162242b85b"
+        },
+        "preparation.time": {
+          "path": "inputs/c5/preparation.time",
+          "bytes": 104,
+          "sha256": "01cb2b6a23e07c436d4633658ff4bb592239866531b4df1bb896a6f686c0da4a"
+        }
+      },
+      "prepared_archives": {
+        "metadata.json": {
+          "path": "prepared/c5/metadata.json",
+          "bytes": 3274,
+          "sha256": "aafb17ccfd90c35e0a6c8da703b590dd744f0bc39c673dcb51c94e7b9385ec89"
+        },
+        "screen.npz": {
+          "path": "prepared/c5/screen.npz",
+          "bytes": 1467035,
+          "sha256": "1498d791fd6507667de33d8486df99a75acc723b462b6a3ed5d7de9b0084a24d"
+        },
+        "hist.npz": {
+          "path": "prepared/c5/hist.npz",
+          "bytes": 2837327,
+          "sha256": "82cfabb6dd03e04ff2c6fd2d8a4d79cb60d1b3736df8153f23c9c46a3c43ef8f"
+        },
+        "all_hist.npz": {
+          "path": "prepared/c5/all_hist.npz",
+          "bytes": 3458172,
+          "sha256": "2556de18b97bc0be3935169b8759a9d2b98bf099dc311ed8f429622cd0e6a252"
+        }
+      },
+      "fit_archives": {
+        "full_r1": {
+          "cpu": {
+            "metadata.json": {
+              "path": "fits/r1/c5/cpu/metadata.json",
+              "bytes": 7190,
+              "sha256": "ac6f53e005e78bd575903c078c476565013bd7cce13eae2ea96e67662160d6ac"
+            },
+            "fits.npz": {
+              "path": "fits/r1/c5/cpu/fits.npz",
+              "bytes": 11571318,
+              "sha256": "ac1a39fa9cbe23fa87b0d5563a627294307ba002106aa6477b142193a769a4dd"
+            },
+            "process-time.json": {
+              "path": "fits/r1/c5/cpu/process-time.json",
+              "bytes": 104,
+              "sha256": "8c4c3f5beb86ecd76a55189ee86df2baa3165d54b353562a737aa894e3bb9bf5"
+            }
+          },
+          "gpu_codes": {
+            "metadata.json": {
+              "path": "fits/r1/c5/gpu_codes/metadata.json",
+              "bytes": 7317,
+              "sha256": "1d68c925aabd0ba800d20b01b3763f76ec59f4a239cd77cee102f5c45e8be0e0"
+            },
+            "fits.npz": {
+              "path": "fits/r1/c5/gpu_codes/fits.npz",
+              "bytes": 10105758,
+              "sha256": "102ffbc04c505268f80a899149205d25f8e40c23777bafd4b892893484c478d5"
+            },
+            "process-time.json": {
+              "path": "fits/r1/c5/gpu_codes/process-time.json",
+              "bytes": 104,
+              "sha256": "be8485ac14c5938842423888b5fb7698d39e90da9e619d33230f49fcab0cbf58"
+            },
+            "nvidia-smi.csv": {
+              "path": "fits/r1/c5/gpu_codes/nvidia-smi.csv",
+              "bytes": 12640,
+              "sha256": "ffd2a3ae44f9e9c17de24ff75515870840d650184533b290d1f85186bdf8a329"
+            }
+          },
+          "gpu_codes_w0": {
+            "metadata.json": {
+              "path": "fits/r1/c5/gpu_codes_w0/metadata.json",
+              "bytes": 7314,
+              "sha256": "866775094b5706ebc04dd8e46fcfdbc1177351d4c4f75a7369da5c41a1facbd7"
+            },
+            "fits.npz": {
+              "path": "fits/r1/c5/gpu_codes_w0/fits.npz",
+              "bytes": 9395528,
+              "sha256": "bb289f7ab999e17eb13e95d36eed33322c325143c09049259be344eda96071f6"
+            },
+            "process-time.json": {
+              "path": "fits/r1/c5/gpu_codes_w0/process-time.json",
+              "bytes": 104,
+              "sha256": "3f1f3dc8215f68092f9ca8f1cd61003f1a67fab6e3e19c7e432093ff6017ceb3"
+            },
+            "nvidia-smi.csv": {
+              "path": "fits/r1/c5/gpu_codes_w0/nvidia-smi.csv",
+              "bytes": 16586,
+              "sha256": "3b17f2645437908e09c267c4853177463af9975dc9521d7c0f8d1c032929f27f"
+            }
+          }
+        },
+        "full_r2": {
+          "cpu": {
+            "metadata.json": {
+              "path": "fits/r2/c5/cpu/metadata.json",
+              "bytes": 14470,
+              "sha256": "53b69d7ec1083b31529073d241cacf5ed8eb32cb91ac68c8d2267e81701087a3"
+            },
+            "fits.npz": {
+              "path": "fits/r2/c5/cpu/fits.npz",
+              "bytes": 11884753,
+              "sha256": "d56c2d5730fda293d833d1dce624d8438592ba8e1b97434ad99c1a3ac25aed9a"
+            },
+            "process-time.json": {
+              "path": "fits/r2/c5/cpu/process-time.json",
+              "bytes": 101,
+              "sha256": "b958ae54808c033503f9fdf750e3adbf4cc5b0afb091e41fcee167ffb03bccf4"
+            },
+            "trials.npz": {
+              "path": "fits/r2/c5/cpu/trials.npz",
+              "bytes": 1130847,
+              "sha256": "413bdae508c4b419a06301b842f186c7c580e5e081dd4878cf81c30d8a08928d"
+            }
+          },
+          "gpu_codes": {
+            "metadata.json": {
+              "path": "fits/r2/c5/gpu_codes/metadata.json",
+              "bytes": 14702,
+              "sha256": "74baca98718f41891e657f1bb20b0784547be6827492693ce22836277ab83441"
+            },
+            "fits.npz": {
+              "path": "fits/r2/c5/gpu_codes/fits.npz",
+              "bytes": 11134904,
+              "sha256": "34c91706db7a15fcb1bac17b92282e64ee0f746d662979a7cda21a1d01c08d19"
+            },
+            "process-time.json": {
+              "path": "fits/r2/c5/gpu_codes/process-time.json",
+              "bytes": 104,
+              "sha256": "e608a48ee2a9a24821bce7151ba5307e2f573c5eb3df79294505f9b89f2ffb3c"
+            },
+            "trials.npz": {
+              "path": "fits/r2/c5/gpu_codes/trials.npz",
+              "bytes": 3954569,
+              "sha256": "2526b25d1d7ac2394814d8bbe6c2a3a6036e2e0b9af8d1acf657905a26b1edb5"
+            },
+            "nvidia-smi.csv": {
+              "path": "fits/r2/c5/gpu_codes/nvidia-smi.csv",
+              "bytes": 9109,
+              "sha256": "519fc1474eb9a0e183dff51408054803caba2f5370e5e4a1762e6a0830999011"
+            }
+          },
+          "gpu_codes_w0": {
+            "metadata.json": {
+              "path": "fits/r2/c5/gpu_codes_w0/metadata.json",
+              "bytes": 14757,
+              "sha256": "9540b986f06c880fa58d52a676989578221b4179e8a36bd78824f5e8c855dc92"
+            },
+            "fits.npz": {
+              "path": "fits/r2/c5/gpu_codes_w0/fits.npz",
+              "bytes": 10775772,
+              "sha256": "0b9c5aa4dcd6b61671d0cf3fe1d3d8d133fd3c078d856b86b0b9691d859d4912"
+            },
+            "process-time.json": {
+              "path": "fits/r2/c5/gpu_codes_w0/process-time.json",
+              "bytes": 104,
+              "sha256": "5b702f05e2b5fab50da97b4f85c20117d8c41801a0e7def22e96f55d0933e64b"
+            },
+            "trials.npz": {
+              "path": "fits/r2/c5/gpu_codes_w0/trials.npz",
+              "bytes": 4755785,
+              "sha256": "bf19fe05b625baff55eb290c446e6764a5bde7523ed02467da3340655a3a2d65"
+            },
+            "nvidia-smi.csv": {
+              "path": "fits/r2/c5/gpu_codes_w0/nvidia-smi.csv",
+              "bytes": 18601,
+              "sha256": "2eb032ee445ad9bcb249992047451c228701cd4227b7b33046925516ee709ba4"
+            }
+          }
+        },
+        "heldout_r1": {
+          "cpu": {
+            "metadata.json": {
+              "path": "fits/holdout-r1/c5/cpu/metadata.json",
+              "bytes": 6741,
+              "sha256": "d2ac5092c9bce64a4838a384163d64c5316138657344c3a6a5ba01470fff7a72"
+            },
+            "fits.npz": {
+              "path": "fits/holdout-r1/c5/cpu/fits.npz",
+              "bytes": 2381271,
+              "sha256": "4e3fe80d83ca8c3e4a8fdd7c13163f4618cd403a2fd612c9c64b5a8d4eae2db3"
+            },
+            "process-time.json": {
+              "path": "fits/holdout-r1/c5/cpu/process-time.json",
+              "bytes": 102,
+              "sha256": "dd26f9ca419995efdf0634038adebd6b884931171ab86154ea94defbafcab14b"
+            }
+          },
+          "gpu_codes": {
+            "metadata.json": {
+              "path": "fits/holdout-r1/c5/gpu_codes/metadata.json",
+              "bytes": 6881,
+              "sha256": "b4291baca5a3d74cb631c7d251fa63b96b731466c14aa303c5a7ba58a3f15e82"
+            },
+            "fits.npz": {
+              "path": "fits/holdout-r1/c5/gpu_codes/fits.npz",
+              "bytes": 2121080,
+              "sha256": "283aac90606f198e0cc33d46b09167cc14a3961290f4b621b0551a14268d1cde"
+            },
+            "process-time.json": {
+              "path": "fits/holdout-r1/c5/gpu_codes/process-time.json",
+              "bytes": 102,
+              "sha256": "797b189f4d8d678eb7ae501e91308702511767063644e81b3a9751e1fea829f9"
+            },
+            "nvidia-smi.csv": {
+              "path": "fits/holdout-r1/c5/gpu_codes/nvidia-smi.csv",
+              "bytes": 3145,
+              "sha256": "82262ea408cdcec407cd32e8a4d99a30405480bb54f488248e3766e1a783fe13"
+            }
+          },
+          "gpu_codes_w0": {
+            "metadata.json": {
+              "path": "fits/holdout-r1/c5/gpu_codes_w0/metadata.json",
+              "bytes": 6889,
+              "sha256": "302dd99d219fd4f4cf3e13969a3e182ef9cd2b0d8774db0b54540f094d209aa4"
+            },
+            "fits.npz": {
+              "path": "fits/holdout-r1/c5/gpu_codes_w0/fits.npz",
+              "bytes": 2000099,
+              "sha256": "c089170aca803ef3a6a21db9d369138959754eca43f41d8518e09a934ca10883"
+            },
+            "process-time.json": {
+              "path": "fits/holdout-r1/c5/gpu_codes_w0/process-time.json",
+              "bytes": 102,
+              "sha256": "cffebbf2cbe2fa7bcd6044beb5b9fe60c2abc18e4b97a1f86f3e4fedefccb9e6"
+            },
+            "nvidia-smi.csv": {
+              "path": "fits/holdout-r1/c5/gpu_codes_w0/nvidia-smi.csv",
+              "bytes": 3900,
+              "sha256": "02d6d12b784672f59aa24f0c0f0604be9e43375475d51f6765a3777e462e07e8"
+            }
+          }
+        },
+        "heldout_r2": {
+          "cpu": {
+            "metadata.json": {
+              "path": "fits/holdout-r2/c5/cpu/metadata.json",
+              "bytes": 13995,
+              "sha256": "9cd719e359aca1b4bb0100c519d63694d5690fe9246ac67d889455e5ec6211a5"
+            },
+            "fits.npz": {
+              "path": "fits/holdout-r2/c5/cpu/fits.npz",
+              "bytes": 2442414,
+              "sha256": "ae0f6adc425fb2cdb020bec2a210b8241ade6581b3d703962124c2e43d20d79d"
+            },
+            "process-time.json": {
+              "path": "fits/holdout-r2/c5/cpu/process-time.json",
+              "bytes": 101,
+              "sha256": "120352bb979ca4d346b700c81e6208f28ff3aa415d1e5b209f175241848ec9b0"
+            },
+            "trials.npz": {
+              "path": "fits/holdout-r2/c5/cpu/trials.npz",
+              "bytes": 233925,
+              "sha256": "40d22f0a15aea140e3ddd3e5c5f79a855fd728e25480d8364b61d3db9bec78f3"
+            }
+          },
+          "gpu_codes": {
+            "metadata.json": {
+              "path": "fits/holdout-r2/c5/gpu_codes/metadata.json",
+              "bytes": 14246,
+              "sha256": "1aa9f6e1246388b7a720462fbbc500476d506f33b21065d43e3e6fffd12f2f45"
+            },
+            "fits.npz": {
+              "path": "fits/holdout-r2/c5/gpu_codes/fits.npz",
+              "bytes": 2326298,
+              "sha256": "9b74000f1bbadf5b2c476d8288be8abd60ea6f510e7858977f6d0f89a1aa9abc"
+            },
+            "process-time.json": {
+              "path": "fits/holdout-r2/c5/gpu_codes/process-time.json",
+              "bytes": 102,
+              "sha256": "e75ac5c8f89c9a42528b105ec22163284ae3cfbbc9b487040e1c8de03a7e2bb7"
+            },
+            "trials.npz": {
+              "path": "fits/holdout-r2/c5/gpu_codes/trials.npz",
+              "bytes": 819888,
+              "sha256": "f1378198da7f50bfa55e231eebeb09f417f30554e8106cee50da7b9f0d59a698"
+            },
+            "nvidia-smi.csv": {
+              "path": "fits/holdout-r2/c5/gpu_codes/nvidia-smi.csv",
+              "bytes": 2388,
+              "sha256": "6f1ba1a0cfc111b51771fc537248a017de24e2126e47a4a24479f3c4a4b1eb7e"
+            }
+          },
+          "gpu_codes_w0": {
+            "metadata.json": {
+              "path": "fits/holdout-r2/c5/gpu_codes_w0/metadata.json",
+              "bytes": 14287,
+              "sha256": "ebef833648106bd446037cb05550a911d2994ce92a10a13165007de53cdf611b"
+            },
+            "fits.npz": {
+              "path": "fits/holdout-r2/c5/gpu_codes_w0/fits.npz",
+              "bytes": 2260824,
+              "sha256": "bee0ad0484c03d6848a4d0724d51f57b473a51fd75d4e31259a7b0b43639a230"
+            },
+            "process-time.json": {
+              "path": "fits/holdout-r2/c5/gpu_codes_w0/process-time.json",
+              "bytes": 103,
+              "sha256": "7c76d18846e722247d8b8e9af7332597cef7874ed7f6644080bf199908ebd980"
+            },
+            "trials.npz": {
+              "path": "fits/holdout-r2/c5/gpu_codes_w0/trials.npz",
+              "bytes": 984893,
+              "sha256": "bb20b5259af68567b285417c44ee684430f4fd479398ba758540ec8d462e9abb"
+            },
+            "nvidia-smi.csv": {
+              "path": "fits/holdout-r2/c5/gpu_codes_w0/nvidia-smi.csv",
+              "bytes": 4571,
+              "sha256": "022e497b7db0ecc25b80e9fc7ce1178b9f75288b36fa51cf5ff14222e06fbcb2"
+            }
+          }
+        },
+        "controls_r1": {
+          "cpu": {
+            "metadata.json": {
+              "path": "controls/r1/c5/cpu/metadata.json",
+              "bytes": 7112,
+              "sha256": "10ba9ab40d3c3f2e0c6bcbce1e6b3b2905a91ad97bc6e687f109ff1b99d8139f"
+            },
+            "fits.npz": {
+              "path": "controls/r1/c5/cpu/fits.npz",
+              "bytes": 174872,
+              "sha256": "984207a8328d200c4d6bc4167868159e6dba16462438014f368fd222c9ab3736"
+            },
+            "process-time.json": {
+              "path": "controls/r1/c5/cpu/process-time.json",
+              "bytes": 100,
+              "sha256": "60d814e06d65a47a13cfaad3d2e90e54326c9cd37fa19f100d6efe6ad36a5cd8"
+            }
+          },
+          "gpu_codes": {
+            "metadata.json": {
+              "path": "controls/r1/c5/gpu_codes/metadata.json",
+              "bytes": 7249,
+              "sha256": "346fb69590cca6149cc1f08a44424f69cf5d7c82d32c06102a5db71804717193"
+            },
+            "fits.npz": {
+              "path": "controls/r1/c5/gpu_codes/fits.npz",
+              "bytes": 176420,
+              "sha256": "74ba300a52383c000bed76c716c55d75f7ffe5ece60d0b84b2292b685e1b9e22"
+            },
+            "process-time.json": {
+              "path": "controls/r1/c5/gpu_codes/process-time.json",
+              "bytes": 101,
+              "sha256": "7891f6239d7ba529e47c1e4fd8f00b2998818d7e349d0e4a77c8cb4b68b1fea5"
+            },
+            "nvidia-smi.csv": {
+              "path": "controls/r1/c5/gpu_codes/nvidia-smi.csv",
+              "bytes": 794,
+              "sha256": "bcb01044d54e684a37b6a6e79c405660ab58b3c9f162ca62cd66c843b3f83e92"
+            }
+          },
+          "gpu_codes_w0": {
+            "metadata.json": {
+              "path": "controls/r1/c5/gpu_codes_w0/metadata.json",
+              "bytes": 7247,
+              "sha256": "f682b8cc3a0633a90fb7b73206535decf06570718a196ac41cf493e303b5f69a"
+            },
+            "fits.npz": {
+              "path": "controls/r1/c5/gpu_codes_w0/fits.npz",
+              "bytes": 175146,
+              "sha256": "22eef836a3979f9f6aa33b366fdc29865eccc6ef5b913dda372ac0fa1cf75514"
+            },
+            "process-time.json": {
+              "path": "controls/r1/c5/gpu_codes_w0/process-time.json",
+              "bytes": 102,
+              "sha256": "f189005af9c07e76010deb3ff0245f7d87cf536eeac956b75014530224f3d9bd"
+            },
+            "nvidia-smi.csv": {
+              "path": "controls/r1/c5/gpu_codes_w0/nvidia-smi.csv",
+              "bytes": 878,
+              "sha256": "e5e3dbbcbfd2d45148b98e1994b8243fd15b2a637640a80b076e227d140c6d25"
+            }
+          }
+        },
+        "controls_r2": {
+          "cpu": {
+            "metadata.json": {
+              "path": "controls/r2/c5/cpu/metadata.json",
+              "bytes": 14201,
+              "sha256": "5cb43385af64036818fb0284a2668ba18b961fc225c3eb89f3757439bc45f23c"
+            },
+            "fits.npz": {
+              "path": "controls/r2/c5/cpu/fits.npz",
+              "bytes": 182015,
+              "sha256": "59ae650bd0cd72d34cfacca85f464cf7a8cb801565345629d3d725de775e5ab2"
+            },
+            "process-time.json": {
+              "path": "controls/r2/c5/cpu/process-time.json",
+              "bytes": 99,
+              "sha256": "77796efdedc1fac01541a2059a534f04976aa702178269d5bbce230b6077cdf3"
+            },
+            "trials.npz": {
+              "path": "controls/r2/c5/cpu/trials.npz",
+              "bytes": 33603,
+              "sha256": "008176eba1a58e061932fdf5580f5b036e46a02c939d4fc810be6f96678f72ff"
+            }
+          },
+          "gpu_codes": {
+            "metadata.json": {
+              "path": "controls/r2/c5/gpu_codes/metadata.json",
+              "bytes": 14560,
+              "sha256": "9183044f7371a1232d93ed0357b3b9cf0efc261cf8ed1acf7bcb0261b0697d0e"
+            },
+            "fits.npz": {
+              "path": "controls/r2/c5/gpu_codes/fits.npz",
+              "bytes": 188309,
+              "sha256": "3916fe6e7b52006fdff1138af0f478510d0fd6d976d286226c3014397c49eb90"
+            },
+            "process-time.json": {
+              "path": "controls/r2/c5/gpu_codes/process-time.json",
+              "bytes": 101,
+              "sha256": "c0a34700e88816e69581075fdb545ce6650b2f241b8d2694f1885da8623d4c8f"
+            },
+            "trials.npz": {
+              "path": "controls/r2/c5/gpu_codes/trials.npz",
+              "bytes": 68866,
+              "sha256": "86c7a0513f122f7d7312d4d47454237e8e1628773c90c784786607ce32c858db"
+            },
+            "nvidia-smi.csv": {
+              "path": "controls/r2/c5/gpu_codes/nvidia-smi.csv",
+              "bytes": 708,
+              "sha256": "d4b00e8cced5d8d7fc3db356973cdf7d3c9c19fde85db25f1f5ad4c24b6016d0"
+            }
+          },
+          "gpu_codes_w0": {
+            "metadata.json": {
+              "path": "controls/r2/c5/gpu_codes_w0/metadata.json",
+              "bytes": 14553,
+              "sha256": "c812b64982e7bb072e638ff518a1b6cd69c32e98a5bbfb2c2abd20f9a95a3676"
+            },
+            "fits.npz": {
+              "path": "controls/r2/c5/gpu_codes_w0/fits.npz",
+              "bytes": 188814,
+              "sha256": "d68b18a3cab5a0915c6f65cbc30f85c1b83e83e23a31bb6c3f7c1bdc7e22f2f7"
+            },
+            "process-time.json": {
+              "path": "controls/r2/c5/gpu_codes_w0/process-time.json",
+              "bytes": 101,
+              "sha256": "44988e363c307a2501cde48d9967f0df309ce5c72c41f665f1edb62a03c7c05d"
+            },
+            "trials.npz": {
+              "path": "controls/r2/c5/gpu_codes_w0/trials.npz",
+              "bytes": 72274,
+              "sha256": "a52cd5414f469956cadb064845c4d774bb62c5b9b5108e8aa6064200640fb032"
+            },
+            "nvidia-smi.csv": {
+              "path": "controls/r2/c5/gpu_codes_w0/nvidia-smi.csv",
+              "bytes": 793,
+              "sha256": "c7b237bb2092287214cf6c9f8b5add2b36fb22ecd786fab17670be3a06de5182"
+            }
+          }
+        }
+      },
+      "verification_receipts": {
+        "full_r1": {
+          "path": "checks/r1/c5/verified/stdout.log",
+          "bytes": 4828,
+          "sha256": "d2c37546062b6d9c854bb45ee26b2ca10892886f44ad4ef7a3cc117345b92f1a"
+        },
+        "full_r2": {
+          "path": "checks/r2/c5/verified/full/stdout.log",
+          "bytes": 5956,
+          "sha256": "f71b452efef68bd954e9c0e936bcf8317abf4a559971307ddaae3f47ea50a738"
+        },
+        "heldout_r2": {
+          "path": "checks/r2/c5/verified/heldout/stdout.log",
+          "bytes": 5894,
+          "sha256": "a73cfdce098a38cb398cf3b342a30ea26b3988996a0e00e35980ea1a42b89dd0"
+        },
+        "controls_r2": {
+          "path": "checks/r2/c5/verified/controls/stdout.log",
+          "bytes": 5787,
+          "sha256": "049b07d40c635ce6e60fafb8f91460adbf0919cc4d6317aa79e644863e4b9071"
+        },
+        "local_baseline_heldout_and_control_run_counts": {
+          "heldout": 3,
+          "controls": 3
+        }
+      },
+      "accuracy_evidence": {
+        "heldout_cpu": {
+          "path": "checks/r2-heldout/c5/cpu/score.json",
+          "bytes": 21170,
+          "sha256": "48e801051dcc1d41a6f0e700a55959c56bb05e279436d85d5c79d96e500ff5d1"
+        },
+        "heldout_gpu_codes": {
+          "path": "checks/r2-heldout/c5/gpu_codes/score.json",
+          "bytes": 23533,
+          "sha256": "5db3037d6e10113080c2a94ee80b24a8c3508d8c95ed3d7a069d6014cf2b4521"
+        },
+        "heldout_gpu_codes_w0": {
+          "path": "checks/r2-heldout/c5/gpu_codes_w0/score.json",
+          "bytes": 22440,
+          "sha256": "047c7e9b1035976257376f5e2287e92f6a74c28116da107a1fe3bda12ac7583f"
+        },
+        "controls": {
+          "path": "controls/r2/c5/score/score.json",
+          "bytes": 140243,
+          "sha256": "4ed6bee2a75904d76f80274e210f28cd8a1a3ac413ff7cc98b2ffdb26cafda93"
+        },
+        "full_round_comparison": {
+          "path": "checks/r2/c5/comparison/score.json",
+          "bytes": 9519870,
+          "sha256": "37d4fa8080dd88047d0c972425101d528108b0c5bd9822a3f1bd6e8f6c5bd432"
+        }
+      }
+    }
+  },
+  "recorded_file_count": 193,
+  "recorded_file_bytes": 412403677,
+  "recorded_compressed_fit_and_trial_bytes": 183112101
+}
