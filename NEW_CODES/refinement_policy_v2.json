@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "seed": 215970,
+  "families": {
+    "3": {
+      "residual": {"projection_margin": 0.01},
+      "nested": {"projection_margin": 0.01, "unexplained_fraction": 0.35}
+    },
+    "5": {
+      "residual": {"projection_margin": 0.01}
+    }
+  }
+}
