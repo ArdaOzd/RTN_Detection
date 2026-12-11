@@ -928,7 +928,8 @@ def verify_report_payload(data, sensor, expected=None, fit_references=None, pilo
                 values = report_family_column(method, family, key, methods_by_id, row_index)
                 require(values.shape and values.shape[0] == len(sample_rows), "short report fit field")
                 if exact is not None:
-                    require(np.array_equal(values, exact[f"g{family}_{key}"], equal_nan=True),
+                    archived_key = f"r2_g{family}_{key[3:]}" if key.startswith("r2_") else f"g{family}_{key}"
+                    require(np.array_equal(values, exact[archived_key], equal_nan=True),
                             f"report {family}G {key} differs from fit archive")
         successful = np.flatnonzero(labels["final"] > 0)
         if len(successful):
