@@ -498,6 +498,46 @@ def improvement_mask(proposed, incumbent, config):
     return np.isfinite(proposed) & (~np.isfinite(incumbent) | (proposed < incumbent - threshold))
 
 
+def verify_refinement_scan(kind, family, fields, allowed_rows, original, fits, hist, policy):
+    if not len(allowed_rows):
+        require(not len(fields["rows"]), "refinement attempted a trial outside an empty scope")
+        return
+    rows = fields["scan_rows"]
+    seed_scores = fields["scan_seed_weighted_sse"]
+    flags = fields["scan_trigger_flags"]
+    same(rows, allowed_rows, "refinement scan did not cover the designated scope exactly")
+    require(seed_scores.shape == (len(rows), 2) and flags.shape == (len(rows),), "invalid refinement scan shape")
+    prior = original[f"g{family}_weighted_sse"][rows]
+    bins = np.diff(hist["offsets"])[original["candidate_index"][rows]]
+    minimum = np.min(seed_scores, axis=1)
+    eligible = (bins > PARAMETER_COUNT[family]) & np.isfinite(minimum)
+    if kind == "residual":
+        anchors = np.zeros(len(rows), dtype=np.uint8) if family == 3 else fits["r2_g3_objective_kind"][rows]
+        same(fields["scan_anchor_kind"], anchors, "residual scan used a different lower-family anchor")
+        if policy is True:
+            expected = eligible.astype(np.uint8)
+        else:
+            recovery = eligible & ~np.isfinite(prior)
+            gain = eligible & np.isfinite(prior) & (minimum < (1 - policy["projection_margin"]) * prior)
+            expected = gain.astype(np.uint8) + 2 * recovery.astype(np.uint8)
+    else:
+        expected = np.zeros(len(rows), dtype=np.uint8)
+        if "projection_margin" in policy:
+            expected += eligible & (minimum < (1 - policy["projection_margin"]) * prior)
+        if "unexplained_fraction" in policy:
+            one = original["g1_weighted_sse"][rows]
+            five = original["g5_weighted_sse"][rows]
+            total_gain = one - five
+            gain = (total_gain >= 3 * np.log(bins)) & (prior - five >= policy["unexplained_fraction"] * total_gain)
+            expected += 2 * (eligible & gain).astype(np.uint8)
+    same(flags, expected, "refinement scan flags disagree with the frozen weighted-score trigger")
+    triggered = flags != 0
+    same(fields["rows"], rows[triggered], "refinement attempted rows differ from its frozen gate")
+    if triggered.any():
+        same(fields["trigger_flags"], flags[triggered], "refinement trial trigger flags differ from its scan")
+        same(fields["seed_weighted_sse"], seed_scores[triggered], "refinement trial seeds differ from their scan")
+
+
 def verify_refinement_trials(family, original, fits, trials, metadata, allowed_rows, hist):
     prefix = f"g{family}_"
     score = prefix + "weighted_sse"
@@ -520,6 +560,7 @@ def verify_refinement_trials(family, original, fits, trials, metadata, allowed_r
         rows = fields["rows"]
         require(rows.ndim == 1 and rows.dtype.kind in "iu" and (rows[1:] > rows[:-1]).all()
                 and np.isin(rows, allowed_rows).all(), "trial contains duplicate, unordered or out-of-scope fit rows")
+        verify_refinement_scan(kind, family, fields, allowed_rows, original, fits, hist, family_policy[kind])
         triggered[rows] = True
         if not len(rows):
             continue
