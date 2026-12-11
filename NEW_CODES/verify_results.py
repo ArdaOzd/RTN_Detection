@@ -602,7 +602,74 @@ def decode_column(field):
     return values
 
 
-def verify_report_payload(data, sensor, expected=None, fit_references=None):
+def verify_report_pilots(pilots, coords, development_split, hist, references):
+    label_fields = {
+        "final": "new_final", "prior": "old_final", "priorSse": "old_weighted_sse",
+        "projectedSse": "projected_sse", "trigger": "trigger", "accepted": "accepted_weighted_improvement",
+        "eligible": "eligible_for_reviewed_choice",
+    }
+    decision_fields = {"old_weighted_sse", "seed_weighted_sse", "accepted", "admissible"}
+    seen = set()
+    examples = []
+    for pilot in pilots:
+        name = pilot["id"]
+        require(name not in seen, "report has duplicate development trial IDs")
+        seen.add(name)
+        indices = decode_column(pilot["indices"])
+        require(indices.ndim == 1 and len(np.unique(indices)) == len(indices)
+                and ((indices >= 0) & (indices < len(coords))).all(), "report trial has invalid candidate indices")
+        require((development_split[indices] == 0).all(), "report trial includes held-out coordinates")
+        reference = references.get(name) if references else None
+        if reference is not None:
+            archived, metadata = reference
+            same(indices, archived["candidate_index"], "report trial candidate indices differ from archive")
+            same(coords[indices], archived["coords"], "report trial coordinates differ from archive")
+            require(len(indices) == metadata["tested_rows"], "report trial row count differs from metadata")
+        for key, field in pilot["labels"].items():
+            values = decode_column(field)
+            expected_shape = (len(indices), 2) if key == "projectedSse" else indices.shape
+            require(values.shape == expected_shape, "invalid report trial label or projection shape")
+            if reference is not None:
+                require(np.array_equal(values, archived[label_fields[key]], equal_nan=True),
+                        f"report trial {key} differs from archive")
+        for family, fields in pilot["families"].items():
+            family = int(family)
+            columns = {}
+            for key, field in fields.items():
+                values = decode_column(field)
+                require(values.shape and values.shape[0] == len(indices), "short report trial fit field")
+                if reference is not None:
+                    key_prefix = "" if key in decision_fields else "trial_"
+                    require(np.array_equal(values, archived[f"{key_prefix}g{family}_{key}"], equal_nan=True),
+                            f"report trial {family}G {key} differs from archive")
+                if key in {"params", "weighted_sse", "unweighted_sse"}:
+                    columns[key] = values
+            params = columns["params"]
+            require(params.shape == (len(indices), PARAMETER_COUNT[family]), "invalid report trial parameter shape")
+            usable = np.flatnonzero(np.isfinite(params).all(axis=1))
+            if not len(usable):
+                continue
+            row = usable[len(usable) // 2]
+            candidate = indices[row]
+            begin, end = hist["offsets"][candidate : candidate + 2]
+            require(end > begin, "report trial fitted example has an empty histogram")
+            if reference is not None:
+                count_key = "train_counts" if metadata["fit_frame_split"] == "train" else "counts"
+                weighted, unweighted = reconstruct_scores(
+                    family, params[row : row + 1], hist, np.array([candidate]), count_key,
+                )
+                close(columns["weighted_sse"][row], weighted[0], "report trial weighted SSE cannot be reconstructed")
+                close(columns["unweighted_sse"][row], unweighted[0], "report trial plain SSE cannot be reconstructed")
+            else:
+                x = hist["left_center"][candidate] + np.arange(end - begin)
+                density = mixture_density(family, np.repeat(params[row : row + 1], len(x), axis=0), x)
+                require(np.isfinite(density).all() and density.max() > 0, "cannot reconstruct report trial density")
+            examples.append({"trial": name, "local_row_column": coords[candidate].tolist(), "model": family})
+    require(not references or references.keys() <= seen, "report lacks an expected development trial")
+    return examples
+
+
+def verify_report_payload(data, sensor, expected=None, fit_references=None, pilot_references=None):
     rows, columns = data["shape"]
     coords = np.asarray(data["coords"], dtype=np.int64).reshape(-1, 2)
     indices = coords[:, 0] * columns + coords[:, 1]
@@ -611,6 +678,8 @@ def verify_report_payload(data, sensor, expected=None, fit_references=None):
     same(np.asarray(data["sensorCoords"]).reshape(-1, 2), coords + data["origin"], "invalid report sensor coordinates")
     require(len(data["ad"]) == rows * columns and len(data["rms"]) == rows * columns,
             "report is missing whole-tile maps")
+    split = np.asarray(data["split"])
+    require(split.shape == (len(coords),) and np.isin(split, [0, 1]).all(), "invalid report pixel split")
     hist = {"left_center" if key == "left" else key: decode_column(field) for key, field in data["hist"].items()}
     all_hist = {"left_center" if key == "left" else key: decode_column(field)
                 for key, field in data["allHist"].items()}
@@ -668,10 +737,12 @@ def verify_report_payload(data, sensor, expected=None, fit_references=None):
             examples.append({"method": name, "local_row_column": coords[candidate].tolist(),
                              "model": family, "histogram_samples": int(archive_counts.sum())})
     require(not fit_references or fit_references.keys() <= found, f"report lacks an expected {sensor} comparison run")
-    return {"methods": len(methods), "candidate_coordinates": len(coords), "verified_examples": examples}
+    trials = verify_report_pilots(data.get("pilots", []), coords, split, hist, pilot_references)
+    return {"methods": len(methods), "candidate_coordinates": len(coords), "verified_examples": examples,
+            "verified_trial_examples": trials}
 
 
-def verify_report(path, sensor=None, expected=None, fit_references=None):
+def verify_report(path, sensor=None, expected=None, fit_references=None, pilot_references=None):
     parser = ReportParser()
     parser.feed(path.read_text())
     parser.close()
@@ -689,7 +760,7 @@ def verify_report(path, sensor=None, expected=None, fit_references=None):
     for name in PAPER_INPUTS:
         unpacked = gzip.decompress(base64.b64decode(parser.payloads[f"data-{name}"].strip(), validate=True))
         data = json.loads(unpacked)
-        references = (expected, fit_references) if name == sensor else (None, None)
+        references = (expected, fit_references, pilot_references) if name == sensor else (None, None, None)
         summaries[name] = verify_report_payload(data, name, *references)
     return summaries
 
@@ -711,14 +782,17 @@ def main(argv=None):
                         help="verify recorded GNU time and available NVIDIA telemetry in each stage directory")
     parser.add_argument("--report-run", action="append", default=[], metavar="ID=DIR",
                         help="compare one report run to its fit archive, scoped to --sensor")
+    parser.add_argument("--report-pilot", action="append", default=[], metavar="ID=DIR",
+                        help="compare one development trial to its archive, scoped to --sensor")
     args = parser.parse_args(argv)
     if args.prepared is not None and not args.sensor:
         parser.error("--prepared requires --sensor")
     if not args.prepared and (args.run or args.sensor or args.manifest or args.tile or args.raw or args.fits_source
-                              or args.paper or args.full_round or args.report_run or not (args.report or args.telemetry)):
+                              or args.paper or args.full_round or args.report_run or args.report_pilot
+                              or not (args.report or args.telemetry)):
         parser.error("supply --prepared with --sensor, --report, or --telemetry")
-    if args.report_run and not args.report:
-        parser.error("--report-run needs --report")
+    if (args.report_run or args.report_pilot) and not args.report:
+        parser.error("--report-run and --report-pilot need --report")
     result = {}
     screen_reference = None
     try:
@@ -744,7 +818,17 @@ def main(argv=None):
                 name, separator, directory = argument.partition("=")
                 require(separator and name and directory, "expected --report-run ID=DIR")
                 fit_references[name] = read_arrays(Path(directory) / "fits.npz")
-            result["report"] = verify_report(args.report, args.sensor, screen_reference, fit_references)
+            pilot_references = {}
+            for argument in args.report_pilot:
+                name, separator, directory = argument.partition("=")
+                require(separator and name and directory, "expected --report-pilot ID=DIR")
+                path = Path(directory)
+                metadata = read_metadata(path)
+                require(metadata["sensor"] == args.sensor and metadata["prepared_metadata_sha256"]
+                        == sha256(args.prepared / "metadata.json"), "report trial refers to a different source tile")
+                require(sha256(path / "trial.npz") == metadata["trial_sha256"], "trial archive digest mismatch")
+                pilot_references[name] = read_arrays(path / "trial.npz"), metadata
+            result["report"] = verify_report(args.report, args.sensor, screen_reference, fit_references, pilot_references)
         if args.telemetry:
             result["telemetry"] = [verify_telemetry(path) for path in args.telemetry]
     except VerificationError as error:
