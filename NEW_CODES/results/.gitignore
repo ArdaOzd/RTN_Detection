@@ -1,0 +1,5 @@
+# Keep large experimental data and generated HTML available for offline replay.
+*
+!/.gitignore
+!/report-config.json
+!/result-manifest.json
