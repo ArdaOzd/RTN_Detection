@@ -46,6 +46,8 @@ The original directories remain in the original-data cluster's BeeGFS home. Firs
 
 ## Project decisions and preferences
 
+- 2026-12-11, early GPU trials on the original-data cluster. Full historical C4 tile replays on A100 confirmed that the archived Anderson–Darling tail calculation adds 256–270 candidates per CUDA seed through infinite statistics. The Scheduler C5 main reads tile 0 while the paper used tile 17. The saved first C4 GPU main prints its initial counts twice with refitting disabled. The later batched histogram can route a pixel's overflow into the next pixel's bins. The [GPU investigation](docs/phoebe-gpu-migration-report.md) records the historical and controlled fits, provenance, and acceptance checks.
+
 - 2026-12-05, RTN project. The user wants this document to stay current throughout the project and capture what future agents need to know about progress, decisions, and preferences. [Maintenance instructions](AGENTS.md)
 - 2026-12-05, RTN project. The user requires agents to never print or display sensitive data or save it to project memory or any other agent memory. [Sensitive-data instructions](AGENTS.md#sensitive-data)
 - 2026-12-08. Read project memory in-process and report only the non-sensitive facts needed for the task. The [project memory check](scripts/check_project_memory.py) reports line numbers and finding types, including for the staged memory. [Repository instructions](AGENTS.md#sensitive-data)
