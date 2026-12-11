@@ -857,6 +857,16 @@ def synthetic_section(evidence):
         summary.append(table(("Run", "Exact orders", "Marginal precision", "Marginal recall",
                               "Corroborated precision", "Corroborated recall"), clear_rows,
                              caption="Quiet and clear 3G/5G controls", numeric=range(1, 6)))
+    paired = evidence.get("paired_controls", [])
+    if paired:
+        rows = [(f"{row['first']} / {row['second']}", *(group(row[key]) for key in
+                 ("changed_family", "exact_order_gained", "exact_order_lost", "true_rtn_detections_gained",
+                  "true_rtn_detections_lost", "false_rtn_detections_gained", "false_rtn_detections_lost")))
+                for row in paired]
+        summary.append('<details><summary>Paired changes on the same labeled controls</summary>' +
+                       table(("Pair", "Family changes", "Exact orders gained", "Exact orders lost",
+                              "True detections gained", "True detections lost", "False detections gained",
+                              "False detections lost"), rows, numeric=range(1, 8)) + '</details>')
     summary.extend(run_details)
     return "".join(summary)
 
@@ -929,6 +939,41 @@ def real_section(evidence):
     return "".join(sections)
 
 
+def refinement_validation(evidence):
+    pair = evidence["comparison"]
+    cohorts = {"All paired held-out coordinates": pair} | {
+        key.replace("second_triggered", "any refinement triggered").replace("r2_", "").replace("_", " ").capitalize(): value
+        for key, value in pair.get("refinement_cohorts", {}).items()
+    }
+    rows = []
+    shapes = []
+    for label_text, cohort in cohorts.items():
+        loss = cohort["final_family_heldout_weighted_sse"]
+        rows.append((label_text, group(loss["pairs"]), group(cohort["family_disagreements"]), group(loss.get("first_lower_by_margin")),
+                     group(loss.get("second_lower_by_margin")), number(loss.get("first_sum")), number(loss.get("second_sum")),
+                     fraction(loss.get("relative_change_in_sum"))))
+        for family, metrics in cohort.get("same_family_heldout_weighted_sse", {}).items():
+            if metrics["pairs"]:
+                shapes.append((label_text, f"{family}G", group(metrics["pairs"]), group(metrics["first_lower_by_margin"]),
+                               group(metrics["second_lower_by_margin"]), fraction(metrics.get("relative_change_in_sum"))))
+    health = []
+    for family, statistics in evidence.get("fit_health", {}).items():
+        for stage, counts in statistics.items():
+            health.append((f"{family}G · {stage}", *(group(counts[key]) for key in
+                           ("nonconverged", "invalid_covariance", "coincident_shifts", "any_active_bound"))))
+    blocks = [
+        table(("Cohort", "Paired", "Label changes", "R1 wins >1%", "R2 wins >1%", "R1 summed SSE",
+               "R2 summed SSE", "Change in sum"), rows, numeric=range(1, 8)),
+        table(("Family and round", "Nonconverged", "Invalid covariance", "Coincident shifts", "At least one active bound"),
+              health, numeric=range(1, 5)),
+    ]
+    if shapes:
+        blocks.append('<details><summary>Held-out scores for the same family by refinement cohort</summary>' +
+                      table(("Cohort", "Family", "Paired", "R1 wins >1%", "R2 wins >1%", "Change in sum"),
+                            shapes, numeric=range(2, 6)) + '</details>')
+    return "".join(blocks)
+
+
 def evidence_section(config, base, output, sensor, coordinates):
     evidence_config = config.get("evidence", {})
     if not evidence_config:
@@ -967,8 +1012,10 @@ def evidence_section(config, base, output, sensor, coordinates):
                     })
             if key == "synthetic":
                 chunks.append(synthetic_section(evidence))
+            if key == "validation":
+                chunks.append(refinement_validation(evidence))
             chunks.extend(paragraph(text, css="note") for text in evidence.get("limitations", []))
-            raw = html(json.dumps(evidence, indent=2, allow_nan=False))
+            raw = escape(json.dumps(evidence, indent=2, allow_nan=False), quote=False)
             chunks.append(f'<details><summary>Complete audit record</summary><p>{link(path, output, "Download audit JSON")}</p><pre><code>{raw}</code></pre></details>')
     return "".join(chunks), by_pixel
 
@@ -1129,7 +1176,15 @@ def camera_section(config, base, output):
         content.extend(markup for markup, _ in pilots)
     content.append(f'<h3 id="{sensor}-agreement">Coordinate agreement and fit differences</h3>')
     if show_pair is not None:
-        fitting = [compare_map(show_pair, screen), '<div>']
+        maps = [compare_map(show_pair, screen)]
+        for pair in pairs:
+            later = pair["left"]["round"] == pair["right"]["round"] and pair["left"]["round"] > show_pair["left"]["round"]
+            matching_runs = all(pair[key]["scope"] == show_pair[key]["scope"]
+                                and pair[key]["metadata"]["backend"] == show_pair[key]["metadata"]["backend"]
+                                for key in ("left", "right"))
+            if later and matching_runs:
+                maps.append(compare_map(pair, screen))
+        fitting = ['<div class="maps">' + "".join(maps) + "</div>", "<div>"]
         rows = []
         for pair in pairs:
             valid = pair["same"] + pair["different"]
