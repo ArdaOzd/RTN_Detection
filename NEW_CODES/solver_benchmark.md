@@ -2,6 +2,8 @@
 
 12 December 2026 · [Offline comparison](results/solver-study-20261212/report.html) · [Measurements](results/solver-study-20261212/summary.csv) · [Diagnostics](results/solver-study-20261212/summary.json) · [Batch sweep](results/solver-study-20261212/sweep.json)
 
+[Visual residual review of 100 pixels per camera](residual_findings.md) · [Offline fit explorer](../output/pdf/explorer.html)
+
 **Use GPU trust-region reflective fitting when reproducing the CPU analysis.** Across both blocks it matched all 28,958 CPU decisions about whether a screened pixel had a multi-component fit. After refinement, only two pixels changed family. Both changed between 3G and 5G. The two solvers can still assign different parameters to weak components.
 
 **GPU Levenberg–Marquardt (LM) is worth using for C5 prediction.** On this block its refined held-out error fell 0.063% relative to CPU. Variable projection gave nearly the same error and took longer. Fused Adam was the fastest, but its initial C5 fit changed 349 binary decisions and raised held-out error by 2.20%. Refinement reduced those 349 disagreements to one.
