@@ -5,7 +5,9 @@ across bins. Only the small (2, 5 or 8 variable) subproblem runs in lane zero.
 The Coleman–Li scaling, reflection and stopping rules follow SciPy TRF with
 linear loss and unit x_scale. We solve Moré's secular equation using shifted
 Cholesky factors instead of computing an SVD of every tall augmented Jacobian.
-The normal equations can be less accurate for nearly unidentified lobes.
+For unobservable lobes a rank-dependent shift permits an interior step
+instead of forcing a step to the trust boundary. This can change the path
+and evaluation count relative to SciPy on rank-deficient starts.
 """
 
 import ctypes
@@ -130,17 +132,29 @@ __device__ bool solve(const Model &m, double alpha, double *p, double &slope) {
     return isfinite(slope);
 }
 
-__device__ bool trust_step(const Model &m, double radius, double &alpha, double *p) {
-    double slope, low = 0, high = norm2(m.g) / radius;
-    bool regular = solve(m, 0, p, slope);
-    if (regular) {
-        double length = norm2(p);
-        if (length <= radius) {
-            alpha = 0;
-            return true;
-        }
-        low = (length - radius) * length / slope;
+__device__ bool trust_step(const Model &m, int observations, double radius, double &alpha, double *p) {
+    // SciPy tests singular values against eps * observations * s_max.
+    // Use ||J_aug||_F as a cheap upper bound on s_max and square the
+    // cutoff for H. Without it, a distant lobe can have an effectively
+    // zero column but a nonzero pivot and a huge spurious shift step.
+    constexpr double eps = 2.220446049250313e-16;
+    double trace = 0, slope;
+    for (int i = 0; i < P; ++i) trace += m.H[i][i];
+    double cutoff = eps * observations;
+    double initial = trace * cutoff * cutoff;
+    if (!solve(m, initial, p, slope)) {
+        // Nearly identical columns can lose a pivot to Gram matrix
+        // roundoff. In that case regularize at the precision of H.
+        initial = 8 * eps * trace;
+        if (!solve(m, initial, p, slope)) return false;
     }
+    double length = norm2(p);
+    if (length <= radius) {
+        alpha = 0;
+        return true;
+    }
+    double high = norm2(m.g) / radius;
+    double low = fmin(high, initial + (length - radius) * length / slope);
     for (int iter = 0; iter < 10; ++iter) {
         if (alpha <= 0 || alpha < low || alpha > high)
             alpha = fmax(0.001 * high, sqrt(low * high));
@@ -152,11 +166,17 @@ __device__ bool trust_step(const Model &m, double radius, double &alpha, double 
         double length = norm2(p), phi = length - radius;
         if (phi < 0) high = alpha;
         double correction = phi * length / slope;
-        low = fmax(low, alpha + correction);
+        low = fmin(high, fmax(low, alpha + correction));
         alpha += length * correction / radius;
         if (fabs(phi) < 0.01 * radius) break;
     }
-    if (!solve(m, alpha, p, slope)) return false;
+    // The final Newton update also needs a bracket check, particularly
+    // when the iteration limit is reached with a nearly singular model.
+    alpha = fmin(high, fmax(low, alpha));
+    if (!solve(m, alpha, p, slope)) {
+        alpha = fmax(high, 8 * eps * trace);
+        if (!solve(m, alpha, p, slope)) return false;
+    }
     double factor = radius / norm2(p);
     for (int i = 0; i < P; ++i) p[i] *= factor;
     return isfinite(factor);
@@ -226,6 +246,9 @@ extern "C" __global__ void fit(const double *grid, const double *target, const d
                                const double *starts, const double *lower, const double *upper,
                                double *out, int bins, int nstarts, int budget) {
     int id = blockIdx.x, row = id / nstarts, base = row * bins;
+    int observed = 0;
+    for (int k = threadIdx.x; k < bins; k += warpSize) observed += weights[base + k] > 0;
+    int observations = (int)warp_sum(observed);
     const double *lo = lower + row * P, *hi = upper + row * P;
     __shared__ double trial[P];
     __shared__ Model evaluated;
@@ -289,7 +312,7 @@ extern "C" __global__ void fit(const double *grid, const double *target, const d
             }
             if (status == 0 && nfev < budget) {
                 double p[P];
-                if (!trust_step(current, radius, alpha, p)) status = -1;
+                if (!trust_step(current, observations, radius, alpha, p)) status = -1;
                 else {
                     predicted = select_step(current, p, d, x, lo, hi, radius, theta);
                     scaled_length = norm2(p);

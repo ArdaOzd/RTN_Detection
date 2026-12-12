@@ -94,6 +94,25 @@ class TrustRegionTests(unittest.TestCase):
         with patch.object(gpu_trf, "_launch", _single_lane):
             self.compare_families()
 
+    def compare_unobserved_lobes(self):
+        # With 29–31 observed bins and initial shifts as large as 99,
+        # several shift columns are indistinguishable from zero.
+        x = np.tile(np.arange(-15., 16.), (2, 1))
+        target = predict(x, np.array([[.13, 3.8], [.31, 3.]]), 1)
+        counts = np.random.default_rng(42).poisson(1e4 * target)
+        mask = np.ones_like(x, bool)
+        mask[0, -2:] = False
+        for family in (3, 5):
+            with self.subTest(family=family):
+                case = build_case(counts, x, mask, np.zeros(2), "c5", family)
+                result = gpu_trf.fit_case(case)
+                np.testing.assert_array_equal(result["starts_converged"], case.starts.shape[1])
+                np.testing.assert_allclose(result["weighted_sse"], fit_cpu(case)["weighted_sse"], rtol=1e-6)
+
+    def test_unobserved_lobes_keep_all_starts(self):
+        with patch.object(gpu_trf, "_launch", _single_lane):
+            self.compare_unobserved_lobes()
+
     def test_reflection_and_nearly_coincident_lobes(self):
         x = np.tile(np.arange(-100., 101.), (3, 1))
         params = np.array([[.13, .14, .12, .19, .4, 14., 14.05, 3.8],
@@ -116,6 +135,7 @@ class TrustRegionTests(unittest.TestCase):
         if not torch.cuda.is_available():
             self.skipTest("CUDA unavailable")
         self.compare_families()
+        self.compare_unobserved_lobes()
 
     def test_budget_and_invalid_starts(self):
         case = _case(3, "c4")
