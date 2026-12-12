@@ -17,12 +17,13 @@ if __name__ == "__main__":
 
 import numpy as np
 
-from .common_fit import PARAMETER_NAMES, build_case, holdout_sse, predict
+from .common_fit import PARAMETER_NAMES, build_case, holdout_sse, predict, score_fit
 from .compare import REVIEW_FLAGS, _review_fit, _select, _worker_setup, output_lock, padded_histograms
 from .compare_data import digest, read_json, relative, save_json, save_npz
 from .polish_dev import _fit
 from .science import _read_archive, _read_fit
 from .seed_dev import _seeds
+from .solver_study import SOURCES, _defer, allocation, batches, solve_gpu
 from .stage_resources import Resources
 
 
@@ -115,9 +116,7 @@ def _residual(case, data, policy):
     return starts, _residual_trigger(eligible, costs, data["incumbent"], policy), costs
 
 
-def _trial(rows, arrays, medians, payload, family, kind, policy, options):
-    counts, x, mask, test = arrays
-    case = build_case(counts, x, mask, medians, options["sensor"], family)
+def _scan(case, rows, payload, kind, policy):
     starts, trigger, costs = (_nested(case, payload, policy) if kind == "nested" else _residual(case, payload, policy))
     scan = dict(scan_rows=rows, scan_seed_weighted_sse=costs, scan_trigger_flags=trigger)
     if kind == "residual":
@@ -125,31 +124,53 @@ def _trial(rows, arrays, medians, payload, family, kind, policy, options):
     selected = np.flatnonzero(trigger)
     if not len(selected):
         return dict(rows=rows[:0], **scan)
-    batch = replace(case, **{key: getattr(case, key)[selected] for key in ("x", "y", "weights", "mask",
-                                                                          "lower", "upper", "eligible")},
-                    starts=starts[selected])
-    result = _fit(batch, options)
+    return dict(rows=rows[selected], trigger_flags=trigger[selected], starts=starts[selected],
+                seed_weighted_sse=costs[selected], **scan)
+
+
+def _scan_trial(rows, arrays, medians, payload, family, kind, policy, options):
+    case = build_case(*arrays[:3], medians, options["sensor"], family)
+    return _scan(case, rows, payload, kind, policy)
+
+
+def _finish_trial(rows, batch, test, options, result):
+    family = batch.family
     if options["fit_split"] == "train":
-        weighted, unweighted = holdout_sse(test[selected], batch.x, batch.mask, result["params"], family)
+        weighted, unweighted = holdout_sse(test, batch.x, batch.mask, result["params"], family)
     else:
-        weighted = np.full(len(selected), np.nan)
+        weighted = np.full(len(rows), np.nan)
         unweighted = weighted.copy()
     result["heldout_weighted_sse"] = weighted
     result["heldout_unweighted_sse"] = unweighted
     n_bins = batch.mask.sum(axis=1)
     result["bic"] = result["weighted_sse"] + len(PARAMETER_NAMES[family]) * np.log(n_bins)
     limits = options.get("review_limits", {}).get(str(family))
-    _review_fit(result, family, np.zeros(len(selected), dtype=bool), limits)
+    _review_fit(result, family, np.zeros(len(rows), dtype=bool), limits)
     result["review_pass"] = np.isfinite(result["weighted_sse"]) & (
         (result["review_flags"] & REVIEW_MASK[options["review"]]) == 0
     )
-    return dict(rows=rows[selected], trigger_flags=trigger[selected], starts=batch.starts,
-                seed_weighted_sse=costs[selected], **result, **scan)
+    return dict(rows=rows, **result)
 
 
-def _run_strategy(base, hist, medians, groups, anchors, anchor_kind, family, kind, settings, options, out, pool, workers):
+def _score_trial(rows, batch, test, options, params, details):
+    return _finish_trial(rows, batch, test, options, score_fit(batch, params, **details))
+
+
+def _trial(rows, arrays, medians, payload, family, kind, policy, options):
+    case = build_case(*arrays[:3], medians, options["sensor"], family)
+    scanned = _scan(case, rows, payload, kind, policy)
+    if not len(scanned["rows"]):
+        return scanned
+    selected = scanned["scan_trigger_flags"] != 0
+    batch = replace(case, **{key: getattr(case, key)[selected] for key in ("x", "y", "weights", "mask",
+                                                                          "lower", "upper", "eligible")},
+                    starts=scanned["starts"])
+    scored = _finish_trial(scanned["rows"], batch, arrays[3][selected], options, _fit(batch, options))
+    return {**scanned, **scored}
+
+
+def _run_chunks(groups, out, schedule, pool, workers, label, *, scanned):
     out.mkdir(parents=True, exist_ok=True)
-    count_key = "counts" if options["fit_split"] == "all" else "train_counts"
     jobs = iter(enumerate(groups))
     pending = {}
     finished = 0
@@ -161,18 +182,7 @@ def _run_strategy(base, hist, medians, groups, anchors, anchor_kind, family, kin
         nonlocal finished
         finished += 1
         if finished == len(groups) or finished % 20 == 0:
-            print(f"{options['sensor']} {options['backend']} {family}G {kind}: {finished}/{len(groups)} chunks",
-                  flush=True)
-
-    def inputs(rows):
-        if kind == "nested":
-            payload = {"pairs": base["g5_params"][rows],
-                       "objective": np.stack([base[f"g{k}_weighted_sse"][rows] for k in (1, 3, 5)])}
-        else:
-            payload = {"anchors": anchors[rows], "anchor_kind": anchor_kind[rows],
-                       "incumbent": base[f"g{family}_weighted_sse"][rows]}
-        return (rows, padded_histograms(hist, base["candidate_index"][rows], count_key), medians[rows],
-                payload, family, kind, settings, options)
+            print(f"{label}: {finished}/{len(groups)} chunks", flush=True)
 
     while True:
         while pool is None or len(pending) < 2 * workers:
@@ -182,12 +192,14 @@ def _run_strategy(base, hist, medians, groups, anchors, anchor_kind, family, kin
             job, rows = item
             if path(job).exists():
                 record()
-            elif pool is None:
-                save_npz(path(job), _trial(*inputs(rows)), compressed=False)
-                record()
             else:
-                with spawn_environment():
-                    pending[pool.submit(_trial, *inputs(rows))] = job
+                function, args = schedule(rows)
+                if pool is None:
+                    save_npz(path(job), function(*args), compressed=False)
+                    record()
+                else:
+                    with spawn_environment():
+                        pending[pool.submit(function, *args)] = job
         if not pending:
             break
         ready, _ = wait(pending, return_when=FIRST_COMPLETED)
@@ -199,7 +211,8 @@ def _run_strategy(base, hist, medians, groups, anchors, anchor_kind, family, kin
     blocks = {}
     for job, rows in enumerate(groups):
         block = _read_archive(out, path(job).name)
-        if not np.array_equal(block["scan_rows"], rows) or not np.isin(block["rows"], rows).all():
+        chunk_rows = block["scan_rows"] if scanned else block["rows"]
+        if not np.array_equal(chunk_rows, rows) or (scanned and not np.isin(block["rows"], rows).all()):
             raise ValueError("A refinement checkpoint does not match its saved batch")
         for key, values in block.items():
             blocks.setdefault(key, []).append(values)
@@ -207,8 +220,49 @@ def _run_strategy(base, hist, medians, groups, anchors, anchor_kind, family, kin
         return {"rows": np.empty(0, dtype=np.int64)}
     combined = {key: np.concatenate(parts) for key, parts in blocks.items()}
     row_order = np.argsort(combined["rows"])
-    scan_order = np.argsort(combined["scan_rows"])
+    scan_order = np.argsort(combined["scan_rows"]) if scanned else None
     return {key: values[scan_order if key.startswith("scan_") else row_order] for key, values in combined.items()}
+
+
+def _run_strategy(base, hist, medians, groups, anchors, anchor_kind, family, kind, settings, options,
+                  out, pool, workers, batch_size):
+    count_key = "counts" if options["fit_split"] == "all" else "train_counts"
+    backend = options["backend"]
+    scan_only = "execution" in options and backend != "cpu"
+    label = f"{options['sensor']} {backend} {family}G {kind}"
+
+    def scan_schedule(rows):
+        if kind == "nested":
+            payload = {"pairs": base["g5_params"][rows],
+                       "objective": np.stack([base[f"g{k}_weighted_sse"][rows] for k in (1, 3, 5)])}
+        else:
+            payload = {"anchors": anchors[rows], "anchor_kind": anchor_kind[rows],
+                       "incumbent": base[f"g{family}_weighted_sse"][rows]}
+        args = (rows, padded_histograms(hist, base["candidate_index"][rows], count_key), medians[rows],
+                payload, family, kind, settings, options)
+        return (_scan_trial if scan_only else _trial), args
+
+    if not scan_only:
+        return _run_chunks(groups, out, scan_schedule, pool, workers, label, scanned=True)
+
+    scanned = _run_chunks(groups, out / "scan", scan_schedule, pool, workers, label + " scan", scanned=True)
+    selected = scanned["rows"]
+    if not len(selected):
+        return scanned
+    widths = np.diff(hist["offsets"])[base["candidate_index"][selected]]
+    # Fill device batches from the selected rows across all scan chunks. Width
+    # ordering limits padding without creating small batches at width boundaries.
+    fit_groups = [selected[part] for part in batches(widths, batch_size, adaptive=False)]
+
+    def fit_schedule(rows):
+        counts, x, mask, test = padded_histograms(hist, base["candidate_index"][rows], count_key)
+        case = build_case(counts, x, mask, medians[rows], options["sensor"], family)
+        case = replace(case, starts=scanned["starts"][np.searchsorted(selected, rows)])
+        params, details = solve_gpu(backend, case, options["backend_options"], score=_defer)
+        return _score_trial, (rows, case, test, options, params, details)
+
+    scored = _run_chunks(fit_groups, out / "fit", fit_schedule, pool, workers, label + " fit", scanned=False)
+    return {**scanned, **scored}
 
 
 def _improves(new, previous):
@@ -276,13 +330,15 @@ def _apply(base, hist, medians, groups, config, baseline_meta, checkpoint, usage
     result = {key: values.copy() for key, values in base.items()}
     policy = config["policy"]
     workers = config["workers"]
+    cpu = baseline_meta["backend"] == "cpu"
+    cpu_study = cpu and "execution" in baseline_meta
     pool = None
     archived, diagnostics = {}, {}
     try:
-        if baseline_meta["backend"] == "cpu" and workers > 1:
-            pool = ProcessPoolExecutor(max_workers=workers - 1, initializer=_worker_setup,
+        if workers > 1:
+            pool = ProcessPoolExecutor(max_workers=workers if cpu_study else workers - 1, initializer=_worker_setup,
                                        mp_context=multiprocessing.get_context("spawn"))
-        elif baseline_meta["backend"] == "cpu":
+        elif cpu:
             _worker_setup()
         anchors = base["g1_params"]
         anchor_kind = np.zeros(len(anchors), dtype=np.uint8)
@@ -294,7 +350,8 @@ def _apply(base, hist, medians, groups, config, baseline_meta, checkpoint, usage
             strategies = [kind for kind in ("residual", "nested") if settings.get(kind)]
             for kind in strategies:
                 trial = _run_strategy(base, hist, medians, groups, anchors, anchor_kind, family, kind, settings[kind],
-                                      baseline_meta, checkpoint / f"g{family}_{kind}", pool, workers)
+                                      baseline_meta, checkpoint / f"g{family}_{kind}", pool, workers,
+                                      config["batch_size"])
                 trials[kind] = trial
                 archived.update({f"g{family}_{kind}_{key}": values for key, values in trial.items()})
                 usage.mark(f"g{family}_{kind}")
@@ -359,6 +416,8 @@ def _resource_totals(base, refinement):
 
 def _solver_options(meta):
     settings = meta["backend_options"]
+    if "execution" in meta:
+        return dict(settings)
     if meta["backend"] == "cpu":
         return {"max_nfev": 400, **settings}
     from .gpu_fit import DEFAULT_DTYPE, DEFAULT_MAX_STEPS, DEFAULT_PATIENCE, DEFAULT_STOP_REL, LEARNING_RATES
@@ -370,28 +429,45 @@ def _solver_options(meta):
     }
 
 
-def refine(prepared, baseline, policy_path, out, *, scope="development", workers=1, batch_size=None, max_rows=None):
-    if scope not in {"all", "development", "heldout"}:
-        raise ValueError("Choose a supported refinement scope")
-    if max_rows is not None and (max_rows < 1 or scope != "development"):
-        raise ValueError("A positive sampling limit can apply only to development")
+def refine(prepared, baseline, policy_path, out, *, scope=None, workers=None, batch_size=None, max_rows=None):
     with output_lock(out), Resources() as usage:
         base, meta = _read_fit(prepared, baseline)
         if meta.get("refinement_round") is not None:
             raise ValueError("This runner expects a first-round fit as its baseline")
-        if workers < 1 or (meta["backend"] != "cpu" and workers != 1):
+        study = "execution" in meta
+        backend = meta["backend"]
+        gpu_study = study and backend != "cpu"
+        if study and backend not in SOURCES:
+            raise ValueError("Unknown solver-study backend")
+        scope = ("all" if study else "development") if scope is None else scope
+        if scope not in {"all", "development", "heldout"}:
+            raise ValueError("Choose a supported refinement scope")
+        if max_rows is not None and (max_rows < 1 or scope != "development"):
+            raise ValueError("A positive sampling limit can apply only to development")
+        if study:
+            grant = allocation()
+            workers = (min(grant, 4) if gpu_study else grant) if workers is None else workers
+            if workers > grant:
+                raise ValueError("Worker count exceeds the Slurm CPU grant")
+        elif workers is None:
+            workers = 1
+        if workers < 1 or (backend != "cpu" and not study and workers != 1):
             raise ValueError("Use a positive CPU budget or one GPU coordinator")
         if hasattr(os, "sched_getaffinity") and workers > len(os.sched_getaffinity(0)):
             raise ValueError("Worker count exceeds the allocated CPU affinity")
         batch_size = meta["batch_size"] if batch_size is None else batch_size
         if batch_size < 1:
             raise ValueError("Use a positive batch size")
+        if gpu_study:
+            batch_size = min(batch_size, 2048)
         policy = read_policy(policy_path, meta["fit_families"])
         meta["backend_options"] = _solver_options(meta)
         source_names = (
             "refine.py", "compare.py", "compare_data.py", "stage_resources.py", "common_fit.py",
             "polish_dev.py", "seed_dev.py", "science.py", "cpu_fit.py", "gpu_fit.py",
         )
+        if study:
+            source_names += ("solver_study.py", *SOURCES[backend])
         sources = {name: digest(Path(__file__).parent / name) for name in source_names}
         config = {
             "baseline_metadata_sha256": digest(baseline / "metadata.json"),
@@ -430,7 +506,8 @@ def refine(prepared, baseline, policy_path, out, *, scope="development", workers
         if max_rows is not None and len(rows) > max_rows:
             rows = np.sort(np.random.default_rng(policy["seed"]).choice(rows, max_rows, replace=False))
         order = np.argsort(np.diff(hist["offsets"])[ids[rows]], kind="stable")
-        groups = [rows[order[i:i + batch_size]] for i in range(0, len(order), batch_size)]
+        scan_size = min(batch_size, 256) if gpu_study else batch_size
+        groups = [rows[order[i:i + scan_size]] for i in range(0, len(order), scan_size)]
         medians = screen["centered_median"][base["coords"][:, 0], base["coords"][:, 1]]
         usage.mark("load_shared_inputs")
         checkpoint = out / ".refinement-chunks"
@@ -476,8 +553,10 @@ def main():
     parser.add_argument("--baseline", type=Path, required=True)
     parser.add_argument("--policy", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--scope", choices=("all", "development", "heldout"), default="development")
-    parser.add_argument("--workers", type=int, default=1, help="CPU budget including coordinator")
+    parser.add_argument("--scope", choices=("all", "development", "heldout"),
+                        help="defaults to all for solver-study runs and development for legacy runs")
+    parser.add_argument("--workers", type=int,
+                        help="solver-study defaults to the full CPU grant or up to 4 with a GPU")
     parser.add_argument("--batch-size", type=int)
     parser.add_argument("--max-rows", type=int, help="sample a smaller development-only run")
     args = parser.parse_args()
