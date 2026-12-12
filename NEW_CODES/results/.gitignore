@@ -3,3 +3,8 @@
 !/.gitignore
 !/report-config.json
 !/result-manifest.json
+!/solver-study-20261212/
+!/solver-study-20261212/summary.csv
+!/solver-study-20261212/summary.json
+!/solver-study-20261212/sweep.json
+!/solver-study-20261212/manifest.json

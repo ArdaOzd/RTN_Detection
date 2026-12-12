@@ -161,7 +161,7 @@ def main():
     summary = summarize(args.root, args.reference)
     save_json(args.root / "summary.json", summary)
     with (args.root / "summary.csv").open("w", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=summary["runs"][0].keys())
+        writer = csv.DictWriter(stream, fieldnames=summary["runs"][0].keys(), lineterminator="\n")
         writer.writeheader()
         writer.writerows(summary["runs"])
 

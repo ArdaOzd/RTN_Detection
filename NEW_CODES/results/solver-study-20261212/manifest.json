@@ -1,0 +1,1811 @@
+{
+  "schema_version": 1,
+  "cohorts": {
+    "study": 36,
+    "cpu-wide": 6,
+    "refined": 36,
+    "initial-trf": 6
+  },
+  "artifacts": {
+    "checks/refined.json": {
+      "bytes": 1664440,
+      "sha256": "20f50d3d3189efe6f45e59b70e762be39e432e29b7e8cff9e72d55483766c707"
+    },
+    "checks/study.json": {
+      "bytes": 1095315,
+      "sha256": "c58486ab661d6299f67445523908c78778cdfe466842aa42393fa02c92f9f9b1"
+    },
+    "cpu-wide/c4/cpu/controls/fits.npz": {
+      "bytes": 186285,
+      "sha256": "678732d343e1ce616903b9811b48002d90b4300d21fb18270e9263f17e2744f7"
+    },
+    "cpu-wide/c4/cpu/controls/metadata.json": {
+      "bytes": 14922,
+      "sha256": "b5bb74ef0a3d6e454b0354e014c02428e7a464c9a2e418e490acce2c462f97ef"
+    },
+    "cpu-wide/c4/cpu/controls/process-time.json": {
+      "bytes": 100,
+      "sha256": "c8f668ae1878b14e825b30420a50bed880a942db76d67c3e3cfb36029247b60d"
+    },
+    "cpu-wide/c4/cpu/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "d3242a2575ef7c0ec119fbb3523c9495b23c06cd96dc31ef89880bdd2e00ff5d"
+    },
+    "cpu-wide/c4/cpu/controls/trials.npz": {
+      "bytes": 39629,
+      "sha256": "1fa4d0c7f5fb41f17d377583e220698a1614ab0ccb198f9a476182b442fedc10"
+    },
+    "cpu-wide/c4/cpu/full/fits.npz": {
+      "bytes": 12546104,
+      "sha256": "c9047a0a33098aaf24873a5f83e5e55dac844f6a9c8e2b80955f3af858d0c5d8"
+    },
+    "cpu-wide/c4/cpu/full/metadata.json": {
+      "bytes": 14989,
+      "sha256": "cf60231506185f80b3db36fccbff064fb58b4bc4c280c17993b9c098e192fabe"
+    },
+    "cpu-wide/c4/cpu/full/process-time.json": {
+      "bytes": 101,
+      "sha256": "d2ea8680f9d54cc93c27685535669561efdc8a78ed42ba4d295845f4afbddd06"
+    },
+    "cpu-wide/c4/cpu/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "d3242a2575ef7c0ec119fbb3523c9495b23c06cd96dc31ef89880bdd2e00ff5d"
+    },
+    "cpu-wide/c4/cpu/full/trials.npz": {
+      "bytes": 792506,
+      "sha256": "baef22d321667e911447ba25da713261f02adc064ce66bb135b6caf417fc2007"
+    },
+    "cpu-wide/c4/cpu/heldout/fits.npz": {
+      "bytes": 2641044,
+      "sha256": "53ff6d48080de40051d30d08a4af0a4d7893c5e674289a68f4c2247fa9f0dba2"
+    },
+    "cpu-wide/c4/cpu/heldout/metadata.json": {
+      "bytes": 14541,
+      "sha256": "81c189d6ddd8a3149652b93f9e70d9ae97cc1b30b97a3d604b77aad06612954f"
+    },
+    "cpu-wide/c4/cpu/heldout/process-time.json": {
+      "bytes": 100,
+      "sha256": "fb331ccf928cc908c8777bb7edcfe82a170cf83f74c0023e39c8324ba595dc5d"
+    },
+    "cpu-wide/c4/cpu/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "d3242a2575ef7c0ec119fbb3523c9495b23c06cd96dc31ef89880bdd2e00ff5d"
+    },
+    "cpu-wide/c4/cpu/heldout/trials.npz": {
+      "bytes": 174243,
+      "sha256": "fa74bcbda4ecdcb097249bcba635c3f6f997b7367de6605f25e42a542fe66d53"
+    },
+    "cpu-wide/c5/cpu/controls/fits.npz": {
+      "bytes": 182015,
+      "sha256": "59ae650bd0cd72d34cfacca85f464cf7a8cb801565345629d3d725de775e5ab2"
+    },
+    "cpu-wide/c5/cpu/controls/metadata.json": {
+      "bytes": 14894,
+      "sha256": "35a72cdbb3bbe2e62ec760688d673f85f8e3d8f3aa135eebe803f30ff277d06c"
+    },
+    "cpu-wide/c5/cpu/controls/process-time.json": {
+      "bytes": 99,
+      "sha256": "bc04099518c7b77c66f61765897a74fe4f99485211e9d7e4c41519dcf069128b"
+    },
+    "cpu-wide/c5/cpu/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "d3242a2575ef7c0ec119fbb3523c9495b23c06cd96dc31ef89880bdd2e00ff5d"
+    },
+    "cpu-wide/c5/cpu/controls/trials.npz": {
+      "bytes": 33592,
+      "sha256": "2504ab77e93fbb98991d7fa838d5d5148b0a76981f1b6a788429557a565a6d06"
+    },
+    "cpu-wide/c5/cpu/full/fits.npz": {
+      "bytes": 11884753,
+      "sha256": "d56c2d5730fda293d833d1dce624d8438592ba8e1b97434ad99c1a3ac25aed9a"
+    },
+    "cpu-wide/c5/cpu/full/metadata.json": {
+      "bytes": 15155,
+      "sha256": "00a4d8292c1d3906f4ab6ae37ed4ccc860a501d518121f36d702dc2b6d09250f"
+    },
+    "cpu-wide/c5/cpu/full/process-time.json": {
+      "bytes": 101,
+      "sha256": "561056dfb6e2eb6524506653f6f5dfa8ca291bb13744bf70aa94aa052c857074"
+    },
+    "cpu-wide/c5/cpu/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "d3242a2575ef7c0ec119fbb3523c9495b23c06cd96dc31ef89880bdd2e00ff5d"
+    },
+    "cpu-wide/c5/cpu/full/trials.npz": {
+      "bytes": 1130840,
+      "sha256": "8bb68c4e7d0dd1cbb665f5e4a5f73b7851ec286c2bd572c94430f6a46b7032f7"
+    },
+    "cpu-wide/c5/cpu/heldout/fits.npz": {
+      "bytes": 2442410,
+      "sha256": "d2009d8269a89cd0235f3dde1c4a83596ee9ff2648bc72c14133d785e463de95"
+    },
+    "cpu-wide/c5/cpu/heldout/metadata.json": {
+      "bytes": 14663,
+      "sha256": "04039e717f3fcc7f9f98de2628c8ced664fdd7a68dc43684c4fb69184ef8a4b3"
+    },
+    "cpu-wide/c5/cpu/heldout/process-time.json": {
+      "bytes": 101,
+      "sha256": "f577860fd37319bbb9d28734c6ed0b5f9838b06aacef4e5e6028245858559a2a"
+    },
+    "cpu-wide/c5/cpu/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "d3242a2575ef7c0ec119fbb3523c9495b23c06cd96dc31ef89880bdd2e00ff5d"
+    },
+    "cpu-wide/c5/cpu/heldout/trials.npz": {
+      "bytes": 233912,
+      "sha256": "56708e25a2747c9295753409da4199828f6efd7aef2d3754daa693b01258a486"
+    },
+    "initial-trf/c4/trf/controls/fits.npz": {
+      "bytes": 178504,
+      "sha256": "a463cc081815cd23347faeabeb73ba4210f07e743d667cc4a30f40b8a9961a65"
+    },
+    "initial-trf/c4/trf/controls/metadata.json": {
+      "bytes": 7929,
+      "sha256": "ce2b7c5e0bdde24b9bf2bc7ce0d39cd7fd553e661cd83624479ee7f6646aeaaa"
+    },
+    "initial-trf/c4/trf/controls/nvidia-smi.csv": {
+      "bytes": 2386,
+      "sha256": "8053bfd9a6ee08290666d5792eac49d72c1615754eced4b90498268e37076f24"
+    },
+    "initial-trf/c4/trf/controls/process-time.json": {
+      "bytes": 99,
+      "sha256": "aeb7affe833702b7e8bc8b473c83a27f485e5914c42a4328f3890c62024bfce8"
+    },
+    "initial-trf/c4/trf/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "initial-trf/c4/trf/full/fits.npz": {
+      "bytes": 12311388,
+      "sha256": "1886c8bf5f782a0ffea22b5ae78119e2f9a46360691d03a8b8fcb39ed43ad2f2"
+    },
+    "initial-trf/c4/trf/full/metadata.json": {
+      "bytes": 8035,
+      "sha256": "95c6fe73e9ec4e670522b1584154f5f49ebe54b0eb92b041d837ef02c781f691"
+    },
+    "initial-trf/c4/trf/full/nvidia-smi.csv": {
+      "bytes": 2972,
+      "sha256": "7e082e68f5829a3ce5b04f7ddde793aec2176dbfdf959bc95f0988cea5fa9613"
+    },
+    "initial-trf/c4/trf/full/process-time.json": {
+      "bytes": 99,
+      "sha256": "eb8569b94a4f07075c69dee6a4cc0546015c4bbb8eb75fef7e68d90e36f7f58a"
+    },
+    "initial-trf/c4/trf/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "initial-trf/c4/trf/heldout/fits.npz": {
+      "bytes": 2590509,
+      "sha256": "9a814253bd539a98311e7638f97b56f484ca283fa389961326b1c8298b7486a0"
+    },
+    "initial-trf/c4/trf/heldout/metadata.json": {
+      "bytes": 7596,
+      "sha256": "c488c43179388b795ccf426ccdd8498d4c261d87d45d53104dc38122818ddddd"
+    },
+    "initial-trf/c4/trf/heldout/nvidia-smi.csv": {
+      "bytes": 2531,
+      "sha256": "1bdc49e64652cdcb2d082d38c577974ede2ef78090e9462c5aa9ac93ac731026"
+    },
+    "initial-trf/c4/trf/heldout/process-time.json": {
+      "bytes": 99,
+      "sha256": "ab66fec0a68a6c7d09a22d3d8e497a29d39bb42e393035f14aca47d2463e2faf"
+    },
+    "initial-trf/c4/trf/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "initial-trf/c5/trf/controls/fits.npz": {
+      "bytes": 176838,
+      "sha256": "2efcacb49710c398851e789db5d3683c5459a47f6461de9ecd8e2c47843da060"
+    },
+    "initial-trf/c5/trf/controls/metadata.json": {
+      "bytes": 7993,
+      "sha256": "a0afacaa35adf0b25869c0949519d65801c8e0701f3a04cd260ae12102649935"
+    },
+    "initial-trf/c5/trf/controls/nvidia-smi.csv": {
+      "bytes": 2388,
+      "sha256": "4ebb698a15bf48d2302c02cc70468bbed65af46106cd6b346fc8de0a374c1a8b"
+    },
+    "initial-trf/c5/trf/controls/process-time.json": {
+      "bytes": 99,
+      "sha256": "fd1186b98c7ac151074a2a2f1ff331a8f66b755a06182431d49ec2e606fb68c1"
+    },
+    "initial-trf/c5/trf/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "initial-trf/c5/trf/full/fits.npz": {
+      "bytes": 11705694,
+      "sha256": "5236c4a3eb3b2035dc6f6348de48359ecd1385c6e2a7e241af84ae817fb6380e"
+    },
+    "initial-trf/c5/trf/full/metadata.json": {
+      "bytes": 8092,
+      "sha256": "037fe68b4e5c4d109dfdcc74b22fb293b54d370b4f4759b1d84cf927f5eb9de8"
+    },
+    "initial-trf/c5/trf/full/nvidia-smi.csv": {
+      "bytes": 2972,
+      "sha256": "7df40f191c4a9b6d0aa19743cab07c154b115d37f38afa32214e5dc1381d74d8"
+    },
+    "initial-trf/c5/trf/full/process-time.json": {
+      "bytes": 99,
+      "sha256": "0543db7f79d22866ddd7ba2b3d69315d2916d0f05a408c81f44be7830e1f3e62"
+    },
+    "initial-trf/c5/trf/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "initial-trf/c5/trf/heldout/fits.npz": {
+      "bytes": 2405467,
+      "sha256": "ed72fee423bd1c4bbce43a83c33b53b2fcf8b6497244403f28160794c76c6df0"
+    },
+    "initial-trf/c5/trf/heldout/metadata.json": {
+      "bytes": 7630,
+      "sha256": "31bac78f92fc1b45a954da7af1470355bfd6789d9f422a769b2a3c957aae908a"
+    },
+    "initial-trf/c5/trf/heldout/nvidia-smi.csv": {
+      "bytes": 2463,
+      "sha256": "17ffcac49edfedd080b2c569d691c194210e98be8ab39323436cb752c51f9261"
+    },
+    "initial-trf/c5/trf/heldout/process-time.json": {
+      "bytes": 99,
+      "sha256": "6abd2f2c3962e72ec1998ba3cc92c01862165c8632f83c4da31ba0d8b95abe20"
+    },
+    "initial-trf/c5/trf/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "refined/c4/adam/controls/fits.npz": {
+      "bytes": 195507,
+      "sha256": "7321b796010ef9dc66d28873e03fc45364dcd57eca9920c3db21df8b628fd4bd"
+    },
+    "refined/c4/adam/controls/metadata.json": {
+      "bytes": 16377,
+      "sha256": "bffff06beed67726f0145a134e875699c4c5f5faa2b964e29981e23e7ca66978"
+    },
+    "refined/c4/adam/controls/nvidia-smi.csv": {
+      "bytes": 3675,
+      "sha256": "9f740b9acdd2c1810c1fcdb26310daf3d04f037d9f247612b79cee859dbf00ff"
+    },
+    "refined/c4/adam/controls/process-time.json": {
+      "bytes": 101,
+      "sha256": "0ae6e3197c864d9ff91c4c7b4852b4a1ab83af0f6f178ac3f52d2691ccb2d087"
+    },
+    "refined/c4/adam/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c4/adam/controls/trials.npz": {
+      "bytes": 42413,
+      "sha256": "73bb3c8962d21e504474dbf9ab3488b6994d3a5508b5da79fc63f4f79b7c4753"
+    },
+    "refined/c4/adam/full/fits.npz": {
+      "bytes": 11933778,
+      "sha256": "bfb896a60000d61537aa9664fdd2e20787e5b718a812aa219aed3fa907c36081"
+    },
+    "refined/c4/adam/full/metadata.json": {
+      "bytes": 16503,
+      "sha256": "9ec56e591db45ccd53802b7b48fa9a01d61b9e48e18a9402f117f98a2c5416b9"
+    },
+    "refined/c4/adam/full/nvidia-smi.csv": {
+      "bytes": 5403,
+      "sha256": "1e43249188b45c11479cc410208c997655c497caca2267c6e2d615e113c10d0e"
+    },
+    "refined/c4/adam/full/process-time.json": {
+      "bytes": 102,
+      "sha256": "51176d62092dd7c0f48b7488401756a8f0b29779a7889c3e2538ffe7032f61d2"
+    },
+    "refined/c4/adam/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c4/adam/full/trials.npz": {
+      "bytes": 979514,
+      "sha256": "91081227ae4bf0619387a56971a237da6925a2b1369b1adf4441b235afc03f38"
+    },
+    "refined/c4/adam/heldout/fits.npz": {
+      "bytes": 2529595,
+      "sha256": "1095145f10fc023f504f5a1853f529fb8de73c50ca1e772bd9bd251ad38c6aa1"
+    },
+    "refined/c4/adam/heldout/metadata.json": {
+      "bytes": 16031,
+      "sha256": "eb1c91ca1ad587be0539d9012b574f7ba75d7057883ddf4f0c03a205427dd508"
+    },
+    "refined/c4/adam/heldout/nvidia-smi.csv": {
+      "bytes": 4325,
+      "sha256": "65c00ab37809fb992300587e02dea129b453f6a09aaac2d70b2df103e956e57d"
+    },
+    "refined/c4/adam/heldout/process-time.json": {
+      "bytes": 101,
+      "sha256": "f0c18ae3320fa0723a96c5a927e3e35c0a7ed6ffe7401e8ed1192ffb75376284"
+    },
+    "refined/c4/adam/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c4/adam/heldout/trials.npz": {
+      "bytes": 219884,
+      "sha256": "8db67d6a7f035c217084d6d33828e4f0dc0824e3e7275bf8b72d1495e7457d09"
+    },
+    "refined/c4/cpu/controls/fits.npz": {
+      "bytes": 186285,
+      "sha256": "678732d343e1ce616903b9811b48002d90b4300d21fb18270e9263f17e2744f7"
+    },
+    "refined/c4/cpu/controls/metadata.json": {
+      "bytes": 14904,
+      "sha256": "12542a9364b137944b8d5dace537591228351f6d753bdc2ad255c3564c948bed"
+    },
+    "refined/c4/cpu/controls/process-time.json": {
+      "bytes": 100,
+      "sha256": "4860d242a36a0b334f3964f2a16b4434515affe1156f9881a4083c4cdc33a01e"
+    },
+    "refined/c4/cpu/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "d41e1ff0bd0020ce45c36f88f3f1e42a364b337f96b4a60e87e8e57412c5ed0d"
+    },
+    "refined/c4/cpu/controls/trials.npz": {
+      "bytes": 39623,
+      "sha256": "784d177cc85d82cd05323e29f1b98e9c44c81053529a9b8e616111db0eb606d6"
+    },
+    "refined/c4/cpu/full/fits.npz": {
+      "bytes": 12546104,
+      "sha256": "c9047a0a33098aaf24873a5f83e5e55dac844f6a9c8e2b80955f3af858d0c5d8"
+    },
+    "refined/c4/cpu/full/metadata.json": {
+      "bytes": 15017,
+      "sha256": "112e23680311d30b4f9ee8224c519f024813db4dff5c552c714efc8303c29855"
+    },
+    "refined/c4/cpu/full/process-time.json": {
+      "bytes": 101,
+      "sha256": "3a7d89e157d2e60a839c03d92b289559dc2113ae1ba6b47cdb4fe89db22f1997"
+    },
+    "refined/c4/cpu/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "d41e1ff0bd0020ce45c36f88f3f1e42a364b337f96b4a60e87e8e57412c5ed0d"
+    },
+    "refined/c4/cpu/full/trials.npz": {
+      "bytes": 792518,
+      "sha256": "ded32d29c9e3b8ec02bb27b6406a31ad3068bd13f8cd0d8e9916772ed5330eae"
+    },
+    "refined/c4/cpu/heldout/fits.npz": {
+      "bytes": 2641044,
+      "sha256": "c5dfb831f5e6b02c6f10d19e31d6f1b9f393f04ec0a27d415f4b89548a691a09"
+    },
+    "refined/c4/cpu/heldout/metadata.json": {
+      "bytes": 14580,
+      "sha256": "d837d6cd6207890fb96c87bf22dca4871af4b801cea0e49f351fd2f92953ebce"
+    },
+    "refined/c4/cpu/heldout/process-time.json": {
+      "bytes": 100,
+      "sha256": "23826c648b6ed71a05ebd9becd034e00028b51698ad88fdef73e8f957ac63cba"
+    },
+    "refined/c4/cpu/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "d41e1ff0bd0020ce45c36f88f3f1e42a364b337f96b4a60e87e8e57412c5ed0d"
+    },
+    "refined/c4/cpu/heldout/trials.npz": {
+      "bytes": 174266,
+      "sha256": "bb46f2be1945659d4df166f00d4dbfd7825b8c700ca7d63b267ef19eda45bb2c"
+    },
+    "refined/c4/fused/controls/fits.npz": {
+      "bytes": 189057,
+      "sha256": "dbb85e6d215cc2e6ebd856432bfd961305460a44ec2bb11c572b9da88fc5f462"
+    },
+    "refined/c4/fused/controls/metadata.json": {
+      "bytes": 16246,
+      "sha256": "5282cf9930420fe24b6997e5cb06c7625100512cf6495429df0d8abb2bf91a4c"
+    },
+    "refined/c4/fused/controls/nvidia-smi.csv": {
+      "bytes": 2367,
+      "sha256": "e131c2da7708a64afec4fba60d51cffd5b31e599f914b965338fc5f0cd438662"
+    },
+    "refined/c4/fused/controls/process-time.json": {
+      "bytes": 99,
+      "sha256": "084dbc230f871e5527f3a8dbe6841ba2c977b8ca7327a11e51fc70874139c0b5"
+    },
+    "refined/c4/fused/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "6c8625687728313a034248891938d6888239ee29ae71814a2603a2adf1e678ea"
+    },
+    "refined/c4/fused/controls/trials.npz": {
+      "bytes": 42520,
+      "sha256": "e9793c18b4b62940aac002eed92138c4fe9317952ff0c20bcb10e3298ab3845a"
+    },
+    "refined/c4/fused/full/fits.npz": {
+      "bytes": 12618989,
+      "sha256": "9a9f63f8c9c0432ed50edf32c1b6397b8c153f466beb806266b185b7cbac8f98"
+    },
+    "refined/c4/fused/full/metadata.json": {
+      "bytes": 16418,
+      "sha256": "139e543e23fe50d75ee88a2d040182ee24791d0b57443e75ca97a4679ed9b1b3"
+    },
+    "refined/c4/fused/full/nvidia-smi.csv": {
+      "bytes": 3223,
+      "sha256": "af0cea4c3f8d78cb5637e0f86c978859c341fb594019c22034c3804c68124500"
+    },
+    "refined/c4/fused/full/process-time.json": {
+      "bytes": 101,
+      "sha256": "982ecfb45b88f5ded83aeb6ef0d57e75d931a4072f515feecdfed6914640b933"
+    },
+    "refined/c4/fused/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "6c8625687728313a034248891938d6888239ee29ae71814a2603a2adf1e678ea"
+    },
+    "refined/c4/fused/full/trials.npz": {
+      "bytes": 995542,
+      "sha256": "d380018c924def757103ee1b8b4fc952df43a6357afd9df7afb2a59535bc9d3f"
+    },
+    "refined/c4/fused/heldout/fits.npz": {
+      "bytes": 2659028,
+      "sha256": "881f30682786ec675c43a1fd17cf34943ea8fa17a51ecb951e2534a69d75e181"
+    },
+    "refined/c4/fused/heldout/metadata.json": {
+      "bytes": 15921,
+      "sha256": "26c9cf63dee5abc64f0027d8319a01a6bb8c7c2c74212e7e01a4da54ec28b90a"
+    },
+    "refined/c4/fused/heldout/nvidia-smi.csv": {
+      "bytes": 2511,
+      "sha256": "083deac435e8018a85821414e8db293b3e233767ed002a489e67acb5a6e1894f"
+    },
+    "refined/c4/fused/heldout/process-time.json": {
+      "bytes": 99,
+      "sha256": "6617739fbbbd65747bd69a2d122d697684540935ed29e352834b71add4050d05"
+    },
+    "refined/c4/fused/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "6c8625687728313a034248891938d6888239ee29ae71814a2603a2adf1e678ea"
+    },
+    "refined/c4/fused/heldout/trials.npz": {
+      "bytes": 223410,
+      "sha256": "6367f8b1e81b66df7b9a2f99868086899db847ba3a8787731070573a2357e885"
+    },
+    "refined/c4/lm/controls/fits.npz": {
+      "bytes": 184731,
+      "sha256": "e390c62457babafe532aff19894f5abb6574ba8710f19aa12544eeadf8f663f6"
+    },
+    "refined/c4/lm/controls/metadata.json": {
+      "bytes": 15492,
+      "sha256": "3932299a93364f4f2b8ea8469c3eceb3eaf09caab609a7d44cbda52198481a01"
+    },
+    "refined/c4/lm/controls/nvidia-smi.csv": {
+      "bytes": 2370,
+      "sha256": "f3d58435bcdad49c2f4064ab2c47a9cf2107b9c34a62e9eb0a85659895a8c345"
+    },
+    "refined/c4/lm/controls/process-time.json": {
+      "bytes": 100,
+      "sha256": "92e774c454d00648699800c3f1dfc1fbe695af19707c2e8f78bd826482bfca8a"
+    },
+    "refined/c4/lm/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c4/lm/controls/trials.npz": {
+      "bytes": 36555,
+      "sha256": "683455f5e10f8cf772d60dd31927a558f67086b6140461bb984b9bc3eb04ee59"
+    },
+    "refined/c4/lm/full/fits.npz": {
+      "bytes": 12444792,
+      "sha256": "78643f651adc1e3aa4dd27818f105b0335b1d68f57a541b21a2fa631f1f2f7b3"
+    },
+    "refined/c4/lm/full/metadata.json": {
+      "bytes": 15586,
+      "sha256": "f3634a27477179292ea15002fcd82057f6373760d20b6606966a293acdaa3096"
+    },
+    "refined/c4/lm/full/nvidia-smi.csv": {
+      "bytes": 3519,
+      "sha256": "34258e6aeb66397797e01cd507280175bc71b42847e9b435148a45cc2f3874f5"
+    },
+    "refined/c4/lm/full/process-time.json": {
+      "bytes": 102,
+      "sha256": "d842c217beb746be660d9d37b1ec7b0899fe672ee1fd19701908650683b61a30"
+    },
+    "refined/c4/lm/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c4/lm/full/trials.npz": {
+      "bytes": 771887,
+      "sha256": "ac546b2a2b2f4c608002d39ffe4d68189a3ee67ef1c7a107c68ad3e7a8a2b4d2"
+    },
+    "refined/c4/lm/heldout/fits.npz": {
+      "bytes": 2627632,
+      "sha256": "e5f02b9e544f340c74620080c79d1aa274b5a5d3ab106cde99fecfb96ef1d174"
+    },
+    "refined/c4/lm/heldout/metadata.json": {
+      "bytes": 15185,
+      "sha256": "1569c3a0a0f450e247976b9379235e21553f9eaf273a09f779eea84f0857da4c"
+    },
+    "refined/c4/lm/heldout/nvidia-smi.csv": {
+      "bytes": 2513,
+      "sha256": "974180108124500e94f0f603d78acf14cb9bcb94ffc548160a521ccb58e34087"
+    },
+    "refined/c4/lm/heldout/process-time.json": {
+      "bytes": 100,
+      "sha256": "ece869d4857e66309b5a38fa402e75f300eca13a7ad91ec921168e8c7ac8ba62"
+    },
+    "refined/c4/lm/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c4/lm/heldout/trials.npz": {
+      "bytes": 174486,
+      "sha256": "ad1eabf4ec7675da3e3e9571948fd085a84da55ccdd5f00f71f2d1aadd3209b7"
+    },
+    "refined/c4/trf/controls/fits.npz": {
+      "bytes": 186119,
+      "sha256": "e9e7c1f569e451f64e2999504f13a7f4c549abd85e27b6c54db6ab8f76ac0ac7"
+    },
+    "refined/c4/trf/controls/metadata.json": {
+      "bytes": 15514,
+      "sha256": "1cf9591f98abad10b7486468f1460e70a93ea26d6572576249c1a72e549529b5"
+    },
+    "refined/c4/trf/controls/nvidia-smi.csv": {
+      "bytes": 2943,
+      "sha256": "37db32759ca63b242adf4c5bcb89d90e1cd881ddc4fa659d41d463a9a218a622"
+    },
+    "refined/c4/trf/controls/process-time.json": {
+      "bytes": 99,
+      "sha256": "2b3d4a4181d1872501d4cff6a9e5241268c85b5bbc9a5ee4a691782d5f096eaa"
+    },
+    "refined/c4/trf/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c4/trf/controls/trials.npz": {
+      "bytes": 39871,
+      "sha256": "5a7bbb0dd6d88fb1a8e67b0decf9b29f58088e7345c242bd4e36de8fa9b8c71b"
+    },
+    "refined/c4/trf/full/fits.npz": {
+      "bytes": 12536941,
+      "sha256": "f30680486181ba20f4d3b794e4e2403789d60ad08dcbf46d3fb000a985f5d7ba"
+    },
+    "refined/c4/trf/full/metadata.json": {
+      "bytes": 15623,
+      "sha256": "020a4005b9aa8f57feec57a2e1730c323d8451eb24cbd9b39632ddba2f26cdac"
+    },
+    "refined/c4/trf/full/nvidia-smi.csv": {
+      "bytes": 4569,
+      "sha256": "ad9750e30b243bee5c232c8ab1a80b0b4307c2c3a162db877508b5eaa26c08fe"
+    },
+    "refined/c4/trf/full/process-time.json": {
+      "bytes": 101,
+      "sha256": "a6e92452659ae95f327bf825942f00f1c40d090caf1f4272b216d9fa089997d2"
+    },
+    "refined/c4/trf/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c4/trf/full/trials.npz": {
+      "bytes": 790808,
+      "sha256": "89dfc0aad42581494b105326a23d4e4d0c1671711efaf6b186e1e583d6763bb6"
+    },
+    "refined/c4/trf/heldout/fits.npz": {
+      "bytes": 2637411,
+      "sha256": "7ad349a74a5926c90cb770ad94aa4052e4fd06c17a5cc8c630cb300ee329fd62"
+    },
+    "refined/c4/trf/heldout/metadata.json": {
+      "bytes": 15137,
+      "sha256": "ccf8008ee46f69e702fcd257c7f516c830bb8683f5b3f7f0f3521f92fd19445e"
+    },
+    "refined/c4/trf/heldout/nvidia-smi.csv": {
+      "bytes": 3087,
+      "sha256": "8b8bccbc79baa53b86b7df34087ff5ca8c00582b5a9a3a0e3cacd766ff2231fb"
+    },
+    "refined/c4/trf/heldout/process-time.json": {
+      "bytes": 100,
+      "sha256": "c556c9ead86f221f9ab546c5cd9d769ab69eb303746b5e7bc06ee9baee40b9d3"
+    },
+    "refined/c4/trf/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c4/trf/heldout/trials.npz": {
+      "bytes": 174116,
+      "sha256": "b645d8792ae0e5bfacfd87bd194f82552bcfd8d3f0642540d9e66fb03c342b85"
+    },
+    "refined/c4/varpro/controls/fits.npz": {
+      "bytes": 184552,
+      "sha256": "e970c3dc1f01c1fcb883fd5ab72ba1d145c3e9b70ebe0bc740a089e3cf6d3704"
+    },
+    "refined/c4/varpro/controls/metadata.json": {
+      "bytes": 15498,
+      "sha256": "38ac646842fe07dc9cfe43b69510b34a71c9cecd6427b2ee0bb7f7ba0d6c039b"
+    },
+    "refined/c4/varpro/controls/nvidia-smi.csv": {
+      "bytes": 2371,
+      "sha256": "a674f92b17ccd4b8d51442e2b937c5e71b65a7b0eec77917f47fb8f7bbcff5e7"
+    },
+    "refined/c4/varpro/controls/process-time.json": {
+      "bytes": 100,
+      "sha256": "579685dd752ed1059456a358efab174718522dd73e4a7fb2158267ae6bbb4ad8"
+    },
+    "refined/c4/varpro/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c4/varpro/controls/trials.npz": {
+      "bytes": 37064,
+      "sha256": "a7392ceb947329ed264af7262406c4f47034fd5ba3a970d1cda829a2844ddb99"
+    },
+    "refined/c4/varpro/full/fits.npz": {
+      "bytes": 12445813,
+      "sha256": "d10990bc63b241c649e2e3cbe96708d278dc4137464c095fd4b2aaaa9b43118e"
+    },
+    "refined/c4/varpro/full/metadata.json": {
+      "bytes": 15616,
+      "sha256": "ed560adae2c5953a026805c5b05682a1c6ebaff1084642ad9e3bf1d34914560e"
+    },
+    "refined/c4/varpro/full/nvidia-smi.csv": {
+      "bytes": 3737,
+      "sha256": "11fee8404a593f274e5ecc7cb82cf8aee108b29da99f17f27400854ae3c515ab"
+    },
+    "refined/c4/varpro/full/process-time.json": {
+      "bytes": 102,
+      "sha256": "1a2c52cd64a483b1bb4306574cac715eddf2c5955c58c83d90105d3783c666eb"
+    },
+    "refined/c4/varpro/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c4/varpro/full/trials.npz": {
+      "bytes": 816366,
+      "sha256": "1fac0a627119748aa97053de2c4c2ae582f205bb1e6477d23b3ee0f4d404c86f"
+    },
+    "refined/c4/varpro/heldout/fits.npz": {
+      "bytes": 2627705,
+      "sha256": "66bd6bf2da2589069e950005c8b3b525114a734d825086a44d2a69e825e3c11c"
+    },
+    "refined/c4/varpro/heldout/metadata.json": {
+      "bytes": 15197,
+      "sha256": "df052e04a6e28108868a06b1806088266ad9d4f884062fdc1f0ce8dcf60d5725"
+    },
+    "refined/c4/varpro/heldout/nvidia-smi.csv": {
+      "bytes": 2588,
+      "sha256": "dab583e35aa99fb89a25b8d3d2e5b1334bb9d027838687fe06b164df7bd7beb0"
+    },
+    "refined/c4/varpro/heldout/process-time.json": {
+      "bytes": 100,
+      "sha256": "f0ebf126010add11e232936b85b38e14a09e8e5297187d6ed40e92165ad76c1a"
+    },
+    "refined/c4/varpro/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c4/varpro/heldout/trials.npz": {
+      "bytes": 181909,
+      "sha256": "e88202f4a988f23c76364e09209da9f148439e4c781a4d3ad262500e0be9ce70"
+    },
+    "refined/c5/adam/controls/fits.npz": {
+      "bytes": 186162,
+      "sha256": "0548f0374fc7efd8a2aa6487be43811309917749630936326e94034ce047b037"
+    },
+    "refined/c5/adam/controls/metadata.json": {
+      "bytes": 16431,
+      "sha256": "4115486ec166e5ddb3d614b928072663f3699274153bdb8dbd139add5647f029"
+    },
+    "refined/c5/adam/controls/nvidia-smi.csv": {
+      "bytes": 3536,
+      "sha256": "d0ea37e9ba08d4f7306ecaa4416e38ab087f18644b3a9f8309852a2ccecdb4e4"
+    },
+    "refined/c5/adam/controls/process-time.json": {
+      "bytes": 101,
+      "sha256": "88514960c4fcb10c21c5d64f0714960d7af504b2f3eaddb43d20d4879d67064a"
+    },
+    "refined/c5/adam/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c5/adam/controls/trials.npz": {
+      "bytes": 69227,
+      "sha256": "ffe83814d90f11ac2c158b0b07c883065f275d75e1ab74eff3b7e4eaa59f6387"
+    },
+    "refined/c5/adam/full/fits.npz": {
+      "bytes": 11204136,
+      "sha256": "f3de158e99b992d6c9205e253cc1e60f0fc18a05205b24e1951ab12da6cfcabb"
+    },
+    "refined/c5/adam/full/metadata.json": {
+      "bytes": 16566,
+      "sha256": "c76bc78bdcda0ec7f408494bc6c8962fdd99b074cd3502e360cf20a663d27137"
+    },
+    "refined/c5/adam/full/nvidia-smi.csv": {
+      "bytes": 7081,
+      "sha256": "cf376b44f5d2df8ac649cb9f798d9c036a3534c894d3d5cd53abee4a367a5651"
+    },
+    "refined/c5/adam/full/process-time.json": {
+      "bytes": 102,
+      "sha256": "26464867e7cb413d55a16e9f7ae164c5a94642ec4354088aca5ed7fce2dec82a"
+    },
+    "refined/c5/adam/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c5/adam/full/trials.npz": {
+      "bytes": 3963431,
+      "sha256": "2c2450374ed2b20d9c6628e59f2689415b97e608bd12cd0ad4d895b614c7843a"
+    },
+    "refined/c5/adam/heldout/fits.npz": {
+      "bytes": 2337134,
+      "sha256": "2dbdd8ca5faf7db6bceb0230bd04a709837f0cc7d79e05970b3315037523715a"
+    },
+    "refined/c5/adam/heldout/metadata.json": {
+      "bytes": 16119,
+      "sha256": "c9c5e781f03a01b15be64b5f4cf1c14eb1d60a562349fb34f1604b827a8d88bf"
+    },
+    "refined/c5/adam/heldout/nvidia-smi.csv": {
+      "bytes": 4765,
+      "sha256": "2fe78014fb54dabdf6d84b375675c6f2ae9a1710cea3dd12ac694bcce9e0dda2"
+    },
+    "refined/c5/adam/heldout/process-time.json": {
+      "bytes": 102,
+      "sha256": "de7833cb058866959f75bc56c99d644dcac1e0f8bcd725ab3ab0cd64cbe4d780"
+    },
+    "refined/c5/adam/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c5/adam/heldout/trials.npz": {
+      "bytes": 823088,
+      "sha256": "a19ed0606fd8175bb26b88e916d92c77b26cd3b995b085e74effc1c1379d9f23"
+    },
+    "refined/c5/cpu/controls/fits.npz": {
+      "bytes": 182015,
+      "sha256": "59ae650bd0cd72d34cfacca85f464cf7a8cb801565345629d3d725de775e5ab2"
+    },
+    "refined/c5/cpu/controls/metadata.json": {
+      "bytes": 14879,
+      "sha256": "5505a078e41bf59f7c5480b2d986aaa114b161668b301aae13310a6569ad78d3"
+    },
+    "refined/c5/cpu/controls/process-time.json": {
+      "bytes": 99,
+      "sha256": "d787d9f008608e15925fc4ad757b779db7514f07816d08be74e38881d9f23816"
+    },
+    "refined/c5/cpu/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "d41e1ff0bd0020ce45c36f88f3f1e42a364b337f96b4a60e87e8e57412c5ed0d"
+    },
+    "refined/c5/cpu/controls/trials.npz": {
+      "bytes": 33603,
+      "sha256": "7e5141e5361953c0e62b9b9b0b506b4041ddf1afe6aa1594105abe962f338df8"
+    },
+    "refined/c5/cpu/full/fits.npz": {
+      "bytes": 11884753,
+      "sha256": "d56c2d5730fda293d833d1dce624d8438592ba8e1b97434ad99c1a3ac25aed9a"
+    },
+    "refined/c5/cpu/full/metadata.json": {
+      "bytes": 15128,
+      "sha256": "cf66cbfc2695a35f2c8081dd64fb948c36ba10e255fe31adfcf02881828119f5"
+    },
+    "refined/c5/cpu/full/process-time.json": {
+      "bytes": 101,
+      "sha256": "cfd751eb05081540ef7cc14cfc694c75048c25325635ff9822c8484482b8b729"
+    },
+    "refined/c5/cpu/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "d41e1ff0bd0020ce45c36f88f3f1e42a364b337f96b4a60e87e8e57412c5ed0d"
+    },
+    "refined/c5/cpu/full/trials.npz": {
+      "bytes": 1130847,
+      "sha256": "413bdae508c4b419a06301b842f186c7c580e5e081dd4878cf81c30d8a08928d"
+    },
+    "refined/c5/cpu/heldout/fits.npz": {
+      "bytes": 2442414,
+      "sha256": "ae0f6adc425fb2cdb020bec2a210b8241ade6581b3d703962124c2e43d20d79d"
+    },
+    "refined/c5/cpu/heldout/metadata.json": {
+      "bytes": 14673,
+      "sha256": "b7de77eb46a3fffd0bbf44492b95fa1f97619304b74f184a7ef8c430dafa89ff"
+    },
+    "refined/c5/cpu/heldout/process-time.json": {
+      "bytes": 101,
+      "sha256": "4d3493b292265abae64dfc1d59e5f757d1bae2ae7d5e677d94a2ba4ec5c12ac0"
+    },
+    "refined/c5/cpu/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "d41e1ff0bd0020ce45c36f88f3f1e42a364b337f96b4a60e87e8e57412c5ed0d"
+    },
+    "refined/c5/cpu/heldout/trials.npz": {
+      "bytes": 233925,
+      "sha256": "5954bd9186ab412c1364de00170a6c7e3d34a13ac1a32ee2799bc14b65fd952c"
+    },
+    "refined/c5/fused/controls/fits.npz": {
+      "bytes": 185843,
+      "sha256": "60cc1636063230bf9d6cce8f52716f419ed6279a7edf00795a332069b7793c8d"
+    },
+    "refined/c5/fused/controls/metadata.json": {
+      "bytes": 16294,
+      "sha256": "83c2aec1c53f467be04432bd5dfc2fbcb8dc8e17a1ae3cc28d77405d0430de1a"
+    },
+    "refined/c5/fused/controls/nvidia-smi.csv": {
+      "bytes": 2298,
+      "sha256": "2e5334b14dc17e5a8b7c7be542888e4d180a323f1774814836859a72a4e55607"
+    },
+    "refined/c5/fused/controls/process-time.json": {
+      "bytes": 99,
+      "sha256": "1afd32030d06fe8b2a1f7e1da1c5116e9828b76cd6749463d08e16bae8e6c7f2"
+    },
+    "refined/c5/fused/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "6c8625687728313a034248891938d6888239ee29ae71814a2603a2adf1e678ea"
+    },
+    "refined/c5/fused/controls/trials.npz": {
+      "bytes": 70368,
+      "sha256": "22c7f23d1a64f4eea837d07d5b469a0ad1d1c8bf19f1342038ffd649bb9f1471"
+    },
+    "refined/c5/fused/full/fits.npz": {
+      "bytes": 12030503,
+      "sha256": "2c219ad73174cecbdf594285694e9c310656044415e95ae1f7c0f4e17b64a7bd"
+    },
+    "refined/c5/fused/full/metadata.json": {
+      "bytes": 16502,
+      "sha256": "69da2505ea2d809825ff92d354bad637735c3a8894be5c8c74606b3c9d1d9c4a"
+    },
+    "refined/c5/fused/full/nvidia-smi.csv": {
+      "bytes": 3584,
+      "sha256": "6d8ae8553477377236f6e70272c0ae24ecdfd4ab9712a9ab48213a512222e409"
+    },
+    "refined/c5/fused/full/process-time.json": {
+      "bytes": 101,
+      "sha256": "7002b13c13eb52426d9ccc6ecd40dfc2dc44e7602860f1038cb3d4e1b24ab34d"
+    },
+    "refined/c5/fused/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "6c8625687728313a034248891938d6888239ee29ae71814a2603a2adf1e678ea"
+    },
+    "refined/c5/fused/full/trials.npz": {
+      "bytes": 4189064,
+      "sha256": "8c25d4c745f48e8249f9e8017ac7df9040f4f18df76e238cc5de76c1d888bd81"
+    },
+    "refined/c5/fused/heldout/fits.npz": {
+      "bytes": 2487474,
+      "sha256": "c29a80fcade19c63937729d01594f08b97e24362db1788fba1dd4162a398e772"
+    },
+    "refined/c5/fused/heldout/metadata.json": {
+      "bytes": 16035,
+      "sha256": "20055f90086ef6daa39e70cdaa1985d3c2d51db2e24f08f206a234480905f273"
+    },
+    "refined/c5/fused/heldout/nvidia-smi.csv": {
+      "bytes": 2512,
+      "sha256": "679edb9d2d109befa1f9c99ec350b9b1ab9e8370b052f81db5632478e04ab8d9"
+    },
+    "refined/c5/fused/heldout/process-time.json": {
+      "bytes": 99,
+      "sha256": "83bf2135f1813033a6b6c9cbc483a0e7d9afa5f273ef08f38e8904f8a5a1e600"
+    },
+    "refined/c5/fused/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "6c8625687728313a034248891938d6888239ee29ae71814a2603a2adf1e678ea"
+    },
+    "refined/c5/fused/heldout/trials.npz": {
+      "bytes": 867385,
+      "sha256": "c70eaf885da4f689baf026bbc4743d60af2ffdab72d44edf71b0fee6b5dc83cf"
+    },
+    "refined/c5/lm/controls/fits.npz": {
+      "bytes": 177559,
+      "sha256": "d2a6daea3a780a790e09acd73bccdf70ff9817cfbb256aa287bd8005afa09e9a"
+    },
+    "refined/c5/lm/controls/metadata.json": {
+      "bytes": 15513,
+      "sha256": "039284604a7c64ca86c9573eb9d5fdc4084de42f61dffe64486de6e4d0813007"
+    },
+    "refined/c5/lm/controls/nvidia-smi.csv": {
+      "bytes": 2298,
+      "sha256": "dca14b7a90e583a349591041d1e813ed44dbd0adab796737d99b656db2b77778"
+    },
+    "refined/c5/lm/controls/process-time.json": {
+      "bytes": 100,
+      "sha256": "3202ff4306b8bdaff63e24b437b8e919ba51b63eaf8b7765fe1d1ba86437640f"
+    },
+    "refined/c5/lm/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c5/lm/controls/trials.npz": {
+      "bytes": 41319,
+      "sha256": "c1d89c4a058115bc0b49d382e254ab6072a697a47a4652afd1dc574fb0ec1732"
+    },
+    "refined/c5/lm/full/fits.npz": {
+      "bytes": 11906032,
+      "sha256": "7341aec566de4a549f1138acb6639a0af57532bccb4bad866d252bdfdf38b05f"
+    },
+    "refined/c5/lm/full/metadata.json": {
+      "bytes": 15684,
+      "sha256": "05605ebb02411f1089d907263ad8e9e40c35c8193b7de22542a05c6e660a62dd"
+    },
+    "refined/c5/lm/full/nvidia-smi.csv": {
+      "bytes": 3658,
+      "sha256": "41f78af72e8c992dc665ded87271333134c2a323634e33796a9935c1e200f8c7"
+    },
+    "refined/c5/lm/full/process-time.json": {
+      "bytes": 102,
+      "sha256": "77a9bf1b6c570a2ef8f0739e4ebc63abaa88a047448c803fbe0c5687da631af5"
+    },
+    "refined/c5/lm/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c5/lm/full/trials.npz": {
+      "bytes": 927535,
+      "sha256": "a6ed76bcbc842f7d3d006eb8c582ae80a90ca242d69baf6dc55df31c0912fe35"
+    },
+    "refined/c5/lm/heldout/fits.npz": {
+      "bytes": 2457078,
+      "sha256": "9a667cd282acd2206ffa6a9f6c305382394bda5e8684f44829998ec4b0728d95"
+    },
+    "refined/c5/lm/heldout/metadata.json": {
+      "bytes": 15233,
+      "sha256": "2cfc8e718b86dfd2e2e1e05afe49049c6a7fd93c0c82a151bcd0867390bdfd26"
+    },
+    "refined/c5/lm/heldout/nvidia-smi.csv": {
+      "bytes": 2732,
+      "sha256": "a2aa272e253234fd0f6f280e5ef7731557d9c02f934f07be81888bc803e300cd"
+    },
+    "refined/c5/lm/heldout/process-time.json": {
+      "bytes": 100,
+      "sha256": "d8e15d7057a222b9b21421d62dddbd7c65c536b1240f29d5f302f4178c8b985c"
+    },
+    "refined/c5/lm/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c5/lm/heldout/trials.npz": {
+      "bytes": 206000,
+      "sha256": "b2de687a2b07eb74bc8e343cbfea3f4d066004846a71d0f3dae4066df8695494"
+    },
+    "refined/c5/trf/controls/fits.npz": {
+      "bytes": 181460,
+      "sha256": "79541ee069acd18efebcdaf9f53e791366b38c1938996549283f2ab667344fed"
+    },
+    "refined/c5/trf/controls/metadata.json": {
+      "bytes": 15489,
+      "sha256": "c4bf61b3dc7eb95b9ecec1f364189968b88e77c1a49105d0d9eff88b0fc3b4bb"
+    },
+    "refined/c5/trf/controls/nvidia-smi.csv": {
+      "bytes": 2873,
+      "sha256": "f9e22467fa3bc8c86d993297becf1df44443999c2736efd4c1d3d4c4055f2f2e"
+    },
+    "refined/c5/trf/controls/process-time.json": {
+      "bytes": 99,
+      "sha256": "08d4a66b527df237fbad487b094105a6b69bffb2c9b21464f02c85eee4a90ce6"
+    },
+    "refined/c5/trf/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c5/trf/controls/trials.npz": {
+      "bytes": 35056,
+      "sha256": "9873d16b8dcfee3aa951e44d120b466c57c9ab17267790649a4b8033883607ea"
+    },
+    "refined/c5/trf/full/fits.npz": {
+      "bytes": 11805921,
+      "sha256": "61a31ce2bccc86cd731f1850add7c58e33455b1018e4f2c0fd3077f58c330216"
+    },
+    "refined/c5/trf/full/metadata.json": {
+      "bytes": 15768,
+      "sha256": "c77df4039d04638d607bfa626bf5459ba10e00036e21bd83f7426ab866506553"
+    },
+    "refined/c5/trf/full/nvidia-smi.csv": {
+      "bytes": 4014,
+      "sha256": "169042c5806e57e8c2fc9a7776223ce8fd621595c2ffdae26b439693f188568a"
+    },
+    "refined/c5/trf/full/process-time.json": {
+      "bytes": 101,
+      "sha256": "0d5ee81efb113b5eb1e98068d1010446f27d729fd14fa3baee7062fee2f11999"
+    },
+    "refined/c5/trf/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c5/trf/full/trials.npz": {
+      "bytes": 1144507,
+      "sha256": "1bc40e4d300e6d71fa99d836cd5da73fb4dd94351936c9b77ea5fcc171433d17"
+    },
+    "refined/c5/trf/heldout/fits.npz": {
+      "bytes": 2428574,
+      "sha256": "53285612eca92a9e7d624d6feaf80bcd575782a69ecbf75d7b48384b40ce6e06"
+    },
+    "refined/c5/trf/heldout/metadata.json": {
+      "bytes": 15274,
+      "sha256": "f455d583e132f9c5116027cd5a97ac4366621be25cc32c2237623f69c492b072"
+    },
+    "refined/c5/trf/heldout/nvidia-smi.csv": {
+      "bytes": 3017,
+      "sha256": "610f0c3c998acd73828fd3a33bafbae71432ab19acc9e5421feafd3288bf4e91"
+    },
+    "refined/c5/trf/heldout/process-time.json": {
+      "bytes": 100,
+      "sha256": "33aadbf67ba3a63dd7b9e09856093b3f8e74cd7797e640ebf4a8143430019182"
+    },
+    "refined/c5/trf/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c5/trf/heldout/trials.npz": {
+      "bytes": 238690,
+      "sha256": "ece770ae8ff544db1cb84a4aa5327e084002964d5b01a8ed383e5836ffef4d98"
+    },
+    "refined/c5/varpro/controls/fits.npz": {
+      "bytes": 176784,
+      "sha256": "ccaab98deab97d6b72a3e45fe2e2ba5798fc9d7787a53770651a2997accb88ff"
+    },
+    "refined/c5/varpro/controls/metadata.json": {
+      "bytes": 15458,
+      "sha256": "e472f23eacde3c7af7b6da76f79d448dbee204ad14c07e9c40d27d05647cec4c"
+    },
+    "refined/c5/varpro/controls/nvidia-smi.csv": {
+      "bytes": 2370,
+      "sha256": "e35897905a34c7be2d9210fdc5fca294504e86f73bfcee28099d1edb4a968634"
+    },
+    "refined/c5/varpro/controls/process-time.json": {
+      "bytes": 100,
+      "sha256": "c8a38afcbbdadd293dcc903fb0876d2b841e966f513d1ef2c3cd3a831b5d6e7c"
+    },
+    "refined/c5/varpro/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c5/varpro/controls/trials.npz": {
+      "bytes": 36787,
+      "sha256": "e0f00c7266f436363a0d8a73e3b9429075533190fcd0f9fc34c5ece3d30d8a3d"
+    },
+    "refined/c5/varpro/full/fits.npz": {
+      "bytes": 11649125,
+      "sha256": "69c4e4dc157380150fd570cdb1909bdf74a6fed36ab7a5a39cbb4a4cb00a7fd8"
+    },
+    "refined/c5/varpro/full/metadata.json": {
+      "bytes": 15682,
+      "sha256": "d078cb34c3a8110b208df01be18ba8a492ba22ab446e8456b6b1a291741e865a"
+    },
+    "refined/c5/varpro/full/nvidia-smi.csv": {
+      "bytes": 3588,
+      "sha256": "f63084a014e5680e5e6c8b419b6ad51cf707d511598887f4bcc9da63a8df514f"
+    },
+    "refined/c5/varpro/full/process-time.json": {
+      "bytes": 102,
+      "sha256": "0c595c597cbbc16a0525f7d1b3756967862c3893673e7ae98fa8b2c4642d8fa3"
+    },
+    "refined/c5/varpro/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c5/varpro/full/trials.npz": {
+      "bytes": 961893,
+      "sha256": "d8d3d079d29044c5823c2d86bb386c692826d25c27b319bf38dd755ff8e9b91b"
+    },
+    "refined/c5/varpro/heldout/fits.npz": {
+      "bytes": 2406198,
+      "sha256": "18072bef2f606f0cf2ddb0dccd8c4e2fd612aa8234206395c4a36818734a251c"
+    },
+    "refined/c5/varpro/heldout/metadata.json": {
+      "bytes": 15156,
+      "sha256": "26cceddbb295c3d1f7ea5c388c93037e09537c7ecb304b20e9db55ab6f880988"
+    },
+    "refined/c5/varpro/heldout/nvidia-smi.csv": {
+      "bytes": 2658,
+      "sha256": "53e3addd2edadadec9edb79bb189f4974af89dadd268b006e3f40ec46f950e16"
+    },
+    "refined/c5/varpro/heldout/process-time.json": {
+      "bytes": 100,
+      "sha256": "edb6d4d80e1eefb0d2b2d7913656f512e3f823510268a597abc388d0eed0f9c8"
+    },
+    "refined/c5/varpro/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "5d8a5c1fa8edf7cef7c6cab49f42be528d614e5213b0a9848048e8eb805b893d"
+    },
+    "refined/c5/varpro/heldout/trials.npz": {
+      "bytes": 208053,
+      "sha256": "ad8cb26a00dd5a5142a51946eb271fa835fe8bdc92b0b1f660d544c3371cfa8e"
+    },
+    "report.html": {
+      "bytes": 31811,
+      "sha256": "fcb33c07dca5468c0d17dc57fb9f587507f3262377f4bea55032b2fac848e81e"
+    },
+    "study/c4/adam/controls/fits.npz": {
+      "bytes": 189276,
+      "sha256": "8eebb287350d86351ad9c702729d507ecf907d229b12ad80063061dbd2240021"
+    },
+    "study/c4/adam/controls/metadata.json": {
+      "bytes": 8704,
+      "sha256": "a374629b742ccfadd454093cb42556093e5ed1b37881964f091e275ed93b0764"
+    },
+    "study/c4/adam/controls/nvidia-smi.csv": {
+      "bytes": 12893,
+      "sha256": "39c48b23cdceb6d0b9a209980ce9141cf93c86d4a72184ebc053d5d6233360b4"
+    },
+    "study/c4/adam/controls/process-time.json": {
+      "bytes": 102,
+      "sha256": "6e8ef1a0ff8b452bb37a3aa1289706dd187aabd470428b9f20e75e3530426073"
+    },
+    "study/c4/adam/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "study/c4/adam/full/fits.npz": {
+      "bytes": 11698246,
+      "sha256": "ffb79dadc6f67a188aae811d496c90d198143a0e6a5e13b53b675f3836072f2c"
+    },
+    "study/c4/adam/full/metadata.json": {
+      "bytes": 8734,
+      "sha256": "579962ffe32d2da9c4181ec4c7ed7f1dd0483c299adca3f11e2d3e29d955e76b"
+    },
+    "study/c4/adam/full/nvidia-smi.csv": {
+      "bytes": 17239,
+      "sha256": "e192ef319f8358c8c701e6e770a2993b3dc3ec98f2bdfc79a32b6c14e2b6bbf7"
+    },
+    "study/c4/adam/full/process-time.json": {
+      "bytes": 102,
+      "sha256": "8f944f5f5424909ed098ffd43b3f8524139eb815b6df38129afd62b774f926d7"
+    },
+    "study/c4/adam/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "study/c4/adam/heldout/fits.npz": {
+      "bytes": 2479123,
+      "sha256": "5de4848ae982da4e6f252b79ce2a8044c8123326b1eea42065055ebf8f0d0474"
+    },
+    "study/c4/adam/heldout/metadata.json": {
+      "bytes": 8328,
+      "sha256": "b5f0590fc0fa1209c405e3104104cd1a6eb5592d91836b6d943048077ca0001b"
+    },
+    "study/c4/adam/heldout/nvidia-smi.csv": {
+      "bytes": 12684,
+      "sha256": "268777aeff5087d0bb8cda144645ae15933de68c2b15265678843189fa393d99"
+    },
+    "study/c4/adam/heldout/process-time.json": {
+      "bytes": 102,
+      "sha256": "7841f01deeee6bfaf4a6c2363db13db86dc13802dc7cad995f3fed539e40a6a2"
+    },
+    "study/c4/adam/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "study/c4/cpu/controls/fits.npz": {
+      "bytes": 178756,
+      "sha256": "4ab06c82b6de63bd9ffe5405f7978babfd3a8d980787e2a01a592a5c99ea3f7a"
+    },
+    "study/c4/cpu/controls/metadata.json": {
+      "bytes": 7633,
+      "sha256": "bbaeaf4b7de260fce35f11fd19dd2c837504a96c28c672f258c740bd311b3d0f"
+    },
+    "study/c4/cpu/controls/process-time.json": {
+      "bytes": 99,
+      "sha256": "48fa01105725ddb6495cbf419085d694dfd802347bf1d3c9f474a34dbeaf9d1b"
+    },
+    "study/c4/cpu/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "ca4320b5e89367cc6e20f844e58653080907195d81765ca3291699aa3a0634a5"
+    },
+    "study/c4/cpu/full/fits.npz": {
+      "bytes": 12319940,
+      "sha256": "95a9a19f0b7c8371959ba0b8d85aa71b32b8333b59d5031c374c6040cc489500"
+    },
+    "study/c4/cpu/full/metadata.json": {
+      "bytes": 7690,
+      "sha256": "3a44bb7474d3dc8254a4aa5f23b4afdf4b7d107955c499f35c9d22a5fe366856"
+    },
+    "study/c4/cpu/full/process-time.json": {
+      "bytes": 103,
+      "sha256": "eb9f35edc3822554e05657304fc335ef3c4891ebd15de898612cf6836e8fd95b"
+    },
+    "study/c4/cpu/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "ca4320b5e89367cc6e20f844e58653080907195d81765ca3291699aa3a0634a5"
+    },
+    "study/c4/cpu/heldout/fits.npz": {
+      "bytes": 2594099,
+      "sha256": "a41bc4a8463daccb675c270391ae677093067e33904c9784b26296002cf1997c"
+    },
+    "study/c4/cpu/heldout/metadata.json": {
+      "bytes": 7281,
+      "sha256": "6dd8b7ccc1c77ae1e16366eab2c65acc68e4bba3b3092af5349b7bbd6181f805"
+    },
+    "study/c4/cpu/heldout/process-time.json": {
+      "bytes": 101,
+      "sha256": "bc0c6ad3e1456e650ddf3ba51063e06a354fa84d619ca1a624472af49d6480cb"
+    },
+    "study/c4/cpu/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "ca4320b5e89367cc6e20f844e58653080907195d81765ca3291699aa3a0634a5"
+    },
+    "study/c4/fused/controls/fits.npz": {
+      "bytes": 183017,
+      "sha256": "b259563a03e8ef2bc38e6efdcc186a93b39b63647d81ee015be5714211b08baf"
+    },
+    "study/c4/fused/controls/metadata.json": {
+      "bytes": 8625,
+      "sha256": "428e9cdfd412a4445e1a36a1366b92fb24d690a022da53aff5bf21582bf01098"
+    },
+    "study/c4/fused/controls/nvidia-smi.csv": {
+      "bytes": 1818,
+      "sha256": "d51f6a0e068843770bdb8c32115a97c7c23ab2e648066cebdda00212c87c3446"
+    },
+    "study/c4/fused/controls/process-time.json": {
+      "bytes": 99,
+      "sha256": "5aae4a1ea59f59517b12c307fff7cb37e2db5dc77df3cdc7abb4ce34d6b39ba4"
+    },
+    "study/c4/fused/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "bfa3537255727c9c701fb6a6afc644ee1eee2d73c45ddde72e2335eafedda59e"
+    },
+    "study/c4/fused/full/fits.npz": {
+      "bytes": 12384927,
+      "sha256": "85f8616d791e3450a8733850dca4e7286fc36bb3a5615019d934b93d5fef32d5"
+    },
+    "study/c4/fused/full/metadata.json": {
+      "bytes": 8685,
+      "sha256": "24df08371ae851b84c96b99d5d3f0deadeefe39a15316fef87bb98802d9d5489"
+    },
+    "study/c4/fused/full/nvidia-smi.csv": {
+      "bytes": 2473,
+      "sha256": "800c302caafed61961548ecbf976e3132073cd402c9d4e9460c76c9e45590a70"
+    },
+    "study/c4/fused/full/process-time.json": {
+      "bytes": 99,
+      "sha256": "dd1ea2d446fdda6e207bbbf96b8d87ece05525fb0ca48c15d87cd17ef258b583"
+    },
+    "study/c4/fused/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "bfa3537255727c9c701fb6a6afc644ee1eee2d73c45ddde72e2335eafedda59e"
+    },
+    "study/c4/fused/heldout/fits.npz": {
+      "bytes": 2608578,
+      "sha256": "bf42305d1580dc9bb038cf3ff9a1781455517a7c163df646e810ef08d473eea6"
+    },
+    "study/c4/fused/heldout/metadata.json": {
+      "bytes": 8272,
+      "sha256": "a614aa4317b304c4b5cb493886776097b0b15edf0208d13cb70de1aac61f208f"
+    },
+    "study/c4/fused/heldout/nvidia-smi.csv": {
+      "bytes": 2036,
+      "sha256": "993957443fe36c9ed5cfea9a2d2bcacad6fe604bce177b2860d735c18c230a5a"
+    },
+    "study/c4/fused/heldout/process-time.json": {
+      "bytes": 99,
+      "sha256": "8c114124dc26c719b6bacd5f4b452f1031f4a2a5d684f1dd0c19b91d95a6c87e"
+    },
+    "study/c4/fused/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "bfa3537255727c9c701fb6a6afc644ee1eee2d73c45ddde72e2335eafedda59e"
+    },
+    "study/c4/lm/controls/fits.npz": {
+      "bytes": 178774,
+      "sha256": "789e155e91e0e1a20414569ef3b2c7b7a227a87a028938dba35c741b7cc98f8e"
+    },
+    "study/c4/lm/controls/metadata.json": {
+      "bytes": 7922,
+      "sha256": "9c998eb6e2afa4303eec333eefa1ed1a6ac4e4a100c3a4dd4faf06e926754a4f"
+    },
+    "study/c4/lm/controls/nvidia-smi.csv": {
+      "bytes": 2616,
+      "sha256": "5c2edae65d68e21c7664c796adf08be21fc4cf20696904f0abfec47a5484a39c"
+    },
+    "study/c4/lm/controls/process-time.json": {
+      "bytes": 100,
+      "sha256": "5be19df8cfcae0060344a3ac604a5cbff1fd8fbfff1eb323531215892c15db68"
+    },
+    "study/c4/lm/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "study/c4/lm/full/fits.npz": {
+      "bytes": 12223607,
+      "sha256": "893673f0b0b330227b80d87d63cf4056246ca380ad10907f7bb295df8ecd6267"
+    },
+    "study/c4/lm/full/metadata.json": {
+      "bytes": 7981,
+      "sha256": "c398dc5fe1e4955a5211ac068e0266cbf89514e06272a097753c2afe0acc80fb"
+    },
+    "study/c4/lm/full/nvidia-smi.csv": {
+      "bytes": 4979,
+      "sha256": "5c024f084a2e17b1914bf5dd337624852f174b0cd0a516cd7f18380221ca8fcc"
+    },
+    "study/c4/lm/full/process-time.json": {
+      "bytes": 102,
+      "sha256": "5480634b52f6f3de7cf82bd2bbc57e9749b79029d6475695409474c5af3c7249"
+    },
+    "study/c4/lm/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "study/c4/lm/heldout/fits.npz": {
+      "bytes": 2581207,
+      "sha256": "d7ec65191d9a217dde1186583ceca37d42ea2bc0ede5fa79e8d30d2aefae149e"
+    },
+    "study/c4/lm/heldout/metadata.json": {
+      "bytes": 7591,
+      "sha256": "1182db691549f57ed10e63716834036291e82178a4ef38694272e4b6ee154eda"
+    },
+    "study/c4/lm/heldout/nvidia-smi.csv": {
+      "bytes": 3286,
+      "sha256": "2b098d5f430f2edfee7b8843fcf0830bcffb88438c6199496b39e9e0a62c6daa"
+    },
+    "study/c4/lm/heldout/process-time.json": {
+      "bytes": 101,
+      "sha256": "f9936e98f1098a2691c8151e994ba01b072ba7ff6e4ceff18f80c4fefd502f86"
+    },
+    "study/c4/lm/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "study/c4/trf/controls/fits.npz": {
+      "bytes": 178541,
+      "sha256": "c1bfa40e65e7c79e3fe9130ca55e55e7baa18327485d554a958d1fae4a7cd6b9"
+    },
+    "study/c4/trf/controls/metadata.json": {
+      "bytes": 7964,
+      "sha256": "cd145a0065147f74a0baa912ed8c72791720cbe198322b621fd6ac8a5ae79c55"
+    },
+    "study/c4/trf/controls/nvidia-smi.csv": {
+      "bytes": 2459,
+      "sha256": "db9d23c708eb3f9ae9f5bbac7cf54406988f5f4c6e23c9d740f5763f1625af43"
+    },
+    "study/c4/trf/controls/process-time.json": {
+      "bytes": 99,
+      "sha256": "dee2ebf971dd9e4ddabc86a58e09d765fc0ddb6af118e078a7c9d46529b04ed6"
+    },
+    "study/c4/trf/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "ec913adc4770ee74169e47bdb086cba7626ba6d718d43bc76b49aa73ce81ab0b"
+    },
+    "study/c4/trf/full/fits.npz": {
+      "bytes": 12311494,
+      "sha256": "45ede90ed96ad5ff41506fc156773e677cc367768ef890667b5d947609f0fd10"
+    },
+    "study/c4/trf/full/metadata.json": {
+      "bytes": 8027,
+      "sha256": "81bdbb469afc9d9919a317d0bc68cf280e254e933bfbd44eadd128a54c55bd2f"
+    },
+    "study/c4/trf/full/nvidia-smi.csv": {
+      "bytes": 3045,
+      "sha256": "56bdc1edbcaa435706e0b32248658f173806bf3fc3d3b7ecc2aa85b09aa85fa8"
+    },
+    "study/c4/trf/full/process-time.json": {
+      "bytes": 100,
+      "sha256": "50000861c421f8584f90f5fe9e7309e22a0055094bd5af4e878447ecf018b791"
+    },
+    "study/c4/trf/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "ec913adc4770ee74169e47bdb086cba7626ba6d718d43bc76b49aa73ce81ab0b"
+    },
+    "study/c4/trf/heldout/fits.npz": {
+      "bytes": 2590587,
+      "sha256": "5e95f0fe83c006b9c726473e19dea0cd03e1d8f7ada49aba0edeba8313788cbd"
+    },
+    "study/c4/trf/heldout/metadata.json": {
+      "bytes": 7591,
+      "sha256": "31e905e013c9d848d336fea6153d216c2f503ab6efc8c6e010baa5d01d1d4bd7"
+    },
+    "study/c4/trf/heldout/nvidia-smi.csv": {
+      "bytes": 2606,
+      "sha256": "17534cdd3ef24679e3a6f2d8d830e200f521a2bea5b9e3c305c10556b0457aa9"
+    },
+    "study/c4/trf/heldout/process-time.json": {
+      "bytes": 99,
+      "sha256": "e018971c2d856ddd9d984651ed3568825b33501ca1d8078a6920d28e1018b50b"
+    },
+    "study/c4/trf/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "ec913adc4770ee74169e47bdb086cba7626ba6d718d43bc76b49aa73ce81ab0b"
+    },
+    "study/c4/varpro/controls/fits.npz": {
+      "bytes": 178218,
+      "sha256": "0409566f537cca113fff1bd67d654701bc617bdb8f9984e5780b51489f9e4e37"
+    },
+    "study/c4/varpro/controls/metadata.json": {
+      "bytes": 7923,
+      "sha256": "3f624dbe007c0fea9a9891fe6010b9feb3a44f677072b5de201013d77daaba19"
+    },
+    "study/c4/varpro/controls/nvidia-smi.csv": {
+      "bytes": 2984,
+      "sha256": "c9b8e9549e17b296b85d3ab2c991ea61e985c686d9d544d95dc6b76fb07d8bf7"
+    },
+    "study/c4/varpro/controls/process-time.json": {
+      "bytes": 101,
+      "sha256": "9fa045ec354ca57e1c694dc7c6fcbd7f807b232eef7d892f8497d51feb863efe"
+    },
+    "study/c4/varpro/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "study/c4/varpro/full/fits.npz": {
+      "bytes": 12196890,
+      "sha256": "149ff80d3e2b2b7007c47a8607c29c8c2b4ba9f4bb8e0c8e010d227118ea5e97"
+    },
+    "study/c4/varpro/full/metadata.json": {
+      "bytes": 7976,
+      "sha256": "b4f3e497a996638ba1ef3910e572cc610fffb92e5587b5b3828f705b5bf673ad"
+    },
+    "study/c4/varpro/full/nvidia-smi.csv": {
+      "bytes": 6281,
+      "sha256": "ae19a8b66d1339faecb2449b71f7a1b53c6ff19201ee6b02d00b451fdb472996"
+    },
+    "study/c4/varpro/full/process-time.json": {
+      "bytes": 102,
+      "sha256": "47be70d05555f8badfa2594c9ff978b72fd8d7b6517e3b997bc281f4a5b6b143"
+    },
+    "study/c4/varpro/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "study/c4/varpro/heldout/fits.npz": {
+      "bytes": 2577883,
+      "sha256": "935cf3b309df942350dc7db6fc86a3841ce26c1fdb1b7e17192e9c941b2128e9"
+    },
+    "study/c4/varpro/heldout/metadata.json": {
+      "bytes": 7584,
+      "sha256": "c8ba60072a629744fbef34a4568e656ade0dbf7fef8330d5813ee955a79ee863"
+    },
+    "study/c4/varpro/heldout/nvidia-smi.csv": {
+      "bytes": 3948,
+      "sha256": "fca31358e0f19ff68bfa9cdeae6fbcacb7fe5fec581c4f9cdfc7107081d8fa89"
+    },
+    "study/c4/varpro/heldout/process-time.json": {
+      "bytes": 102,
+      "sha256": "1de96cdeab19b7b82f326f500ecfcb4909d914a2a0e3d0ae386cb19a105247da"
+    },
+    "study/c4/varpro/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "study/c5/adam/controls/fits.npz": {
+      "bytes": 174169,
+      "sha256": "11b74210e6371163bd2ae00c56f702190792c5db0a037f269aa97951c10b5a1c"
+    },
+    "study/c5/adam/controls/metadata.json": {
+      "bytes": 8696,
+      "sha256": "f8ba422a26645d2d22a81a099a134c5c3d05fc8298d7205cb248d704b83cc9e2"
+    },
+    "study/c5/adam/controls/nvidia-smi.csv": {
+      "bytes": 13049,
+      "sha256": "53ef45e170486133e44b214a656c701137e4b29cdb9a0dcc6ee67df0ec549531"
+    },
+    "study/c5/adam/controls/process-time.json": {
+      "bytes": 102,
+      "sha256": "2800e27b5ffb4cd5f6d0ed4cfd7e86f4040ab4d436159cc25e75faaffe331a6d"
+    },
+    "study/c5/adam/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "study/c5/adam/full/fits.npz": {
+      "bytes": 10170032,
+      "sha256": "b2c534f020792213b8d60d35b5864c5689f8725a222a0006cf539019809ec8eb"
+    },
+    "study/c5/adam/full/metadata.json": {
+      "bytes": 8760,
+      "sha256": "9cd210f0ffae51bd2258b21fa07787d0a5eab03802b789b6f818276b3835c726"
+    },
+    "study/c5/adam/full/nvidia-smi.csv": {
+      "bytes": 21723,
+      "sha256": "3f64614c2f1afe7018a3653a87b8662f7897c9dbb7ad1e39fcef2f8931e4cd85"
+    },
+    "study/c5/adam/full/process-time.json": {
+      "bytes": 102,
+      "sha256": "275f6ba5f8baa3ad7153dbfacac2f559d1f0bc990793d92762fa8710d462be31"
+    },
+    "study/c5/adam/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "study/c5/adam/heldout/fits.npz": {
+      "bytes": 2131457,
+      "sha256": "23fa71dbb589b2c62e9ff9f1c0a8eb5b6a777b4ae9ea1f2398d147300aca2518"
+    },
+    "study/c5/adam/heldout/metadata.json": {
+      "bytes": 8320,
+      "sha256": "b6f4d2b55175e421e60cd80ad239eb2cb60bdac5e430ea55b63c0e0f8e18b617"
+    },
+    "study/c5/adam/heldout/nvidia-smi.csv": {
+      "bytes": 19467,
+      "sha256": "6984bb2d7766e5fa0088602e1c7be2ce14a91412237075ecca005d39cd455fef"
+    },
+    "study/c5/adam/heldout/process-time.json": {
+      "bytes": 102,
+      "sha256": "212666c64301a31aa5e782d79b56e7ce10f4a1495adc7b53e451533ec0615f48"
+    },
+    "study/c5/adam/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "study/c5/cpu/controls/fits.npz": {
+      "bytes": 174872,
+      "sha256": "984207a8328d200c4d6bc4167868159e6dba16462438014f368fd222c9ab3736"
+    },
+    "study/c5/cpu/controls/metadata.json": {
+      "bytes": 7713,
+      "sha256": "c981f59262e34215ac921bc798ddcb23c1e62813f968a490488f8920c73720ff"
+    },
+    "study/c5/cpu/controls/process-time.json": {
+      "bytes": 100,
+      "sha256": "5d2d735b8f039c08df97dc1638050aafd4e4c687c1ae4f3e4e525b097388346d"
+    },
+    "study/c5/cpu/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "ca4320b5e89367cc6e20f844e58653080907195d81765ca3291699aa3a0634a5"
+    },
+    "study/c5/cpu/full/fits.npz": {
+      "bytes": 11571318,
+      "sha256": "ac1a39fa9cbe23fa87b0d5563a627294307ba002106aa6477b142193a769a4dd"
+    },
+    "study/c5/cpu/full/metadata.json": {
+      "bytes": 7732,
+      "sha256": "1d698f10fa01720ead8480d945bfdbbbc1e3acec15d5f4a4ba3e2b3a7e874f3a"
+    },
+    "study/c5/cpu/full/process-time.json": {
+      "bytes": 104,
+      "sha256": "b1058e6a8321ea5e922e0c74e0031f996fa0a430917ec323548f305bba47132a"
+    },
+    "study/c5/cpu/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "ca4320b5e89367cc6e20f844e58653080907195d81765ca3291699aa3a0634a5"
+    },
+    "study/c5/cpu/heldout/fits.npz": {
+      "bytes": 2381271,
+      "sha256": "4e3fe80d83ca8c3e4a8fdd7c13163f4618cd403a2fd612c9c64b5a8d4eae2db3"
+    },
+    "study/c5/cpu/heldout/metadata.json": {
+      "bytes": 7329,
+      "sha256": "9425cbeed21bae0c9018a4d503ee1c2cf39dd71d722bb97e400361a1e341f06f"
+    },
+    "study/c5/cpu/heldout/process-time.json": {
+      "bytes": 103,
+      "sha256": "eb449b4882558d05ec08ef7e3fc360c2026f84af9c62565d4a05fd0aa6c7f6ae"
+    },
+    "study/c5/cpu/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "ca4320b5e89367cc6e20f844e58653080907195d81765ca3291699aa3a0634a5"
+    },
+    "study/c5/fused/controls/fits.npz": {
+      "bytes": 173996,
+      "sha256": "8bd3172b01cd38fbd9ead7087acbaf3f387b25dac618549fef808d7264836eb2"
+    },
+    "study/c5/fused/controls/metadata.json": {
+      "bytes": 8627,
+      "sha256": "2102f6ee3a941d27467c208b57154877217ec2c710429bb976b69b0ff97d75fd"
+    },
+    "study/c5/fused/controls/nvidia-smi.csv": {
+      "bytes": 1820,
+      "sha256": "d9a153e5e8a59255882dd3d5d3253235648d7fc66f6c7e5af256c9baed0b32f2"
+    },
+    "study/c5/fused/controls/process-time.json": {
+      "bytes": 99,
+      "sha256": "0854068bc604523cd28f3620bf5e7b8b45569405bd18ca78a4b74db3e5cc18a5"
+    },
+    "study/c5/fused/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "bfa3537255727c9c701fb6a6afc644ee1eee2d73c45ddde72e2335eafedda59e"
+    },
+    "study/c5/fused/full/fits.npz": {
+      "bytes": 11119824,
+      "sha256": "20a2a38a6c36d48a53f4c7223e22cc3fe1c5bd1c56e56991d2924d4b74f8f560"
+    },
+    "study/c5/fused/full/metadata.json": {
+      "bytes": 8684,
+      "sha256": "086666ac039c02953e8b7fbfb2d2e71d2f4a02cdd65631138ccc539f6d3e69e0"
+    },
+    "study/c5/fused/full/nvidia-smi.csv": {
+      "bytes": 2548,
+      "sha256": "26b7afbda49df114c1d4d04695f89173f1fbd0ed1ff79d2ddc75fa76e19c14d7"
+    },
+    "study/c5/fused/full/process-time.json": {
+      "bytes": 99,
+      "sha256": "3c1a8c37a31d9db63071e8f0d667bbd11c5225eb57dac220fd2f28e90664a655"
+    },
+    "study/c5/fused/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "bfa3537255727c9c701fb6a6afc644ee1eee2d73c45ddde72e2335eafedda59e"
+    },
+    "study/c5/fused/heldout/fits.npz": {
+      "bytes": 2306969,
+      "sha256": "6541f856ea999925ada84b470986eb67e165edb1b9cfe97e2e3cdef85f71ff7c"
+    },
+    "study/c5/fused/heldout/metadata.json": {
+      "bytes": 8267,
+      "sha256": "074520bd02aeb08a35513376f85d8542eb9b4b42158b64d483c30c42551f4421"
+    },
+    "study/c5/fused/heldout/nvidia-smi.csv": {
+      "bytes": 2035,
+      "sha256": "5003fe813acfe2cddb4f7d933413e42d76a3d6e1a104d26cde97b174b942a486"
+    },
+    "study/c5/fused/heldout/process-time.json": {
+      "bytes": 99,
+      "sha256": "8e2922d519e95af7820725903c53aa38a959d12b3e88abd56f618644c0668164"
+    },
+    "study/c5/fused/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "bfa3537255727c9c701fb6a6afc644ee1eee2d73c45ddde72e2335eafedda59e"
+    },
+    "study/c5/lm/controls/fits.npz": {
+      "bytes": 169534,
+      "sha256": "9fc76249b1b2ff68a74fcc7521e4a5bc4f40b8a706e58b1a0bc0ce2050bb23b5"
+    },
+    "study/c5/lm/controls/metadata.json": {
+      "bytes": 7926,
+      "sha256": "38735279e509f9a146741d3838ae1457bd9d869588fc31cc493872cbb2782e16"
+    },
+    "study/c5/lm/controls/nvidia-smi.csv": {
+      "bytes": 2544,
+      "sha256": "7cc8effdcdbec2972578263cf3fe0dd61246821595a24dbde8c6809ad86f89d8"
+    },
+    "study/c5/lm/controls/process-time.json": {
+      "bytes": 100,
+      "sha256": "5475cba17d0b2ab2afc00a2d75ebacbd322e95824d479f337c96fb896ac3c168"
+    },
+    "study/c5/lm/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "study/c5/lm/full/fits.npz": {
+      "bytes": 11659700,
+      "sha256": "3a573c6399a261cb35b30a0602de3e7691b76c604f1eccd714bb3a22e294062f"
+    },
+    "study/c5/lm/full/metadata.json": {
+      "bytes": 7995,
+      "sha256": "c4d1ef88e0d1cafb95fa6070ea5390474c022af12fd202df2753c4ee55dd196a"
+    },
+    "study/c5/lm/full/nvidia-smi.csv": {
+      "bytes": 5732,
+      "sha256": "cf97ad39b7ed6ff3c9fbd85b4960b9e499c81ab4e8b7c2d2f937a0757c718b38"
+    },
+    "study/c5/lm/full/process-time.json": {
+      "bytes": 102,
+      "sha256": "59af002bb2d20538624739f5e059e756f386bc7703c5fc399ea7d6e9ad78bdb5"
+    },
+    "study/c5/lm/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "study/c5/lm/heldout/fits.npz": {
+      "bytes": 2403985,
+      "sha256": "403d3d5fa34b916972c1d810dbb1d2c693f2849ea4f33e77e595623281601dcc"
+    },
+    "study/c5/lm/heldout/metadata.json": {
+      "bytes": 7571,
+      "sha256": "f31666f4e74d60c651cb17ebe7b54de0a366b55a31f75caa577793ffdc7fe3b0"
+    },
+    "study/c5/lm/heldout/nvidia-smi.csv": {
+      "bytes": 4521,
+      "sha256": "77a1f45cbc539c1071c03541eb60d3132341065fa0aba409f111aa04b1f08c6f"
+    },
+    "study/c5/lm/heldout/process-time.json": {
+      "bytes": 102,
+      "sha256": "71adb5a1eb6eff6d9e1267f11d79192257e21ce24d9dbe3cfac05c64033159b2"
+    },
+    "study/c5/lm/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "study/c5/trf/controls/fits.npz": {
+      "bytes": 174247,
+      "sha256": "2d2b5e0486311acc9d315bf80fd1d167a50df3da0ed165ee8aa632480898004d"
+    },
+    "study/c5/trf/controls/metadata.json": {
+      "bytes": 7997,
+      "sha256": "21f242912018b6addbb786c996733ce90f651a55fcb504eba92cf57baa747a4b"
+    },
+    "study/c5/trf/controls/nvidia-smi.csv": {
+      "bytes": 2532,
+      "sha256": "84d263bb52f0928d4f429244de30a5987013762fa0d2162668ed9872b8680a85"
+    },
+    "study/c5/trf/controls/process-time.json": {
+      "bytes": 99,
+      "sha256": "d11290e960e382ec4effd33507d66fd46bf262af259a42fe1e20296d08f9ae93"
+    },
+    "study/c5/trf/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "ec913adc4770ee74169e47bdb086cba7626ba6d718d43bc76b49aa73ce81ab0b"
+    },
+    "study/c5/trf/full/fits.npz": {
+      "bytes": 11484920,
+      "sha256": "8ca43cf54e87baad11a8fcd738842e3409e4e7aa26b99091b567638f2e1bcb1a"
+    },
+    "study/c5/trf/full/metadata.json": {
+      "bytes": 8064,
+      "sha256": "c57a81c7aa74ab88276a65299b6da829ed09fbebd3f7aa3da76d371dcfa043ab"
+    },
+    "study/c5/trf/full/nvidia-smi.csv": {
+      "bytes": 3115,
+      "sha256": "cca00110e741c32deaef5e8c5c1f23ac200a3da7e2bafd2da11580a5a994f3b2"
+    },
+    "study/c5/trf/full/process-time.json": {
+      "bytes": 100,
+      "sha256": "4838e88e8c4cd95745bcfade70b1a46ede2a23c089cc61873a7073b6bceddee7"
+    },
+    "study/c5/trf/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "ec913adc4770ee74169e47bdb086cba7626ba6d718d43bc76b49aa73ce81ab0b"
+    },
+    "study/c5/trf/heldout/fits.npz": {
+      "bytes": 2364112,
+      "sha256": "fa037e3073bcd6eb7a121ef273625dacccee94edada0f30557aa299c1163a564"
+    },
+    "study/c5/trf/heldout/metadata.json": {
+      "bytes": 7621,
+      "sha256": "27d0d4b6a85ddb64830770a668623a98fd9571111b1db5687eb82588a068fec8"
+    },
+    "study/c5/trf/heldout/nvidia-smi.csv": {
+      "bytes": 2679,
+      "sha256": "00dc75e6e255e8a0e3cfb894aeec4719d7adf33aac472ba51fa01f4de5b9a5b1"
+    },
+    "study/c5/trf/heldout/process-time.json": {
+      "bytes": 99,
+      "sha256": "f60724f1700b52002788b76177963bc9bc6ddccd189240390097768894efb6e9"
+    },
+    "study/c5/trf/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "ec913adc4770ee74169e47bdb086cba7626ba6d718d43bc76b49aa73ce81ab0b"
+    },
+    "study/c5/varpro/controls/fits.npz": {
+      "bytes": 168410,
+      "sha256": "a157a94e15d35a6edda70616a48866843d3b7c401ede64e8e42b9b507e162182"
+    },
+    "study/c5/varpro/controls/metadata.json": {
+      "bytes": 7922,
+      "sha256": "d952a9d2bca09fd5b49ce63ac1fe98771ca06a1231801d033f71d48272dce29b"
+    },
+    "study/c5/varpro/controls/nvidia-smi.csv": {
+      "bytes": 2908,
+      "sha256": "c733adc3536941c29eb61ce796141a9301f324320cf1740023fae03aea9f8a91"
+    },
+    "study/c5/varpro/controls/process-time.json": {
+      "bytes": 100,
+      "sha256": "18edd84353318d42fe72cc5311317cbd9915b74f7097f52a943d2d1c41c016c0"
+    },
+    "study/c5/varpro/controls/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "study/c5/varpro/full/fits.npz": {
+      "bytes": 11391162,
+      "sha256": "69ef2f2ca20599311359148dc9aad1b851323150529d42e428958e25647d3804"
+    },
+    "study/c5/varpro/full/metadata.json": {
+      "bytes": 8012,
+      "sha256": "97870134f5a97e69bea8c0713a435bd45cd8bbba0d15e623f9329e7beff10b8e"
+    },
+    "study/c5/varpro/full/nvidia-smi.csv": {
+      "bytes": 7678,
+      "sha256": "c4f3b4f7fb5ec438d3333e5697e1298efb19d1ec75d3a1230df6fb139474e547"
+    },
+    "study/c5/varpro/full/process-time.json": {
+      "bytes": 102,
+      "sha256": "fe7b61087d064a0e2607df93ec1bf7589a7588d6c6d3d779915bc25a8ad8b414"
+    },
+    "study/c5/varpro/full/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "study/c5/varpro/heldout/fits.npz": {
+      "bytes": 2351009,
+      "sha256": "c03f2981944db6eef7cb0f4c60dac0cd99b9beae4d6ea3e3f5d9d6fcd1b80734"
+    },
+    "study/c5/varpro/heldout/metadata.json": {
+      "bytes": 7557,
+      "sha256": "737f0b4f92fecab9fa50ee7279564566bff380157c48c9e2925f7620788225f9"
+    },
+    "study/c5/varpro/heldout/nvidia-smi.csv": {
+      "bytes": 4968,
+      "sha256": "9cce3c42580b79c5c72eb58d00e8733503e1ee3afb04c7bf2cb8113b174168cc"
+    },
+    "study/c5/varpro/heldout/process-time.json": {
+      "bytes": 102,
+      "sha256": "5834962d1a4e30f54206cbca2a19667bd38855be949261f493925c99b6ea9c24"
+    },
+    "study/c5/varpro/heldout/slurm-job-id": {
+      "bytes": 8,
+      "sha256": "67c29513cb33ea3cbea797133dc8face2f9d676fd670b938d15cb4200f56529a"
+    },
+    "summary.csv": {
+      "bytes": 5199,
+      "sha256": "c7c0b7bd98a507673f1bf99d4773ac349a71faeca3c7e0bd0bda3de1c95228d9"
+    },
+    "summary.json": {
+      "bytes": 62573,
+      "sha256": "5bd644cce8338700fc59ff517e3e65cbb67b19322c2eadf3107bd00db469b627"
+    },
+    "sweep.json": {
+      "bytes": 9988,
+      "sha256": "1d8cde4d740ee5ed701ebfae2fc49b1c0280bacda8bbc8b4c91f339640d4be08"
+    }
+  }
+}
