@@ -26,7 +26,7 @@ from .verify_results import (
 
 
 CAMERAS = ("c4", "c5")
-METHODS = ("cpu", "adam", "trf", "lm", "varpro")
+METHODS = ("cpu", "adam", "fused", "trf", "lm", "varpro")
 FAMILIES = tuple(PARAMETER_COUNT)
 LABELS = (0, *FAMILIES)
 DECISIONS = {"initial": "unweighted_sse", "bic": "bic", "final": "bic"}

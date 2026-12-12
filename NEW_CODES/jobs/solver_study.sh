@@ -15,7 +15,7 @@ results=${RESULTS:-$round}
 for solver in "$@"; do
     case "$solver" in
         cpu) [[ $# == 1 ]] || exit 2 ;;
-        adam|trf|lm|varpro) ;;
+        adam|fused|trf|lm|varpro) ;;
         *) echo "Unsupported solver" >&2; exit 2 ;;
     esac
 done

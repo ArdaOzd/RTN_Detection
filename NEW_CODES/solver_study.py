@@ -22,6 +22,7 @@ from .common_fit import PARAMETER_NAMES, build_case, holdout_sse, score_fit
 SOURCES = {
     "cpu": ("cpu_fit.py",),
     "adam": ("gpu_fit.py", "gpu_adaptive.py"),
+    "fused": ("gpu_fit.py", "gpu_fused_adam.py"),
     "trf": ("gpu_trf.py",),
     "lm": ("gpu_lm.py",),
     "varpro": ("gpu_lm.py",),
@@ -63,6 +64,8 @@ def solve_gpu(method, case, options, *, score=score_fit):
         from .gpu_trf import fit_case
     elif method == "adam":
         from .gpu_adaptive import fit_case
+    elif method == "fused":
+        from .gpu_fused_adam import fit_case
     elif method in ("lm", "varpro"):
         from .gpu_lm import fit_case
         options = dict(options, variable_projection=method == "varpro")
@@ -179,7 +182,7 @@ class ParallelFits:
         stats = {"total_nfev": int(result["total_nfev"].sum())}
         if method != "cpu":
             stats["solver_wall_seconds"] = gpu_seconds
-        if method == "adam":
+        if method in ("adam", "fused"):
             for key in ("prediction_evaluations", "dense_prediction_evaluations"):
                 stats[key] = int(result[key].sum())
         self.stats["families"][str(family)] = stats
@@ -200,9 +203,12 @@ def run(reference, out, camera, method, cohort, batch_size=None):
     if batch_size is None:
         batch_size = 32 if method == "cpu" else 2048
     options = {"max_nfev": 400}
-    if method == "adam":
-        options = {"max_steps": 1200, "patience": 120, "stop_rel": 1e-8, "learning_rate": 0.017,
-                   "dtype": "float32", "compact_every": 16}
+    if method in ("adam", "fused"):
+        options = {"max_steps": 1200, "patience": 120, "stop_rel": 1e-8, "learning_rate": 0.017}
+        if method == "adam":
+            options.update(dtype="float32", compact_every=16)
+        else:
+            options.update(dtype="float64")
     with compare.output_lock(out):
         return compare.fit(prepared, method, 5, out, workers=workers, batch_size=batch_size,
                            fit_split="train" if heldout else "all", pixel_split="heldout" if heldout else "all",
