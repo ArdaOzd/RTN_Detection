@@ -61,6 +61,10 @@ for method in "$@"; do
             fi
             if [[ -n ${BATCH_SIZE:-} ]]; then
                 command+=(--batch-size "$BATCH_SIZE")
+            elif [[ $round == refined && $method == cpu && $cohort == full ]]; then
+                # The full-block scan benefits from fewer checkpoints. Keep the
+                # original granularity on smaller held-out and control cohorts.
+                command+=(--batch-size 256)
             fi
             if [[ -s "$output/metadata.json" ]]; then
                 # Check source identity and digests before keeping original telemetry.
