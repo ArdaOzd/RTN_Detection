@@ -220,12 +220,13 @@ def _fit_all(hist, base, medians, chunks, families, config, checkpoint, usage):
 
 def fit(prepared, backend, components, out, *, fit_split="all", pixel_split="all",
         workers=1, batch_size=None, review="identifiable", review_calibration=None,
-        candidate_limit=None, backend_options=None):
+        candidate_limit=None, backend_options=None, execution=None):
     """Fit the selected components, checkpoint full batches and verify run identity on resume."""
     prepared, out = Path(prepared), Path(out)
-    if backend not in BACKENDS or components not in PARAMETER_NAMES or workers < 1:
+    backends = BACKENDS if execution is None else execution.methods
+    if backend not in backends or components not in PARAMETER_NAMES or workers < 1:
         raise ValueError("Choose a supported backend, family cap and positive worker count")
-    if backend != "cpu" and workers != 1:
+    if execution is None and backend != "cpu" and workers != 1:
         raise ValueError("A GPU run uses one coordinator")
     if fit_split not in {"all", "train"} or pixel_split not in {"all", "development", "heldout"}:
         raise ValueError("Choose supported fit and pixel splits")
@@ -248,9 +249,11 @@ def fit(prepared, backend, components, out, *, fit_split="all", pixel_split="all
     calibration = compare_data.read_json(Path(review_calibration)) if review_calibration is not None else None
     options = backend_options or {}
     module_dir = Path(__file__).parent
-    method_source = "cpu_fit.py" if backend == "cpu" else "gpu_fit.py"
+    sources = ("cpu_fit.py" if backend == "cpu" else "gpu_fit.py",)
+    if execution is not None:
+        sources = execution.sources(backend)
     source_hashes = {name: compare_data.digest(module_dir / name) for name in
-                     ("compare.py", "compare_data.py", "stage_resources.py", "common_fit.py", method_source)}
+                     ("compare.py", "compare_data.py", "stage_resources.py", "common_fit.py", *sources)}
     config = {
         "backend": backend,
         "sensor": source["sensor"],
@@ -303,7 +306,10 @@ def fit(prepared, backend, components, out, *, fit_split="all", pixel_split="all
         coords = screen["coords"][chosen]
         medians = screen["centered_median"][coords[:, 0], coords[:, 1]]
         usage.mark("load_shared_inputs")
-        fitted = _fit_all(hist, chosen, medians, chunks, families, config, out / ".chunks", usage)
+        if execution is None:
+            fitted = _fit_all(hist, chosen, medians, chunks, families, config, out / ".chunks", usage)
+        else:
+            fitted = execution.fit_all(hist, chosen, medians, lengths, families, config, usage)
 
         development = screen["split"][chosen] == 0
         review_limits = {}
@@ -371,8 +377,11 @@ def fit(prepared, backend, components, out, *, fit_split="all", pixel_split="all
                              for label, array in (("initial", initial), ("bic", bic), ("final", final))},
             "resources": usage.summary(),
         }
+        if execution is not None:
+            meta["execution"] = execution.stats
         compare_data.save_json(out / "metadata.json", meta)
-    shutil.rmtree(out / ".chunks")
+    if execution is None:
+        shutil.rmtree(out / ".chunks")
     progress_path.unlink()
     return meta
 

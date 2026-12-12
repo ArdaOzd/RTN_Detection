@@ -1,0 +1,40 @@
+"""Small CUDA startup and consistency check inside a GPU allocation."""
+
+import os
+import sys
+import time
+
+import numpy as np
+import torch
+
+from NEW_CODES.common_fit import build_case
+from NEW_CODES.cpu_fit import fit_cpu
+
+
+def main(methods):
+    if not os.getenv("SLURM_JOB_ID") or torch.cuda.device_count() != 1:
+        raise RuntimeError("Run on one allocated GPU")
+    print(torch.__version__, torch.cuda.get_device_name(), flush=True)
+    x = np.broadcast_to(np.arange(-55., 56.), (24, 111))
+    counts = np.rint(200 * np.exp(-0.5 * (x / 4) ** 2) + 32 * np.exp(-0.5 * ((x + 23) / 4) ** 2))
+    for method in methods:
+        if method == 'trf':
+            from NEW_CODES.gpu_trf import fit_case
+        elif method == 'adam':
+            from NEW_CODES.gpu_adaptive import fit_case
+        else:
+            from NEW_CODES.gpu_lm import fit_case
+        options = {'variable_projection': True} if method == 'varpro' else {}
+        for family in (1, 3, 5):
+            case = build_case(counts, x, np.ones_like(counts, bool), np.zeros(len(x)), 'c4', family)
+            start = time.perf_counter()
+            result = fit_case(case, **options)
+            elapsed = time.perf_counter() - start
+            reference = fit_cpu(build_case(counts[:1], x[:1], case.mask[:1], np.zeros(1), 'c4', family))
+            assert np.isfinite(result['weighted_sse']).all()
+            print(method, family, round(elapsed, 3), result['weighted_sse'].mean(),
+                  reference['weighted_sse'][0], result['nfev'].mean(), flush=True)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
