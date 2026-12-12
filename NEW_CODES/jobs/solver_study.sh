@@ -5,7 +5,20 @@ umask 077
 : "${SLURM_JOB_ID:?Slurm allocation required}" "${SLURM_CPUS_PER_TASK:?CPU budget required}"
 reference=${REFERENCE:-../paper-block-20261211}
 reference=$(cd "$reference" && pwd)
-results=${RESULTS:-study}
+round=${ROUND:-study}
+case "$round" in
+    study|refined) ;;
+    *) echo "Choose ROUND=study or ROUND=refined" >&2; exit 2 ;;
+esac
+results=${RESULTS:-$round}
+[[ $# -ge 1 ]] || { echo "Supply cpu or one or more GPU methods" >&2; exit 2; }
+for solver in "$@"; do
+    case "$solver" in
+        cpu) [[ $# == 1 ]] || exit 2 ;;
+        adam|trf|lm|varpro) ;;
+        *) echo "Unsupported solver" >&2; exit 2 ;;
+    esac
+done
 python="$HOME/CODES/.venv/bin/python"
 export PYTHONPATH="$PWD"
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
@@ -34,8 +47,25 @@ for method in "$@"; do
     for camera in c4 c5; do
         for cohort in full heldout controls; do
             output="$results/$camera/$method/$cohort"
-            if [[ -s "$output/metadata.json" && -s "$output/fits.npz" ]] &&
-                grep -q '"exit_code":0' "$output/process-time.json" 2>/dev/null; then
+            if [[ $round == refined ]]; then
+                prepared="$reference/prepared/$camera"
+                if [[ $cohort == controls ]]; then
+                    prepared="$reference/controls/r1/$camera/prepared"
+                fi
+                command=(-m NEW_CODES.refine --prepared "$prepared" --policy NEW_CODES/refinement_policy_v2.json
+                         --baseline "${BASELINE:-study}/$camera/$method/$cohort" --scope all
+                         --workers "$SLURM_CPUS_PER_TASK")
+            else
+                command=(-m NEW_CODES.solver_study --reference "$reference" --camera "$camera"
+                         --method "$method" --cohort "$cohort")
+            fi
+            if [[ -n ${BATCH_SIZE:-} ]]; then
+                command+=(--batch-size "$BATCH_SIZE")
+            fi
+            if [[ -s "$output/metadata.json" ]]; then
+                # Check source identity and digests before keeping original telemetry.
+                "$python" "${command[@]}" --out "$output"
+                grep -q '"exit_code":0' "$output/process-time.json"
                 continue
             fi
             mkdir -p "$output"
@@ -48,9 +78,7 @@ for method in "$@"; do
             fi
             echo "$camera $method $cohort"
             /usr/bin/time -q -f '{"wall_seconds":%e,"user_seconds":%U,"system_seconds":%S,"max_rss_kib":%M,"exit_code":%x}' \
-                -o "$output/process-time.json" "$python" -u -m NEW_CODES.solver_study \
-                --reference "$reference" --out "$output" --camera "$camera" --method "$method" --cohort "$cohort" \
-                ${BATCH_SIZE:+--batch-size "$BATCH_SIZE"}
+                -o "$output/process-time.json" "$python" -u "${command[@]}" --out "$output"
             stop_monitor
         done
     done
