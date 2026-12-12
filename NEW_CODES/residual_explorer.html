@@ -200,7 +200,7 @@ td.state { white-space: normal; min-width: 135px; }
             </div>
           </div>
           <div class="fig-meta" aria-hidden="true">
-            <span><span class="hist-key">Observed histogram</span> · 1 ADU bins</span>
+            <span><span class="hist-key">Observed histogram</span> · 1 ADU bins · Top ticks mark peaks shared by both frame subsets</span>
             <span id="shading-label">Shaded area lies outside the scored bins</span>
           </div>
           <div class="chart">
@@ -229,7 +229,7 @@ td.state { white-space: normal; min-width: 135px; }
             <p>Each camera contributes its 10 highest-Q pixels, the 10 remaining pixels with the highest weighted SSE, and 80 pixels spaced across the remaining Q ranks. Ranks start at 1 for the highest score in that camera's analyzed population. The selection emphasizes high residuals and spans lower scores for comparison.</p>
             <p>Each fit predicts counts as the recorded sample population times the fitted Gaussian mixture density evaluated at each 1 ADU bin center. The standardized residual is (observed − predicted) / √(observed + 1). Positive values indicate underprediction. Weighted SSE sums the squared standardized residuals over scored bins. Q divides that sum by the number of bins minus the number of fitted parameters.</p>
             <p>The BIC values are the recorded fit criteria. The row above the plot ranks TRF by Q and weighted SSE and displays its largest observed absolute standardized residual, with the original sign, and predicted mass outside the scored bins. TRF total variation compares the full observed histogram with mixture probabilities integrated over bin edges and includes mass outside the scored bins. The domain expands for a visible component centered outside the scored bins with a peak of at least one predicted count and at least 0.5% of the tallest observed bin.</p>
-            <p>Gaussian components can overlap, so the component count may exceed the number of resolved modes. Repeatable histogram peaks appear in both splits. Neighbor-bin r correlates successive standardized residuals. Split r correlates the two subsets' residuals from the full TRF fit after scaling its predictions to the size of each subset.</p>
+            <p>Gaussian components can overlap, so the component count may exceed the number of resolved modes. Shared peaks appear within 4 ADU of one another in the 80% and 20% frame subsets. Their midpoints are paired one-to-one with fitted maxima within 4 ADU. Neighbor-bin r correlates successive standardized residuals. Split r correlates the two subsets' residuals from the full TRF fit after scaling its predictions to the size of each subset. Both subsets contributed to this fit.</p>
             <p>Large mismatch flags Q ≥ 2 or a peak absolute residual ≥ 5. Inspect flags Q ≥ 1.5, a peak absolute residual ≥ 4, or predicted mass outside the scored bins ≥ 1%. These thresholds guide visual inspection.</p>
           </details>
         </section>
@@ -518,6 +518,12 @@ function renderChart(row) {
   }
   svgElement(svg, "text", { x: (l + r) / 2, y: 461, "text-anchor": "middle", class: "panel-label" }, "Median-centered signal (ADU)");
 
+  for (const peak of row.repeatable) {
+    svgElement(svg, "line", {
+      x1: x(peak), x2: x(peak), y1: histTop, y2: histTop + 10,
+      stroke: "#132e3b", "stroke-width": 2.5,
+    });
+  }
   for (const [index, count] of row.counts.entries()) {
     if (count === 0) continue;
     svgElement(svg, "rect", {

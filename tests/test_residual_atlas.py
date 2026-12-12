@@ -35,6 +35,7 @@ class ResidualAtlasTests(unittest.TestCase):
         self.assertEqual(diag["verdict"], CHECK)
         self.assertAlmostEqual(density(model, x)[3], 1 / sqrt(8 * np.pi))
         self.assertEqual(diag["modes"], [0.])
+        self.assertEqual(diag["matched_modes"], 1)
 
     def test_modes_are_maxima_of_sum_and_scored_domain_only(self):
         model = dict(centers=[0, -1, 1], weights=[.6, .2, .2], sigma=2.)

@@ -93,6 +93,8 @@ def diagnostics(x, counts, train, test, model):
     tv = .5 * (np.abs(counts / n - np.diff(cdf)).sum() + outside)
     peaks, first, second = [supported_peaks(np.repeat(x, values)) for values in (counts, train, test)]
     repeated = _repeatable_peaks(first, second)
+    modes = resolved_modes(model, x)
+    matched = len(_repeatable_peaks(repeated, np.asarray(modes)))
     split = [(sub - sub.sum() * expected / n) / np.sqrt(sub + 1.) for sub in (train, test)]
 
     # This window is chosen on the complete histogram and is purely descriptive.
@@ -104,7 +106,7 @@ def diagnostics(x, counts, train, test, model):
     return dict(max_residual=float(residual[largest]), max_x=float(x[largest]),
                 max_count=int(counts[largest]), max_expected=float(expected[largest]),
                 outside_pct=float(100 * outside), tv_pct=float(100 * tv), peaks=peaks.tolist(),
-                repeatable=repeated.tolist(), modes=resolved_modes(model, x),
+                repeatable=repeated.tolist(), modes=modes, matched_modes=matched,
                 window_x=float(x[pos+2]), window_pp=float(100 * delta[pos]),
                 train_pp=float(100 * a), test_pp=float(100 * b),
                 lag_r=float(np.corrcoef(residual[:-1], residual[1:])[0, 1]),
@@ -162,8 +164,11 @@ def note(row):
     if k > 1 and len(row["modes"]) < k:
         message.append(f'{k} components give {len(row["modes"])} distinct fitted '
                        + ('maximum.' if len(row["modes"]) == 1 else 'maxima.'))
-    if len(row["repeatable"]) > len(row["modes"]):
-        message.append("Both frame subsets show more peaks than the fit resolves.")
+    if row["matched_modes"] < max(len(row["repeatable"]), len(row["modes"])):
+        message.append(f'Pairing the shared peaks with fitted maxima gives {row["matched_modes"]} '
+                       f'one-to-one {"match" if row["matched_modes"] == 1 else "matches"} within 4 ADU.')
+    if row["lag_r"] >= .5:
+        message.append("Adjacent bins show a repeated pattern in the residuals.")
     if model["relative_warning"]:
         message.append("At least one non-center parameter has over 20% relative uncertainty.")
     if model["bound"]:
