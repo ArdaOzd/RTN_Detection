@@ -9,7 +9,8 @@ import numpy as np
 
 from NEW_CODES.compare import fit
 from NEW_CODES.compare_data import digest, read_json, save_json, save_npz
-from NEW_CODES.solver_metrics import load_prepared, score_comparison, summarize, summarize_run
+from NEW_CODES.refine import refine
+from NEW_CODES.solver_metrics import FROZEN_POLICY, load_prepared, score_comparison, summarize, summarize_run
 from NEW_CODES.verify_results import read_arrays
 
 
@@ -81,7 +82,7 @@ class SolverMetricsTests(unittest.TestCase):
         metadata["fits_sha256"] = digest(archive)
         save_json(metadata_path, metadata)
         prepared = load_prepared(self.prepared, "c4")
-        result, paired = summarize_run(self.output, "c4", "heldout", prepared, None)
+        result, paired = summarize_run(self.output, "c4", "heldout", prepared, None, "cpu")
         self.assertEqual(result["status"], "invalid")
         self.assertIn("held-out weighted SSE cannot be reconstructed", result["anomaly"])
         self.assertIsNone(paired)
@@ -96,9 +97,65 @@ class SolverMetricsTests(unittest.TestCase):
         metadata["fits_sha256"] = digest(archive)
         save_json(metadata_path, metadata)
         prepared = load_prepared(self.prepared, "c4")
-        result, _ = summarize_run(self.output, "c4", "heldout", prepared, None)
+        result, _ = summarize_run(self.output, "c4", "heldout", prepared, None, "cpu")
         self.assertEqual(result["status"], "invalid")
         self.assertIn("final family decisions disagree", result["anomaly"])
+
+    def test_requires_matching_backend(self):
+        prepared = load_prepared(self.prepared, "c4")
+        result, _ = summarize_run(self.output, "c4", "heldout", prepared, None, "trf")
+        self.assertEqual(result["status"], "invalid")
+        self.assertIn("backend differs", result["anomaly"])
+
+    def test_rejects_unavailable_fitted_family(self):
+        archive = self.output / "fits.npz"
+        arrays = read_arrays(archive)
+        arrays["g5_weighted_sse"][0] = np.nan
+        save_npz(archive, arrays)
+        metadata_path = self.output / "metadata.json"
+        metadata = read_json(metadata_path)
+        metadata["fits_sha256"] = digest(archive)
+        save_json(metadata_path, metadata)
+        prepared = load_prepared(self.prepared, "c4")
+        result, _ = summarize_run(self.output, "c4", "heldout", prepared, None, "cpu")
+        self.assertEqual(result["status"], "invalid")
+        self.assertIn("unavailable 5G fits", result["anomaly"])
+
+    def test_refined_summary_resolves_relative_baseline_and_verifies_trials(self):
+        refined = self.study.parent / "refined"
+        output = refined / "c4/cpu/heldout"
+        metadata = refine(self.prepared, self.output, FROZEN_POLICY, output, scope="all")
+        baseline_reference = self.reference / "fits/holdout-r1/c4/cpu"
+        refined_reference = self.reference / "fits/holdout-r2/c4/cpu"
+        copytree(self.output, baseline_reference)
+        refine(self.prepared, baseline_reference, FROZEN_POLICY, refined_reference, scope="all")
+        self.assertFalse(Path(metadata["baseline"]).is_absolute())
+        summary = summarize(refined, self.reference, refined=True)
+        cohort = summary["cameras"]["c4"]["heldout"]
+        record = cohort["runs"]["cpu"]
+        self.assertEqual(summary["round"], 2)
+        self.assertEqual(record["status"], "verified")
+        self.assertEqual(cohort["references"]["cpu"]["status"], "verified")
+        self.assertEqual(record["refinement"]["candidate_count"], 2)
+        self.assertEqual(record["refinement"]["families"]["3"]["strategies"]["residual"]["scanned"], 2)
+        paired = record["refinement"]["comparison_to_baseline"]["scores"]["heldout_weighted_sse"]["selected"]
+        self.assertEqual(paired["matched_finite"], 2)
+
+        archive = output / "trials.npz"
+        arrays = read_arrays(archive)
+        arrays["g3_residual_scan_trigger_flags"][0] ^= 1
+        save_npz(archive, arrays)
+        metadata["trials_sha256"] = digest(archive)
+        save_json(output / "metadata.json", metadata)
+        result = summarize(refined, self.reference, refined=True)["cameras"]["c4"]["heldout"]["runs"]["cpu"]
+        self.assertEqual(result["status"], "invalid")
+        self.assertIn("scan flags disagree", result["anomaly"])
+
+        metadata["refinement_policy_sha256"] = "0" * 64
+        save_json(output / "metadata.json", metadata)
+        result = summarize(refined, self.reference, refined=True)["cameras"]["c4"]["heldout"]["runs"]["cpu"]
+        self.assertEqual(result["status"], "invalid")
+        self.assertIn("differs from the frozen policy", result["anomaly"])
 
     def test_paired_score_totals_only_use_common_finite_rows(self):
         result = score_comparison(np.array([9.0, 11.0, np.nan, 900.0]), np.array([10.0, 10.0, 15.0, np.nan]))

@@ -17,9 +17,11 @@ from .verify_results import (
     read_arrays,
     read_metadata,
     require,
+    resolve_reference,
     same,
     sha256,
     verify_family,
+    verify_refinement,
 )
 
 
@@ -31,6 +33,8 @@ DECISIONS = {"initial": "unweighted_sse", "bic": "bic", "final": "bic"}
 REVIEW_MASKS = {"none": 0, "identifiable": 3, "paper": 15}
 BASELINES = {"cpu": "cpu", "adam": "gpu_codes"}
 REFERENCE_DIRS = {"full": "fits/r1", "heldout": "fits/holdout-r1", "controls": "controls/r1"}
+REFINED_REFERENCE_DIRS = {"full": "fits/r2", "heldout": "fits/holdout-r2", "controls": "controls/r2"}
+FROZEN_POLICY = Path(__file__).with_name("refinement_policy_v2.json")
 ARTIFACT_ERRORS = (ValueError, KeyError, TypeError, IndexError, OSError, EOFError, BadZipFile)
 
 
@@ -120,22 +124,30 @@ def verify_decisions(fit, metadata):
     return decisions, counts
 
 
-def verify_run(directory, camera, cohort, prepared, *, backend=None):
-    metadata = read_metadata(directory)
+def verify_identity(metadata, camera, cohort, prepared, backend):
     require(metadata["sensor"] == camera, "fit sensor differs from the cohort")
-    require("baseline_fits_sha256" not in metadata and "refinement_round" not in metadata,
-            "fit includes post-baseline refinement")
-    if backend is not None:
-        require(metadata["backend"] == backend, "reference backend differs from its cohort")
+    require(metadata["backend"] == metadata["run_config"]["backend"] == backend,
+            "fit backend differs from the designated method")
     require(metadata["prepared_metadata_sha256"] == prepared.metadata_sha256,
             "fit was not made from the frozen prepared input")
-    archive = directory / "fits.npz"
-    require(sha256(archive) == metadata["fits_sha256"], "fit archive digest mismatch")
-    fit = read_arrays(archive)
     fit_split, pixel_split = ("train", "heldout") if cohort == "heldout" else ("all", "all")
     require((metadata["fit_split"], metadata["pixel_split"]) == (fit_split, pixel_split), "unexpected cohort split")
     require(metadata.get("candidate_limit") is None, "benchmark fit used a candidate cap")
     same(metadata["fit_families"], FAMILIES, "fit did not include all three model families")
+    return fit_split, pixel_split
+
+
+def verify_run(directory, camera, cohort, prepared, *, backend, refined):
+    metadata = read_metadata(directory)
+    if refined:
+        require(metadata.get("refinement_round") == 2, "fit did not complete round-two refinement")
+    else:
+        require("baseline_fits_sha256" not in metadata and "refinement_round" not in metadata,
+                "fit includes post-baseline refinement")
+    fit_split, pixel_split = verify_identity(metadata, camera, cohort, prepared, backend)
+    archive = directory / "fits.npz"
+    require(sha256(archive) == metadata["fits_sha256"], "fit archive digest mismatch")
+    fit = read_arrays(archive)
     same([k for k in FAMILIES if f"g{k}_params" in fit], FAMILIES, "fit archive is missing a model family")
     expected = (np.flatnonzero(prepared.screen["split"] == 1) if pixel_split == "heldout"
                 else np.arange(len(prepared.screen["coords"])))
@@ -146,20 +158,27 @@ def verify_run(directory, camera, cohort, prepared, *, backend=None):
     for key in ("coords", "sensor_coords", "split"):
         same(fit[key], prepared.screen[key][index], f"fit archive changed canonical {key}")
 
-    families = {str(k): verify_family(fit, k, fit_split, prepared.hist, index) for k in FAMILIES}
+    families = {}
+    for k in FAMILIES:
+        require(np.isfinite(fit[f"g{k}_weighted_sse"]).all(), f"benchmark has unavailable {k}G fits")
+        families[str(k)] = verify_family(fit, k, fit_split, prepared.hist, index)
     decisions, counts = verify_decisions(fit, metadata)
+    return metadata, fit, decisions, counts, families, scores_by_family(fit, fit_split, decisions["final"])
+
+
+def scores_by_family(fit, fit_split, final):
     fields = ("weighted_sse", "unweighted_sse")
     if fit_split == "train":
         fields += ("heldout_weighted_sse", "heldout_unweighted_sse")
     scores = {}
     for key in fields:
         family_scores = {str(k): fit[f"g{k}_{key}"] for k in FAMILIES}
-        selected = np.full(len(index), np.nan)
+        selected = np.full(len(final), np.nan)
         for label, values in family_scores.items():
-            subset = decisions["final"] == int(label)
+            subset = final == int(label)
             selected[subset] = values[subset]
         scores[key] = {"selected": selected, **family_scores}
-    return metadata, fit, decisions, counts, families, scores
+    return scores
 
 
 def score_summary(scores):
@@ -210,6 +229,70 @@ def compare_runs(current, previous):
     return {"decisions": decisions, "scores": scores}
 
 
+def trial_counts(directory, policy, verified):
+    with np.load(directory / "trials.npz", allow_pickle=False) as archive:
+        for family, stats in verified.items():
+            strategies = {}
+            for kind, enabled in policy["families"].get(family, {}).items():
+                if not enabled:
+                    continue
+                prefix = f"g{family}_{kind}_"
+                attempted = len(archive[prefix + "rows"])
+                scanned = len(archive.get(prefix + "scan_rows", ()))
+                counts = {"attempted": attempted, "scanned": scanned, "extra_nfev": 0}
+                if attempted:
+                    counts["extra_nfev"] = int(archive[prefix + "total_nfev"].sum())
+                    for field in ("trigger_flags", "status"):
+                        values, frequencies = np.unique(archive[prefix + field], return_counts=True)
+                        counts[f"{field}_counts"] = {
+                            str(int(key)): int(value) for key, value in zip(values, frequencies, strict=True)
+                        }
+                strategies[kind] = counts
+            stats["strategies"] = strategies
+    return verified
+
+
+def refinement_summary(directory, metadata, fit, paired, camera, cohort, prepared, frozen, expected_baseline):
+    policy_sha, policy = frozen
+    config = metadata["refinement_config"]
+    require(config["policy_sha256"] == metadata["refinement_policy_sha256"] == policy_sha and
+            config["policy"] == policy, "refinement differs from the frozen policy")
+    require(metadata["refinement_scope"] == "all" and config["max_rows"] is None,
+            "refinement did not cover the whole cohort")
+    baseline = resolve_reference(directory, metadata["baseline"])
+    require(expected_baseline is None or baseline.resolve() == expected_baseline.resolve(),
+            "refinement baseline pointer differs from the matching round-one record")
+    require((baseline / "metadata.json").is_file() and (baseline / "fits.npz").is_file(),
+            "round-one baseline archives are missing at the recorded location")
+    baseline_meta = read_metadata(baseline)
+    require("refinement_round" not in baseline_meta and "baseline_fits_sha256" not in baseline_meta,
+            "refinement baseline record is not a first-round fit")
+    verify_identity(baseline_meta, camera, cohort, prepared, metadata["backend"])
+    require(baseline_meta["fits_sha256"] == metadata["baseline_fits_sha256"],
+            "baseline fit digest differs from its completion record")
+    require((directory / "trials.npz").is_file(), "completed refinement metadata exists without a trial archive")
+    verified = verify_refinement(directory, metadata, fit, FAMILIES, prepared.hist)
+    with np.load(baseline / "fits.npz", allow_pickle=False) as original:
+        prior_labels = {name: original[f"{name}_class"] for name in DECISIONS}
+        prior_scores = scores_by_family(original, metadata["fit_split"], prior_labels["final"])
+        for family in FAMILIES:
+            require(np.isfinite(prior_scores["weighted_sse"][str(family)]).all(),
+                    f"refinement baseline has unavailable {family}G fits")
+        previous = (prior_labels, prior_scores, original["split"])
+    comparison = compare_runs(paired, previous)
+    transition = comparison["decisions"]["final"]["reference_to_current"]
+    transitions = {f"{start}_to_{end}": count for start, row in transition.items() for end, count in row.items() if count}
+    require(transitions == metadata["r1_to_r2_final_classes"], "refinement class transitions differ from metadata")
+    return {
+        "scope": metadata["refinement_scope"],
+        "candidate_count": metadata["refinement_candidate_count"],
+        "policy_sha256": policy_sha,
+        "trials_sha256": metadata["trials_sha256"],
+        "families": trial_counts(directory, policy, verified),
+        "comparison_to_baseline": comparison,
+    }
+
+
 def control_metrics(fit, prepared, truth):
     metadata, screen = prepared.metadata, prepared.screen
     require(str(truth["sensor"]) == metadata["sensor"], "control truth sensor differs from preparation")
@@ -250,15 +333,16 @@ def error_message(error):
     return type(error).__name__
 
 
-def summarize_run(directory, camera, cohort, prepared, truth, backend=None):
+def summarize_run(directory, camera, cohort, prepared, truth, backend, *, frozen=None, expected_baseline=None):
     if not (directory / "metadata.json").is_file():
         return {"status": "missing", "artifact": "metadata.json"}, None
     if not (directory / "fits.npz").is_file():
         return {"status": "invalid", "anomaly": "completed metadata exists without a fit archive"}, None
     try:
         metadata, fit, decisions, counts, families, scores = verify_run(
-            directory, camera, cohort, prepared, backend=backend,
+            directory, camera, cohort, prepared, backend=backend, refined=frozen is not None,
         )
+        paired = (decisions, scores, fit["split"])
         result = {
             "status": "verified",
             "backend": metadata["backend"],
@@ -279,26 +363,34 @@ def summarize_run(directory, camera, cohort, prepared, truth, backend=None):
         ) if key in resources}
         if truth is not None:
             result["controls"] = control_metrics(fit, prepared, truth)
+        if frozen is not None:
+            result["refinement"] = refinement_summary(
+                directory, metadata, fit, paired, camera, cohort, prepared, frozen, expected_baseline,
+            )
+            result["cumulative_resources"] = metadata["cumulative_resources"]
     except ARTIFACT_ERRORS as error:
         return {"status": "invalid", "anomaly": error_message(error)}, None
-    return result, (decisions, scores, fit["split"])
+    return result, paired
 
 
-def summarize(study, reference):
+def summarize(study, reference, *, refined=False):
     prepared_data = lru_cache(maxsize=2)(load_prepared)
-    summary = {"schema_version": 1, "cameras": {}, "missing": [], "anomalies": []}
+    frozen = (sha256(FROZEN_POLICY), json.loads(FROZEN_POLICY.read_text())) if refined else None
+    reference_dirs = REFINED_REFERENCE_DIRS if refined else REFERENCE_DIRS
+    summary = {"schema_version": 1, "round": 2 if refined else 1, "cameras": {}, "missing": [], "anomalies": []}
     for camera in CAMERAS:
         camera_results = {}
         summary["cameras"][camera] = camera_results
-        for cohort, base_dir in REFERENCE_DIRS.items():
+        for cohort, base_dir in reference_dirs.items():
             comparison = {"runs": {}, "references": {}, "comparisons": {}}
             camera_results[cohort] = comparison
             reference_dir = reference / base_dir / camera
-            prepared_dir = reference_dir / "prepared" if cohort == "controls" else reference / "prepared" / camera
+            prior_dir = reference / REFERENCE_DIRS[cohort] / camera
+            prepared_dir = prior_dir / "prepared" if cohort == "controls" else reference / "prepared" / camera
             try:
                 prepared = prepared_data(prepared_dir, camera)
                 comparison["prepared_metadata_sha256"] = prepared.metadata_sha256
-                truth = read_arrays(reference_dir / "input" / "truth.npz") if cohort == "controls" else None
+                truth = read_arrays(prior_dir / "input" / "truth.npz") if cohort == "controls" else None
             except ARTIFACT_ERRORS as error:
                 status = "missing" if isinstance(error, FileNotFoundError) else "invalid"
                 comparison["inputs"] = {"status": status, "reason": error_message(error)}
@@ -306,12 +398,17 @@ def summarize(study, reference):
                 continue
             reference_rows = {}
             for name, backend in BASELINES.items():
-                result, rows = summarize_run(reference_dir / backend, camera, cohort, prepared, truth, backend)
+                result, rows = summarize_run(
+                    reference_dir / backend, camera, cohort, prepared, truth, backend,
+                    frozen=frozen, expected_baseline=prior_dir / backend,
+                )
                 comparison["references"][name] = result
                 if rows is not None:
                     reference_rows[name] = rows
             for method in METHODS:
-                result, rows = summarize_run(study / camera / method / cohort, camera, cohort, prepared, truth)
+                result, rows = summarize_run(
+                    study / camera / method / cohort, camera, cohort, prepared, truth, method, frozen=frozen,
+                )
                 comparison["runs"][method] = result
                 if rows is not None:
                     comparison["comparisons"][method] = {
@@ -330,8 +427,9 @@ def main():
     parser.add_argument("--study", required=True, type=Path)
     parser.add_argument("--reference", type=Path, default=Path("NEW_CODES/results"))
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--refined", action="store_true", help="verify round-two fits, their baseline, and archived trials")
     args = parser.parse_args()
-    summary = summarize(args.study, args.reference)
+    summary = summarize(args.study, args.reference, refined=args.refined)
     args.output.parent.mkdir(exist_ok=True, parents=True)
     save_json(args.output, summary)
     print(json.dumps({key: len(summary[key]) for key in ("missing", "anomalies")}))
