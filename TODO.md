@@ -1,0 +1,5 @@
+# RTN follow-up tasks
+
+- [ ] **1. Move the CPU and GPU fitting code to the FEL server, then test, optimize and analyze it.** Transfer the implementations and supporting scripts from [NEW_CODES](NEW_CODES/). Include the optimized CPU solver, adaptive and fused GPU Adam, GPU trust region, GPU Levenberg–Marquardt and GPU variable projection. Exclude `w0`. Reserve walltime for heavy processing. Benchmark on the same C4 and C5 blocks before and after optimization. Save and compare runtime, resource utilization and fit quality against the [previous results](NEW_CODES/solver_benchmark.md).
+
+- [ ] **2. Investigate the correlation between vertically adjacent C5 pixels.** Start with the immediate left and right neighbors of both pixels in each of the [eight identified pairs](NEW_CODES/residual_findings.md#a-repeated-c5-row-pattern). For rows 261 and 262 in column 501, for example, check columns 500 and 502. Compare each original pixel with its horizontal neighbors, then check whether the same two rows also correlate within each neighboring column. Compare histogram residuals and synchronized frame-by-frame signals separately to see whether the pixels switch together.
