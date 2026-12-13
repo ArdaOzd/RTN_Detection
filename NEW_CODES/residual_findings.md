@@ -67,6 +67,21 @@ Across all screened pixels, Pearson correlation of neighboring log Q values on C
 
 The largest reduction in weighted SSE available to any of the 20 targeted C5 pixels from any saved 1G, 3G or 5G result across all six solvers was 2.11%. This comparison even allows alternatives rejected by model review. For 12 of 20 targeted C4 pixels at least one alternative lowered raw SSE by 10% or more. Extra degrees of freedom can reduce training SSE without improving prediction.
 
+#### Comparing the two neighbors of the same pixel
+
+On 13 December 2026 we checked whether the specific pairing survives a comparison that holds the center pixel fixed. We retained only C5 pixels with Q ≥ 2 for which both vertical neighbors were also screened. Each row of the table compares the same centers in both directions. Counts in the two neighbor columns can overlap.
+
+| Center row, zero-based | Eligible high-Q centers | Previous row also Q ≥ 2 | Next row also Q ≥ 2 |
+|---|---:|---:|---:|
+| Odd | 62 | 5 (8.1%) | 41 (66.1%) |
+| Even | 125 | 62 (49.6%) | 4 (3.2%) |
+
+The stronger association reverses direction with row parity, as expected if the pair boundaries are odd row *r* and even row *r* + 1. This comparison controls which neighbors are available. It still describes screened triples on one block. The triples overlap, so they cannot be treated as independent experimental replicates.
+
+![Three consecutive pixels at C5 column 501 with histogram fits and residuals](../output/pdf/c5-paired-rows.png)
+
+In the nine bins from −36 to −28 ADU, row 261 has 340 observations versus 19.18 predicted and row 262 has 323 versus 16.78 predicted. At +28 to +36 ADU the respective totals are 310 versus 23.71 and 300 versus 21.75. Row 263 has a compact single peak and Q of 1.009. It was added as a neighboring comparison and is outside the original targeted pair. Reproduce the figure and table with [the matched-neighbor check](paired_rows.py) using `python3 -m NEW_CODES.paired_rows` with the original archives and Matplotlib.
+
 **Next checks.** Compare synchronized traces within each pair against adjacent unpaired rows before assigning a sensor mechanism. Compare common and unequal Gaussian widths on withheld frames, and test a fixed wider scoring grid that includes empty bins before interpreting distant side components. These would be new experiments.
 
 ## Scoring and reproducibility
