@@ -1,0 +1,33 @@
+{
+  "raw_match": true,
+  "candidate_count": 14432,
+  "archives": {
+    "screen.npz": {
+      "sha_match": false,
+      "extra": [],
+      "missing": [],
+      "differences": {
+        "ad": {
+          "n": 224,
+          "max": 2.2737367544323206e-13,
+          "dtype_same": true
+        }
+      },
+      "compared": 13
+    },
+    "hist.npz": {
+      "sha_match": false,
+      "extra": [],
+      "missing": [],
+      "differences": {},
+      "compared": 5
+    },
+    "all_hist.npz": {
+      "sha_match": false,
+      "extra": [],
+      "missing": [],
+      "differences": {},
+      "compared": 3
+    }
+  }
+}

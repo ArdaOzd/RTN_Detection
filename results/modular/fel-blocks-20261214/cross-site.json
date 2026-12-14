@@ -1,0 +1,186 @@
+{
+  "c4": {
+    "cpu": {
+      "initial": {
+        "pixels": 14432,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false
+      },
+      "refined": {
+        "pixels": 14432,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false,
+        "trials.npz_byte_match": false
+      }
+    },
+    "trf": {
+      "initial": {
+        "pixels": 14432,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false
+      },
+      "refined": {
+        "pixels": 14432,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false,
+        "trials.npz_byte_match": false
+      }
+    },
+    "lm": {
+      "initial": {
+        "pixels": 14432,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false
+      },
+      "refined": {
+        "pixels": 14432,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false,
+        "trials.npz_byte_match": false
+      }
+    },
+    "varpro": {
+      "initial": {
+        "pixels": 14432,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false
+      },
+      "refined": {
+        "pixels": 14432,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false,
+        "trials.npz_byte_match": false
+      }
+    },
+    "adam": {
+      "initial": {
+        "pixels": 14432,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false
+      },
+      "refined": {
+        "pixels": 14432,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false,
+        "trials.npz_byte_match": false
+      }
+    },
+    "fused": {
+      "initial": {
+        "pixels": 14432,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false
+      },
+      "refined": {
+        "pixels": 14432,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false,
+        "trials.npz_byte_match": false
+      }
+    }
+  },
+  "c5": {
+    "cpu": {
+      "initial": {
+        "pixels": 14526,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false
+      },
+      "refined": {
+        "pixels": 14526,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false,
+        "trials.npz_byte_match": false
+      }
+    },
+    "trf": {
+      "initial": {
+        "pixels": 14526,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false
+      },
+      "refined": {
+        "pixels": 14526,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false,
+        "trials.npz_byte_match": false
+      }
+    },
+    "lm": {
+      "initial": {
+        "pixels": 14526,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false
+      },
+      "refined": {
+        "pixels": 14526,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false,
+        "trials.npz_byte_match": false
+      }
+    },
+    "varpro": {
+      "initial": {
+        "pixels": 14526,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false
+      },
+      "refined": {
+        "pixels": 14526,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false,
+        "trials.npz_byte_match": false
+      }
+    },
+    "adam": {
+      "initial": {
+        "pixels": 14526,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false
+      },
+      "refined": {
+        "pixels": 14526,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false,
+        "trials.npz_byte_match": false
+      }
+    },
+    "fused": {
+      "initial": {
+        "pixels": 14526,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false
+      },
+      "refined": {
+        "pixels": 14526,
+        "changed_family": 0,
+        "changed_binary": 0,
+        "fits.npz_byte_match": false,
+        "trials.npz_byte_match": false
+      }
+    }
+  }
+}

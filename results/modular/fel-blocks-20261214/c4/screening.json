@@ -1,0 +1,50 @@
+{
+  "camera": "c4",
+  "shape": [
+    999,
+    256,
+    256
+  ],
+  "origin": [
+    0,
+    0
+  ],
+  "raw_sha256": "aa45e8d7598a91992b212d676ba09a005f999860abdfec3f4b871931549ee450",
+  "candidate_count": 14432,
+  "ordered_frame_manifest_sha256": "7d1a44a2519ab176fed42e21413e96404a962a3894a8efcddc0d7c7eb8c9201e",
+  "dither_seed": 314159,
+  "split_seed": 20261211,
+  "fits_seconds": 24.875024607405066,
+  "preparation_seconds": 4.57440765760839,
+  "components": {
+    "clip_center": 1.3234101738780737,
+    "anderson_darling": 2.012319451197982,
+    "histogram": 0.44253447093069553
+  },
+  "resources": {
+    "wall_seconds": 29.503917003050447,
+    "cpu_seconds": 14.332219,
+    "cpu_affinity_count": 1,
+    "own_high_water_rss_bytes": 269529088,
+    "child_high_water_rss_bytes": 0,
+    "cuda_allocator": null,
+    "stages": {
+      "fits": {
+        "wall_seconds": 24.8751263320446,
+        "cpu_seconds": 9.708003,
+        "process_tree_sample_count": 25,
+        "process_tree_peak_rss_bytes": 232054784,
+        "process_tree_peak_pss_bytes": 222887936
+      }
+    },
+    "process_tree_sample_count": 30,
+    "process_tree_peak_rss_bytes": 257974272,
+    "process_tree_peak_pss_bytes": 248940544
+  },
+  "artifact_sha256": {
+    "screen.npz": "e78e68a4eb498ad70e2592afebc4a9eae6dac7b4bd47c8304635800535146003",
+    "hist.npz": "11cc6810ad34a02d6551e6a0b8f0ae9a6e5501fb857132622dcef801657bca85",
+    "all_hist.npz": "83f7f49ee516a2a988e62c1a058b991e81504301c7246ed841091bc5a39d1f46"
+  },
+  "matches_reference": false
+}
