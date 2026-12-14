@@ -80,27 +80,27 @@ All six refined solvers produced the same aggregate counts on the known-state co
 
 ## Reproduction and retention
 
-The study is under `CODES/NEW_CODES/solver-study-20261212` relative to the original cluster home. The adjacent `paper-block-20261211` workspace contains the [frozen reference inputs](../../results/paper_tile_replay.md). The local copy is [results/solver-study-20261212/](../../results/singular/solver-study-20261212/). Each `{study,refined}/<camera>/<method>/<cohort>/` contains numerical fits, metadata, process times, a job record and GPU samples where applicable. Refined runs also contain the trials. The 256-row refinement comparison is under `cpu-wide/`. The summary files and [digest manifest](../../results/singular/solver-study-20261212/manifest.json) are versioned. Large numerical archives and the generated offline report stay in the local and cluster workspaces as applicable.
+The [original study](../../results/singular/solver-study-20261212/) retains compact summaries and a [digest manifest](../../results/singular/solver-study-20261212/manifest.json) in Git. A complete study also has fit arrays, metadata, process times, a job record and GPU samples where applicable in each `{study,refined}/<camera>/<method>/<cohort>/`. Refined runs have trial records. The additional 256-row CPU comparison is in `cpu-wide/`.
 
-Use a fresh study directory with the source packages and the same cluster runtime. The wrapper expects one Slurm task. Run CPU and GPU steps separately, with at most one GPU active. Wait for successful first-stage jobs before refinement. The commands below reproduce the primary 32-row CPU comparison. Omit the CPU refinement batch override to use the faster full-block setting.
+Set `REFERENCE` in the private [configuration](../../.config.example) to the [frozen study inputs](../../results/README.md), including the CPU reference runs, controls and prepared data. Set `RESULTS_ROOT` to a fresh study workspace. Run each line from the checkout root inside a suitable single-node allocation. Schedule CPU and GPU stages separately. Wait for the matching initial fits before refinement. The CPU batch override reproduces the primary 32-row comparison. Omit it for the faster full-block setting.
 
 ```bash
-sbatch -p cpu -c 8 --ntasks=1 --mem=8G --time=00:40:00 NEW_CODES/jobs/solver_study.sh cpu
-sbatch -p gpu --gres=gpu:a100:1 -c 4 --ntasks=1 --mem=16G --time=01:20:00 NEW_CODES/jobs/solver_study.sh trf lm varpro adam fused
-# After both fits complete
-sbatch -p cpu -c 8 --ntasks=1 --mem=8G --time=00:20:00 --export=ALL,ROUND=refined,BATCH_SIZE=32 NEW_CODES/jobs/solver_study.sh cpu
-sbatch -p gpu --gres=gpu:a100:1 -c 4 --ntasks=1 --mem=16G --time=00:40:00 --export=ALL,ROUND=refined NEW_CODES/jobs/solver_study.sh trf lm varpro adam fused
-# After fitting and refinement
-export REFERENCE=../paper-block-20261211
-sbatch -p cpu -c 1 --time=00:12:00 --mem=5G NEW_CODES/jobs/solver_verify.sh study
-sbatch -p cpu -c 1 --time=00:12:00 --mem=5G NEW_CODES/jobs/solver_verify.sh refined
-sbatch -p gpu --gres=gpu:a100:1 -c 2 --time=00:12:00 --mem=12G NEW_CODES/jobs/solver_sweep.sh
-# After both independent checks pass
-sbatch -p cpu -c 1 --time=00:12:00 --mem=5G NEW_CODES/jobs/solver_summary.sh
-# Once the summary and sweep are available
-python3 -m NEW_CODES.solver_report .
+# CPU allocation
+bash codes/modular/jobs/solver_study.sh cpu
+ROUND=refined BATCH_SIZE=32 bash codes/modular/jobs/solver_study.sh cpu
+
+# One GPU per allocation. Split the methods across jobs as capacity allows.
+bash codes/modular/jobs/solver_study.sh trf lm varpro adam fused
+ROUND=refined bash codes/modular/jobs/solver_study.sh trf lm varpro adam fused
+bash codes/modular/jobs/solver_sweep.sh
+
+# CPU allocation after both rounds finish
+bash codes/modular/jobs/solver_verify.sh study
+bash codes/modular/jobs/solver_verify.sh refined
+bash codes/modular/jobs/solver_summary.sh
+python3 -m codes.modular.cluster exec --allocated cpu codes.modular.solver_report "$(python3 -m codes.modular.cluster get RESULTS_ROOT)"
 ```
 
-[Independent checks](solver_metrics.py) covered 72 new runs and 24 archived references across both rounds. They reconstructed weighted and unweighted scores, BIC, review eligibility and family choices, checked covariance samples and replayed the frozen trial decisions. Both [first-round](../../results/singular/solver-study-20261212/checks/study.json) and [second-round](../../results/singular/solver-study-20261212/checks/refined.json) checks recorded zero missing or anomalous cohorts.
+[Independent checks](solver_metrics.py) covered 72 new runs and 24 archived references across both rounds. They reconstructed weighted and unweighted scores, BIC, review eligibility and family choices, checked covariance samples and replayed the frozen trial decisions. Both first-round and second-round checks in the restored archive recorded zero missing or anomalous cohorts.
 
 Source digests in each run identify the implementation. The main runner is in `355125a`, corrected trust-region solver in `9063b2d` and sparse refinement in `65d98f7`. Fused Adam used a separate source directory under `extension/` with `20b3511` and `d5a7f1f`. A temporary staging overlap meant the initial C5 adaptive Adam controls also used the runner with fused dispatch enabled. Its Adam settings, solver and scoring were unchanged. The source digests distinguish these runs. The first, rejected trust-region prototype used `1d22add`.

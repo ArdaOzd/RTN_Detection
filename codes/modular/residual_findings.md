@@ -80,7 +80,7 @@ The stronger association reverses direction with row parity, as expected if the 
 
 ![Three consecutive pixels at C5 column 501 with histogram fits and residuals](../../results/singular/reports/c5-paired-rows.png)
 
-In the nine bins from −36 to −28 ADU, row 261 has 340 observations versus 19.18 predicted and row 262 has 323 versus 16.78 predicted. At +28 to +36 ADU the respective totals are 310 versus 23.71 and 300 versus 21.75. Row 263 has a compact single peak and Q of 1.009. It was added as a neighboring comparison and is outside the original targeted pair. Reproduce the figure and table with [the matched-neighbor check](paired_rows.py) using `python3 -m NEW_CODES.paired_rows` with the original archives and Matplotlib.
+In the nine bins from −36 to −28 ADU, row 261 has 340 observations versus 19.18 predicted and row 262 has 323 versus 16.78 predicted. At +28 to +36 ADU the respective totals are 310 versus 23.71 and 300 versus 21.75. Row 263 has a compact single peak and Q of 1.009. It was added as a neighboring comparison and is outside the original targeted pair. Reproduce the figure and table with [the matched-neighbor check](paired_rows.py) using `python3 -m codes.singular.paired_rows` with the original archives and Matplotlib.
 
 **Next checks.** Compare synchronized traces within each pair against adjacent unpaired rows before assigning a sensor mechanism. Compare common and unequal Gaussian widths on withheld frames, and test a fixed wider scoring grid that includes empty bins before interpreting distant side components. These would be new experiments.
 
@@ -106,6 +106,6 @@ Here $p$ is 2, 5 or 8. The fit objective evaluates the density at scored bin cen
 The [extractor](residual_atlas.py) verifies the archived digests, candidate indices, coordinates and all 1,200 selected scores. The [renderer](render_residual_atlas.py) needs only the supplied JSON, NumPy and ReportLab. The narrative applies to this frozen selection. With the verified archives available, run the following from the repository root. The first command requires SciPy. No optimization or frame ingestion runs here.
 
 ```sh
-python3 -m NEW_CODES.residual_atlas
-python3 -m NEW_CODES.render_residual_atlas
+python3 -m codes.singular.residual_atlas
+python3 -m codes.singular.render_residual_atlas
 ```

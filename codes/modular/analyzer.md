@@ -2,40 +2,43 @@
 
 Use [main.py](main.py) to choose the stages. [RTNAnalyzer](analyzer.py) runs them once per acquisition. The C4 and C5 notebooks, the original study commands and their saved results remain available. [Phoebe performance and parity checks](analyzer_performance.md)
 
-## On Phoebe
+## Configure a checkout
 
-Start in `CODES/NEW_CODES/analyzer-20261214/current` relative to the cluster home. These examples submit one time-limited job each. Use a fresh output directory for each run. The job prints the final family counts and records its results in the directory you chose.
+Set up the [CPU environment and private configuration](../../README.md#run-the-analyzer). All examples start at the repository root. The [configuration template](../../.config.example) accepts literal `KEY=value` lines. Quote spaces. Paths resolve from the checkout root and shell expressions do not expand. Choose a different file with `--config` or `RTN_CONFIG`.
+
+| Settings | Purpose |
+| --- | --- |
+| `SCHEDULER`, `PBS_BIN`, `SLURM_BIN` | Select `pbs`, `slurm` or `local` and provide the scheduler command directory if needed. |
+| `PYTHON`, `GPU_PYTHON` | CPU and optional CUDA Python executables. Install CUDA-compatible PyTorch in the GPU environment. Use `GPU_PYTHONHOME` and `GPU_SITE_PACKAGES` only for a separately staged runtime. |
+| `DATA_ROOT`, `RESULTS_ROOT` | Input root and run root. Relative replay directories use the run root. Absolute arguments override either root. |
+| `REFERENCE` | Frozen study workspace used by the comparison jobs. It is independent of the analyzer's input root. |
+| `CPU_QUEUE`, `GPU_QUEUE` | OpenPBS queues or Slurm partitions. FEL uses `cpuq` and `workq`. |
+| `CPU_CPUS`, `CPU_MEMORY`, `CPU_WALLTIME` | Single-node CPU request. The equivalent `GPU_` settings control the host portion of a one-GPU request. |
+
+Check the current scheduler limits, running and queued jobs and node availability before submission. Size each request for its input. Use a fresh output directory for each run. These examples assume a verified paper workspace under `DATA_ROOT`.
 
 ```bash
-cd "$HOME/CODES/NEW_CODES/analyzer-20261214/current"
-python="$HOME/CODES/.venv/bin/python"
-reference=../../paper-block-20261211
-
-# Read the archived raw tile, screen, fit and refine on CPU.
-"$python" -m NEW_CODES.main "$reference/inputs/c4" runs/c4-cpu --sensor c4 --submit
-
-# Reuse the frozen C5 screen and histograms for a GPU trust-region run.
-"$python" -m NEW_CODES.main "$reference/prepared/c5" runs/c5-trf --prepared --method trf --submit
-
-# After that job finishes, reconstruct and compare all numerical archives.
-"$python" -m NEW_CODES.main "$reference/prepared/c5" runs/c5-replay --replay runs/c5-trf --submit
+.venv/bin/python -m codes.modular.main inputs/c4 c4-cpu --sensor c4 --submit
+.venv/bin/python -m codes.modular.main prepared/c5 c5-trf --prepared --method trf --submit
+# Wait for the C5 run to finish before replaying it.
+.venv/bin/python -m codes.modular.main prepared/c5 c5-replay --replay c5-trf --submit
 ```
 
-The submitter reads the chosen fitter and requests one Slurm task with eight CPUs for CPU fitting, or four host CPUs and one A100 for a CUDA fitter. The default time limit is 40 minutes. Change it with `--time HH:MM:SS`. The [job script](jobs/analyzer.sh) sets up the matching Python environment and caps native threads. Inside a suitable existing allocation omit `--submit`. Use an importable main script with a main guard when running from Python. Outside Slurm the CPU class runs serially for small checks. CUDA methods require a single visible GPU in an allocation and fail explicitly if unavailable.
+The submitter reads the fitter and requests the matching [batch job](jobs/analyzer.sh). Scheduler output goes to `scheduler-logs/` under `RESULTS_ROOT`. Override the configured walltime with `--time HH:MM:SS`. Inside a suitable grant, omit `--submit`. In local mode CPU runs are serial outside an allocation. A CUDA fitter requires one allocated, visible GPU. Use a main guard for Python scripts that launch worker processes.
 
 ## Choose components in Python
 
 This is a complete example for an already allocated GPU worker. Edit [build_analyzer](main.py) for the corresponding command-line defaults.
 
 ```python
-from pathlib import Path
-from NEW_CODES.analyzer import RTNAnalyzer, Preparation
-from NEW_CODES.anderson_darling import DitheredAD
-from NEW_CODES.gpu_trf import GPUTrustRegion
-from NEW_CODES.images import ImageReader
-from NEW_CODES.run_logger import RunLogger
-from NEW_CODES.selection import NestedSelector, RefitSelection, ResidualSelector
-from NEW_CODES.visualization import RTNVisualizer
+from codes.modular.cluster import Config
+from codes.modular.analyzer import RTNAnalyzer, Preparation
+from codes.modular.anderson_darling import DitheredAD
+from codes.modular.gpu_trf import GPUTrustRegion
+from codes.modular.images import ImageReader
+from codes.modular.run_logger import RunLogger
+from codes.modular.selection import NestedSelector, RefitSelection, ResidualSelector
+from codes.modular.visualization import RTNVisualizer
 
 if __name__ == "__main__":
     analyzer = RTNAnalyzer(
@@ -50,8 +53,9 @@ if __name__ == "__main__":
         visualizer=RTNVisualizer(normalization="counts"),
         logger=RunLogger(),
     )
-    source = Path("../../paper-block-20261211/inputs/c5")
-    result = analyzer.run(source, "runs/c5-raw", sensor="c5")
+    config = Config.load()
+    source = config.location("DATA_ROOT", "inputs/c5")
+    result = analyzer.run(source, config.location("RESULTS_ROOT", "c5-raw"), sensor="c5")
     RunLogger.verify(result.output)
     ax = analyzer.visualizer.plot_fit(result.prepared, result.final,
                                       pixel=(261, 501), coordinates="sensor")
@@ -105,7 +109,7 @@ The example below uses two neighboring pixels from the saved C5 trust-region ref
 
 ## Reconstructing a run
 
-[RunLogger](run_logger.py) atomically updates `run.json` on stage entry and exit. It records settings, input and source hashes, package versions, allocation, timing, candidate counts, class counts, trial diagnostics and an artifact inventory. Failure records identify the stage and exception type without copying exception text. The run deliberately omits external input locations and account details. Retain the original ordered source and code version.
+[RunLogger](run_logger.py) atomically updates `run.json` on stage entry and exit. It records settings, Git revision and source change status when available, input and source hashes, package versions, allocation, timing, candidate counts, class counts, trial diagnostics and an artifact inventory. Failure records identify the stage and exception type without copying exception text. The run deliberately omits external input locations and account details. Retain the original ordered source and code version.
 
 - `prepared/` contains the screen maps, all-pixel and candidate histograms, split masks and preparation metadata for a raw run.
 - `initial/` contains the first fit archive, numerical diagnostics, covariance, selection and resource metadata.

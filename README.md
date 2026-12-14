@@ -1,18 +1,43 @@
-# RTN_Detection
-Automatic detection and characterization of random telegraph noise in sCMOS sensors
+# RTN detection in sCMOS sensors
 
-- The notebooks retain historical results for the published datasets.
-- Set the input directories or ordered manifest to analyze your own acquisition.
-- Datasets might be uploaded later.
+RTN detects and characterizes random telegraph noise in camera acquisitions. The [modular analyzer](codes/modular/analyzer.md) reads ordered images, screens pixels with dithered Anderson–Darling, fits candidate histograms, selects pixels for refinement and records the run for replay.
 
+## Repository layout
 
-The notebooks and `python -m rtn` share a bounded CPU pipeline for FITS input,
-normality screening, and mixture fitting. See the [CPU analysis guide](docs/rtn-cpu-analysis.md)
-for input ordering, dither replay, local verification, and FEL batch invocation.
+| Directory | Contents |
+| --- | --- |
+| [codes/modular](codes/modular/) | Current analyzer, interchangeable components, fitters and batch jobs |
+| [codes/singular](codes/singular/) | Earlier procedural implementation for reproducing and comparing results |
+| [rtn](rtn/) | Shared CPU library and [headless CPU workflow](docs/rtn-cpu-analysis.md) |
+| [notebooks](notebooks/) | Historical C4 and C5 analyses with their saved outputs |
+| [results](results/) | [Reproduction guide](results/README.md), reports, checksums and small comparison records |
+| [scripts](scripts/), [tests](tests/), [docs](docs/) | Utilities, regression checks and project documentation |
 
-Use the [modular RTN analyzer](NEW_CODES/analyzer.md) to compose a reader, initial
-classifier, fitter, refit selectors, visualizer and run logger. The
-[main script](NEW_CODES/main.py) also selects the Phoebe resources and can
-replay an experiment from its saved settings and numerical checksums.
+## Run the analyzer
 
-The [paper-block solver comparison](NEW_CODES/solver_benchmark.md) covers allocation-aware CPU fitting, GPU trust region, Adam, Levenberg–Marquardt and variable projection on C4 and C5.
+Start in the checkout root with Python 3.11 or newer. In a new checkout, create an isolated CPU environment and a private copy of the configuration. Skip existing setup steps on a configured server. On a shared cluster, set up dependencies and run analyses inside the appropriate allocation.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+(umask 077 && cp -n .config.example .config)
+git config --local core.hooksPath .githooks
+python3 scripts/verify_results_archive.py --compact
+```
+
+Set `PYTHON=.venv/bin/python` and choose the input and result roots in `.config`. Use `SCHEDULER=pbs` on FEL or `SCHEDULER=slurm` on Phoebe. Set the site's queue names, limits and optional GPU environment there. The CPU requirements do not install CUDA or PyTorch. The configured analyzer selects the resource profile from the fitter.
+
+For example, with a private ordered FITS manifest called `c4.json` under `DATA_ROOT`, submit a CPU run. After it completes, replay it into a fresh directory.
+
+```sh
+.venv/bin/python -m codes.modular.main c4.json c4-first --sensor c4 --submit
+.venv/bin/python -m codes.modular.main c4.json c4-check --replay c4-first --submit
+```
+
+Omit `--submit` inside an existing grant or for a small local CPU check with `SCHEDULER=local`. The [main script](codes/modular/main.py) also accepts a frame-first NPY stack, a paper tile or a prepared directory. Use [the analyzer guide](codes/modular/analyzer.md) for composition, plots and GPU runs.
+
+## Evidence and development
+
+The [solver study](codes/modular/solver_benchmark.md) compares six methods on C4 and C5. The [modularity study](codes/modular/analyzer_performance.md) checks the direct and composed pipelines. Full acquisitions and large numerical results live outside Git. A clone contains the compact evidence needed to check a restored archive.
+
+Work on `feature/<topic>` or `experiment/<topic>` following [AGENTS.md](AGENTS.md). Use `python -m unittest discover -s tests` for the CPU regression suite in a test environment. CUDA-specific checks require the matching runtime and allocation.

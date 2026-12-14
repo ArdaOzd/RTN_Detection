@@ -1,0 +1,33 @@
+# Reproducing RTN results
+
+Git carries the portable evidence for each study. A complete reconstruction also requires the ordered acquisition or the frozen prepared inputs. Keep those data and full output archives on approved storage. A digest identifies a file and cannot recover missing bytes.
+
+| Study | Evidence in this checkout | Required external material |
+| --- | --- | --- |
+| Paper tiles and two fitting rounds | [Results](paper_tile_results.md), [manifest](singular/result-manifest.json), [report configuration](singular/report-config.json) | The matching C4 and C5 tile archives, frame manifests, frozen metadata and prepared or fitted files for rendering |
+| Six-solver comparison | [Methods and replay](../codes/modular/solver_benchmark.md), [summary](singular/solver-study-20261212/summary.csv), [manifest](singular/solver-study-20261212/manifest.json) | The same frozen paper preparation, controls and reference runs |
+| Residual study | [Atlas](singular/reports/RTN-residual-atlas.pdf), [explorer](singular/reports/explorer.html), [derivation](../codes/modular/residual_findings.md) | The archived fit and histogram arrays to extract the scores again |
+| Procedural versus modular timing | [Method](../codes/modular/analyzer_performance.md), [CPU](modular/analyzer-20261214/cpu-check.json), [GPU](modular/analyzer-20261214/trf-check.json) | The original raw tiles for CPU and the frozen prepared histograms for GPU |
+
+## Check a clone or restored archive
+
+From the repository root, `python3 scripts/verify_results_archive.py --compact` checks the versioned evidence against [archive-index.json](archive-index.json). Run `python3 scripts/verify_results_archive.py` with the full archives restored under `results/singular/`. It verifies sizes and SHA-256 digests for both historical inventories and reports missing or altered files. A Git-only checkout is expected to fail this second check.
+
+The [original replay notes](paper_tile_replay.md) and [paper results](paper_tile_results.md) are preserved byte for byte because the manifest hashes them. They describe the original cluster layout. In this checkout use `codes.singular` for the older Python modules, `results/singular/` for the former `NEW_CODES/results/` and `results/singular/reports/` for the former `output/pdf/`. The singular baseline comes from `ab8ec48` with package, report-path and scheduler changes. Check out the recorded historical revisions in a separate workspace for an exact source comparison.
+
+Keep the frozen reference on Phoebe or restore a verified copy on the target server. Set `REFERENCE` to that workspace in the private configuration. The original paper tiles have their own recorded ordering. A different crop directory or a newly sorted list cannot substitute for them.
+
+To reconstruct the offline paper report from a complete archive, run these commands inside a CPU allocation. The destination is separate from the preserved copy.
+
+```sh
+mkdir -p runs/paper-report
+python -m codes.singular.render_report --config results/singular/report-config.json --output runs/paper-report/report.html
+python -m codes.singular.verify_results --report runs/paper-report/report.html
+```
+
+## Retain a new study
+
+1. Use a clean, committed source revision. Freeze input order with a private manifest using relative names. Keep the original frames or verified lossless stack, the exact manifest bytes and any reused preparation on durable storage. Keep custom classifier and selector source with the experiment.
+2. Run the [analyzer](../codes/modular/analyzer.md) into a fresh `RESULTS_ROOT` subdirectory. Save the environment versions and retain the whole directory outside Git. Call `RunLogger.verify(out)` before archiving. Include `prepared=source` for reused inputs.
+3. For each published run, copy the verified `run.json` into `results/modular/<study>/<run>/`. Review it for private fields, especially custom settings. Add a short replay command, input identifier and source revision. List only these reviewed files in [the allowlist](.gitignore). Keep existing study checksums frozen. Preserve full outputs when replay is stochastic or depends on unavailable hardware.
+4. To replay from the receipt alone, supply the original source and pass the absolute receipt directory to `--replay`. Relative replay paths use `RESULTS_ROOT`. The analyzer checks input identity and the SHA-256 of every numerical archive. Timing and other runtime metadata naturally change. A different software environment, compression implementation or GPU can also change numerical bytes.
