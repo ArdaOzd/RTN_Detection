@@ -17,110 +17,26 @@ if __name__ == "__main__":
 
 import numpy as np
 
-from .common_fit import PARAMETER_NAMES, build_case, holdout_sse, predict, score_fit
+from .common_fit import PARAMETER_NAMES, build_case, holdout_sse, score_fit
 from .compare import REVIEW_FLAGS, _review_fit, _select, _worker_setup, output_lock, padded_histograms
 from .compare_data import digest, read_json, relative, save_json, save_npz
+from .nested_selector import NESTED_FLAGS
 from .polish_dev import _fit
+from .residual_selector import RESIDUAL_FLAGS
 from .science import _read_archive, _read_fit
-from .seed_dev import _seeds
+from .selection import TRIAL_KIND, RefitSelection, encode_policy, legacy_selector, read_policy
 from .solver_study import SOURCES, _defer, allocation, batches, solve_gpu
 from .stage_resources import Resources
 
 
 REVIEW_MASK = {"none": 0, "identifiable": 3, "paper": 15}
-TRIAL_KIND = {"incumbent": 0, "residual": 1, "nested": 2}
-NESTED_FLAGS = {"projection_improved": 1, "unexplained_gain": 2}
-RESIDUAL_FLAGS = {"projection_improved": 1, "incumbent_missing": 2}
 ABSOLUTE_TOLERANCE = RELATIVE_TOLERANCE = 1e-8
 
 
-def read_policy(path, families):
-    policy = read_json(path)
-    if set(policy) != {"version", "seed", "families"} or policy["version"] != 1:
-        raise ValueError("A refinement policy requires version 1, a seed, and family strategies")
-    if type(policy["seed"]) is not int or policy["seed"] < 0:
-        raise ValueError("A refinement policy needs a nonnegative integer seed")
-    if not isinstance(policy["families"], dict) or set(policy["families"]) - {str(k) for k in families if k > 1}:
-        raise ValueError("Refinement policy families must exist in the baseline")
-    enabled = 0
-    for family, options in policy["families"].items():
-        if not isinstance(options, dict) or set(options) - {"residual", "nested"}:
-            raise ValueError("Unknown refinement strategy")
-        residual = options.get("residual", False)
-        if type(residual) is not bool and (
-            not isinstance(residual, dict) or set(residual) != {"projection_margin"}
-            or type(residual["projection_margin"]) not in (int, float)
-            or not 0 <= residual["projection_margin"] < 1
-        ):
-            raise ValueError("The residual strategy needs a boolean or a projection margin in [0, 1)")
-        enabled += bool(residual)
-        if "nested" in options:
-            nested = options["nested"]
-            if family != "3" or 5 not in families or not isinstance(nested, dict) or not nested:
-                raise ValueError("Nested refinement needs a 3G target, a baseline 5G fit, and a trigger")
-            if set(nested) - {"projection_margin", "unexplained_fraction"}:
-                raise ValueError("Unknown nested trigger")
-            if any(type(value) not in (int, float) or not 0 <= value < 1 for value in nested.values()):
-                raise ValueError("Nested trigger fractions must be in [0, 1)")
-            enabled += 1
-    if not enabled:
-        raise ValueError("The refinement policy has no enabled strategies")
-    return policy
-
-
-def _projected_sse(case, starts):
-    residual = (predict(case.x[:, None], starts, case.family) - case.y[:, None]) * case.weights[:, None]
-    return (residual**2).sum(axis=-1)
-
-
-def _nested(case, data, policy):
-    pairs = data["pairs"]
-    starts = np.stack((pairs[:, [0, 1, 4, 5, 7]], pairs[:, [2, 3, 4, 6, 7]]), axis=1)
-    starts = np.clip(starts, case.lower[:, None, :], case.upper[:, None, :])
-    trigger = np.zeros(len(starts), dtype=np.uint8)
-    one, three, five = data["objective"]
-    costs = _projected_sse(case, starts)
-    if "projection_margin" in policy:
-        improves = costs.min(axis=1) < three * (1 - policy["projection_margin"])
-        trigger[improves] |= NESTED_FLAGS["projection_improved"]
-    if "unexplained_fraction" in policy:
-        gain = one - five
-        # The 1G-to-3G parameter-count penalty uses the common histogram grid.
-        penalty = 3 * np.log(case.mask.sum(axis=1))
-        unexplained = (gain >= penalty) & ((three - five) >= policy["unexplained_fraction"] * gain)
-        trigger[unexplained] |= NESTED_FLAGS["unexplained_gain"]
-    trigger[~case.eligible | ~np.isfinite(starts).all(axis=(1, 2))] = 0
-    return starts, trigger, costs
-
-
-def _residual_trigger(eligible, costs, incumbent, policy):
-    minimum = costs.min(axis=1)
-    eligible = eligible & np.isfinite(minimum)
-    if policy is True:
-        return eligible.astype(np.uint8)
-    finite = np.isfinite(incumbent)
-    better = eligible & finite & (minimum < (1 - policy["projection_margin"]) * incumbent)
-    missing = eligible & ~finite
-    return better.astype(np.uint8) * RESIDUAL_FLAGS["projection_improved"] + missing * RESIDUAL_FLAGS["incumbent_missing"]
-
-
-def _residual(case, data, policy):
-    anchors = data["anchors"]
-    eligible = case.eligible & np.isfinite(anchors).all(axis=1)
-    starts = case.starts[:, :2].copy()
-    for row in np.flatnonzero(eligible):
-        use = case.mask[row]
-        starts[row] = _seeds(case.x[row, use], case.y[row, use], case.weights[row, use], anchors[row],
-                             case.family, case.lower[row], case.upper[row])
-    costs = np.where(eligible[:, None], _projected_sse(case, starts), np.nan)
-    return starts, _residual_trigger(eligible, costs, data["incumbent"], policy), costs
-
-
-def _scan(case, rows, payload, kind, policy):
-    starts, trigger, costs = (_nested(case, payload, policy) if kind == "nested" else _residual(case, payload, policy))
+def _scan(case, rows, payload, selector):
+    starts, trigger, costs = selector.scan(case, payload)
     scan = dict(scan_rows=rows, scan_seed_weighted_sse=costs, scan_trigger_flags=trigger)
-    if kind == "residual":
-        scan["scan_anchor_kind"] = payload["anchor_kind"]
+    scan.update({key: values for key, values in payload.items() if key.startswith("scan_") and key not in scan})
     selected = np.flatnonzero(trigger)
     if not len(selected):
         return dict(rows=rows[:0], **scan)
@@ -128,9 +44,9 @@ def _scan(case, rows, payload, kind, policy):
                 seed_weighted_sse=costs[selected], **scan)
 
 
-def _scan_trial(rows, arrays, medians, payload, family, kind, policy, options):
+def _scan_trial(rows, arrays, medians, payload, family, selector, options):
     case = build_case(*arrays[:3], medians, options["sensor"], family)
-    return _scan(case, rows, payload, kind, policy)
+    return _scan(case, rows, payload, selector)
 
 
 def _finish_trial(rows, batch, test, options, result):
@@ -156,9 +72,9 @@ def _score_trial(rows, batch, test, options, params, details):
     return _finish_trial(rows, batch, test, options, score_fit(batch, params, **details))
 
 
-def _trial(rows, arrays, medians, payload, family, kind, policy, options):
+def _trial(rows, arrays, medians, payload, family, selector, options):
     case = build_case(*arrays[:3], medians, options["sensor"], family)
-    scanned = _scan(case, rows, payload, kind, policy)
+    scanned = _scan(case, rows, payload, selector)
     if not len(scanned["rows"]):
         return scanned
     selected = scanned["scan_trigger_flags"] != 0
@@ -226,20 +142,22 @@ def _run_chunks(groups, out, schedule, pool, workers, label, *, scanned):
 
 def _run_strategy(base, hist, medians, groups, anchors, anchor_kind, family, kind, settings, options,
                   out, pool, workers, batch_size):
+    selector = legacy_selector(family, kind, settings)
+    return _run_selector(base, hist, medians, groups, anchors, anchor_kind, family, selector, options,
+                         out, pool, workers, batch_size)
+
+
+def _run_selector(base, hist, medians, groups, anchors, anchor_kind, family, selector, options,
+                  out, pool, workers, batch_size):
     count_key = "counts" if options["fit_split"] == "all" else "train_counts"
     backend = options["backend"]
     scan_only = "execution" in options and backend != "cpu"
-    label = f"{options['sensor']} {backend} {family}G {kind}"
+    label = f"{options['sensor']} {backend} {family}G {selector.name}"
 
     def scan_schedule(rows):
-        if kind == "nested":
-            payload = {"pairs": base["g5_params"][rows],
-                       "objective": np.stack([base[f"g{k}_weighted_sse"][rows] for k in (1, 3, 5)])}
-        else:
-            payload = {"anchors": anchors[rows], "anchor_kind": anchor_kind[rows],
-                       "incumbent": base[f"g{family}_weighted_sse"][rows]}
+        payload = selector.payload(base, rows, family, anchors, anchor_kind)
         args = (rows, padded_histograms(hist, base["candidate_index"][rows], count_key), medians[rows],
-                payload, family, kind, settings, options)
+                payload, family, selector, options)
         return (_scan_trial if scan_only else _trial), args
 
     if not scan_only:
@@ -270,7 +188,7 @@ def _improves(new, previous):
     return np.isfinite(new) & (~np.isfinite(previous) | (new < previous - tolerance))
 
 
-def _merge_trials(result, family, trials):
+def _merge_trials(result, family, trials, trial_kinds):
     prefix = f"g{family}_"
     metrics = {key.removeprefix(prefix): key for key in result if key.startswith(prefix)}
     original = result[prefix + "weighted_sse"].copy()
@@ -292,7 +210,7 @@ def _merge_trials(result, family, trials):
         raw_rows = rows[winner]
         objective[raw_rows] = trial["weighted_sse"][winner]
         anchors[raw_rows] = trial["params"][winner]
-        best_raw_kind[raw_rows] = TRIAL_KIND[kind]
+        best_raw_kind[raw_rows] = trial_kinds[kind]
 
         improves_baseline = _improves(trial["weighted_sse"], original[rows])
         improves_incumbent = _improves(trial["weighted_sse"], result[prefix + "weighted_sse"][rows])
@@ -303,7 +221,7 @@ def _merge_trials(result, family, trials):
         replace_rows = rows[apply]
         for field, column in metrics.items():
             result[column][replace_rows] = trial[field][apply]
-        installed_kind[replace_rows] = TRIAL_KIND[kind]
+        installed_kind[replace_rows] = trial_kinds[kind]
         stats[kind] = {
             "attempted": len(rows),
             "scanned": len(trial["scan_rows"]),
@@ -326,36 +244,36 @@ def _merge_trials(result, family, trials):
     return anchors, stats
 
 
-def _apply(base, hist, medians, groups, config, baseline_meta, checkpoint, usage):
+def _apply(base, hist, medians, groups, selectors, trial_kinds, config, baseline_meta, checkpoint, usage):
     result = {key: values.copy() for key, values in base.items()}
-    policy = config["policy"]
     workers = config["workers"]
     cpu = baseline_meta["backend"] == "cpu"
     cpu_study = cpu and "execution" in baseline_meta
     pool = None
     archived, diagnostics = {}, {}
     try:
-        if workers > 1:
+        if selectors and groups and workers > 1:
             pool = ProcessPoolExecutor(max_workers=workers if cpu_study else workers - 1, initializer=_worker_setup,
                                        mp_context=multiprocessing.get_context("spawn"))
-        elif cpu:
+        elif selectors and groups and cpu:
             _worker_setup()
         anchors = base["g1_params"]
         anchor_kind = np.zeros(len(anchors), dtype=np.uint8)
         for family in (3, 5):
             if family not in baseline_meta["fit_families"]:
                 continue
-            settings = policy["families"].get(str(family), {})
             trials = {}
-            strategies = [kind for kind in ("residual", "nested") if settings.get(kind)]
-            for kind in strategies:
-                trial = _run_strategy(base, hist, medians, groups, anchors, anchor_kind, family, kind, settings[kind],
+            for selector in selectors:
+                if family not in selector.families:
+                    continue
+                kind = selector.name
+                trial = _run_selector(base, hist, medians, groups, anchors, anchor_kind, family, selector,
                                       baseline_meta, checkpoint / f"g{family}_{kind}", pool, workers,
                                       config["batch_size"])
                 trials[kind] = trial
                 archived.update({f"g{family}_{kind}_{key}": values for key, values in trial.items()})
                 usage.mark(f"g{family}_{kind}")
-            anchors, diagnostics[str(family)] = _merge_trials(result, family, trials)
+            anchors, diagnostics[str(family)] = _merge_trials(result, family, trials, trial_kinds)
             anchor_kind = result[f"r2_g{family}_objective_kind"]
     finally:
         if pool is not None:
@@ -429,7 +347,9 @@ def _solver_options(meta):
     }
 
 
-def refine(prepared, baseline, policy_path, out, *, scope=None, workers=None, batch_size=None, max_rows=None):
+def refine(prepared, baseline, policy_path, out, *, scope=None, workers=None, batch_size=None, max_rows=None,
+           record_paths=True):
+    """Run R2 with a policy file or a configured RefitSelection."""
     with output_lock(out), Resources() as usage:
         base, meta = _read_fit(prepared, baseline)
         if meta.get("refinement_round") is not None:
@@ -460,23 +380,40 @@ def refine(prepared, baseline, policy_path, out, *, scope=None, workers=None, ba
             raise ValueError("Use a positive batch size")
         if gpu_study:
             batch_size = min(batch_size, 2048)
-        policy = read_policy(policy_path, meta["fit_families"])
+        families = meta["fit_families"]
+        if isinstance(policy_path, RefitSelection):
+            selection = policy_path
+            policy = selection.to_policy(families)
+            policy_bytes = encode_policy(policy)
+        else:
+            policy_bytes = Path(policy_path).read_bytes()
+            policy = json.loads(policy_bytes)
+            selection = RefitSelection.from_policy(policy, families)
+        policy_digest = hashlib.sha256(policy_bytes).hexdigest()
+        selectors = selection.active_selectors(families)
+        trial_kinds = {**TRIAL_KIND, **{selector.name: selector.trial_kind for selector in selectors}}
+        trigger_flags = {"nested": NESTED_FLAGS, "residual": RESIDUAL_FLAGS,
+                         **{selector.name: selector.trigger_flags for selector in selectors}}
         meta["backend_options"] = _solver_options(meta)
         source_names = (
             "refine.py", "compare.py", "compare_data.py", "stage_resources.py", "common_fit.py",
             "polish_dev.py", "seed_dev.py", "science.py", "cpu_fit.py", "gpu_fit.py",
+            "selection.py", "nested_selector.py", "residual_selector.py", "selector_math.py",
         )
         if study:
             source_names += ("solver_study.py", *SOURCES[backend])
         sources = {name: digest(Path(__file__).parent / name) for name in source_names}
+        sources.update(selection.extra_source_hashes(families))
         config = {
             "baseline_metadata_sha256": digest(baseline / "metadata.json"),
             "baseline_fits_sha256": meta["fits_sha256"], "prepared_metadata_sha256": meta["prepared_metadata_sha256"],
-            "policy": policy, "policy_sha256": digest(policy_path), "source_sha256": sources,
+            "policy": policy, "policy_sha256": policy_digest, "source_sha256": sources,
             "backend_options": meta["backend_options"],
             "scope": scope, "max_rows": max_rows, "batch_size": batch_size, "workers": workers,
             "absolute_tolerance": ABSOLUTE_TOLERANCE, "relative_tolerance": RELATIVE_TOLERANCE,
         }
+        if not record_paths:
+            config["record_paths"] = False
         fingerprint = hashlib.sha256(json.dumps(config, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         if (out / "metadata.json").exists():
             saved = read_json(out / "metadata.json")
@@ -512,7 +449,8 @@ def refine(prepared, baseline, policy_path, out, *, scope=None, workers=None, ba
         usage.mark("load_shared_inputs")
         checkpoint = out / ".refinement-chunks"
         checkpoint.mkdir(exist_ok=True)
-        result, trials, diagnostics = _apply(base, hist, medians, groups, config, meta, checkpoint, usage)
+        result, trials, diagnostics = _apply(base, hist, medians, groups, selectors, trial_kinds,
+                                             config, meta, checkpoint, usage)
         counts, fit_diagnostics, moves = _labels_and_diagnostics(result, base, meta)
         usage.mark("review_and_select")
         save_npz(out / "fits.npz", result)
@@ -522,7 +460,8 @@ def refine(prepared, baseline, policy_path, out, *, scope=None, workers=None, ba
         incremental = usage.summary()
         summary = {
             **meta,
-            "prepared": relative(prepared, out), "baseline": relative(baseline, out),
+            "prepared": relative(prepared, out) if record_paths else None,
+            "baseline": relative(baseline, out) if record_paths else None,
             "baseline_metadata_sha256": config["baseline_metadata_sha256"],
             "baseline_fits_sha256": config["baseline_fits_sha256"],
             "refinement_round": 2, "refinement_scope": scope, "refinement_candidate_count": len(rows),
@@ -531,8 +470,8 @@ def refine(prepared, baseline, policy_path, out, *, scope=None, workers=None, ba
             "source_sha256": sources, "workers": workers, "batch_size": batch_size,
             "refinement_objective": "Strict weighted SSE improvement over the stored candidate using the frozen tolerance",
             "refinement_incumbent": "Among strict improvements and the incumbent, use the lowest objective within the best review eligibility",
-            "refinement_trial_kinds": TRIAL_KIND, "nested_trigger_flags": NESTED_FLAGS,
-            "residual_trigger_flags": RESIDUAL_FLAGS,
+            "refinement_trial_kinds": trial_kinds, "nested_trigger_flags": NESTED_FLAGS,
+            "residual_trigger_flags": RESIDUAL_FLAGS, "refinement_trigger_flags": trigger_flags,
             "trigger_score": "Weighted SSE of raw proposed starts on the same fit histogram and its original bin uncertainties",
             "refinement_anchor": "G3 residual starts use own R1 1G; G5 uses own raw-objective-best G3 after R2, even if review keeps another G3",
             "class_counts": counts, "r1_to_r2_final_classes": moves,
