@@ -9,8 +9,8 @@ import subprocess
 import sys
 
 from codes.modular.cluster import Config
-from rtn.processing import LEDGER, backfill, merge, parse, read, uuid7, validate, validate_row, write
-from rtn.tracking import collect, locked, register, track
+from rtn.processing import LEDGER, backfill, merge, parse, read, recent, uuid7, validate, validate_row, write
+from rtn.tracking import by_id, collect, link, locked, register, track
 from scripts.check_project_memory import finding_types
 
 
@@ -29,6 +29,9 @@ def comparable(rows, site, stage, kind, **filters):
         timeouts = [r.get("elapsed_s", r.get("reserved_s")) for r in group if r["status"] == "timeout"]
         result = {k: v for k, v in zip(columns, values) if v is not None}
         result.update(statuses=dict(Counter(r["status"] for r in group)), n=len(good))
+        result["commits"] = sorted({r.get("commit", "unknown") for r in group})
+        if any(r.get("source_dirty") for r in group):
+            result["includes_source_changes"] = True
         if good:
             result.update(min_s=min(good), median_s=statistics.median(good), max_s=max(good))
         if timeouts:
@@ -55,6 +58,12 @@ def main(args=None):
     parser.add_argument("--config", type=Path)
     actions = parser.add_subparsers(dest="action", required=True)
     actions.add_parser("id", help="Mint a fresh experiment UUIDv7")
+    lookup = actions.add_parser("lookup", help="Find one UUID and its public evidence and private artifact roles")
+    lookup.add_argument("uuid")
+    attach = actions.add_parser("link", help="Link an additional local result, report or log to a UUID")
+    attach.add_argument("uuid")
+    attach.add_argument("role")
+    attach.add_argument("target", type=Path)
     actions.add_parser("validate").add_argument("--staged", action="store_true")
     actions.add_parser("backfill", help="Import only missing reviewed historical keys")
     actions.add_parser("collect", help="Export public receipts on this server").add_argument("output", type=Path)
@@ -67,6 +76,7 @@ def main(args=None):
     stats.add_argument("--camera", choices=["c4", "c5"])
     stats.add_argument("--method")
     stats.add_argument("--cpus", type=int)
+    stats.add_argument("--last", type=int, choices=range(5, 11), default=10)
     for action in ("register", "run"):
         cmd = actions.add_parser(action, help="Register a reservation or wrap an uninstrumented process")
         cmd.add_argument("--stage", required=True)
@@ -85,6 +95,23 @@ def main(args=None):
     if opts.action == "id":
         print(uuid7())
         return
+    if opts.action in ("link", "lookup"):
+        config = Config.load(opts.config)
+        directory = by_id(config, opts.uuid)
+        if opts.action == "link":
+            if not opts.target.exists():
+                parser.error("The artifact is unavailable")
+            link(config, opts.uuid, opts.role, opts.target)
+            return
+        matches = [r for r in read() if opts.uuid in (r["experiment_id"], r.get("run_id"), r.get("job_id"))]
+        for row in matches:
+            validate_row(row)
+            print(json.dumps(row))
+        if directory.is_dir():
+            print("Local links", *sorted(p.name for p in directory.iterdir() if p.is_symlink()))
+        elif not matches:
+            parser.error("No matching ledger row or private artifact index on this site")
+        return
     if opts.action == "validate":
         if opts.staged:
             rows = parse(subprocess.run(["git", "show", ":results/processing.jsonl"],
@@ -95,8 +122,7 @@ def main(args=None):
         if not rows or any(finding_types(json.dumps(row)) for row in rows):
             raise ValueError("Empty ledger or possible private data")
     elif opts.action == "stats":
-        rows = read()
-        validate(rows)
+        rows = recent(opts.last)
         results = list(comparable(rows, opts.site, opts.stage, opts.kind, camera=opts.camera,
                                   method=opts.method, cpus=opts.cpus))
         if not results:

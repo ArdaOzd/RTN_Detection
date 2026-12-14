@@ -6,10 +6,9 @@ from datetime import datetime, timezone
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from platform import python_version
-import subprocess
 from time import perf_counter
 
-from rtn.processing import IDS
+from rtn.processing import public_ids
 from rtn.tracking import track
 
 from .compare_data import digest, read_json, save_json
@@ -31,24 +30,6 @@ def _sources():
             for package in ("codes/modular", "rtn") for path in sorted((root / package).glob("*.py"))}
 
 
-def _revision():
-    """Keep the replay checkout identifiable without logging local paths or remotes."""
-    root = Path(__file__).resolve().parents[2]
-    if not (root / ".git").exists():
-        return None
-
-    def git(*args):
-        return subprocess.run(["git", *args], cwd=root, check=True, capture_output=True,
-                              timeout=5).stdout.strip()
-
-    try:
-        commit = git("rev-parse", "--verify", "HEAD").decode("ascii")
-        changed = git("status", "--porcelain", "--", "codes/modular", "rtn")
-        return {"commit": commit, "source_changes": bool(changed)}
-    except (OSError, UnicodeError, subprocess.SubprocessError):
-        return None
-
-
 def _utc():
     return datetime.now(timezone.utc).isoformat()
 
@@ -60,8 +41,6 @@ def _measurements(row, data):
         budget = resources["workers"]
         row.update(workers=budget if resources["device"] == "cpu" and budget > 1 else budget - 1,
                    threads_per_worker=1)
-    if data["revision"] and not data["revision"]["source_changes"]:
-        row["commit"] = data["revision"]["commit"]
     source = data.get("input", {})
     if source.get("sensor") in ("c4", "c5"):
         row["camera"] = source["sensor"]
@@ -96,12 +75,14 @@ class RunLogger:
         with track(stage, "Match camera and candidate count before scaling the fit time.",
                    method=recipe["method"], workload=workload, output=out, previous=previous,
                    gpu=recipe["method"] != "cpu") as row:
-            ids = {key: row[key] for key in IDS if key in row}
+            ids = public_ids(row)
+            revision = ({"commit": row["commit"], "source_changes": row["source_dirty"]}
+                        if "commit" in row else None)
             if self.progress:
                 print("Experiment", row["experiment_id"], "run", row["run_id"], flush=True)
             start = perf_counter()
             data = {"schema": 1, **ids, "started_utc": _utc(), "status": "running", "recipe": recipe,
-                    "versions": _environment(), "revision": _revision(), "source_sha256": _sources(),
+                    "versions": _environment(), "revision": revision, "source_sha256": _sources(),
                     "stages": {}, "artifacts": {}}
             log = _Record(out, data, self.progress)
             log.save()

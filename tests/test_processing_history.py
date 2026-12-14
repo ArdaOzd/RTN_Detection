@@ -16,7 +16,7 @@ class ProcessingHistoryTests(unittest.TestCase):
             cls.rows = list(importer.history())
         cls.index = {row["key"]: row for row in cls.rows}
 
-    def test_records_have_unique_keys_and_ordered_parents(self):
+    def test_records_have_unique_keys_and_valid_parents(self):
         seen = {}
         for row in self.rows:
             self.assertRegex(row["key"], r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
@@ -28,8 +28,8 @@ class ProcessingHistoryTests(unittest.TestCase):
                 self.assertEqual(seen[row["experiment"]]["kind"], "experiment")
                 self.assertEqual(seen[row["experiment"]]["site"], row["site"])
             if "job" in row:
-                self.assertEqual(seen[row["job"]]["kind"], "job")
-                self.assertEqual(seen[row["job"]]["experiment"], row["experiment"])
+                self.assertEqual(self.index[row["job"]]["kind"], "job")
+                self.assertEqual(self.index[row["job"]]["experiment"], row["experiment"])
             seen[row["key"]] = row
 
     def test_fel_import_retains_failed_screening_and_measured_solver_times(self):

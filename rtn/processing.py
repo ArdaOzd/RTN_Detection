@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import subprocess
 from tempfile import NamedTemporaryFile
 import time
 from uuid import UUID
@@ -25,7 +26,7 @@ IDS = {"experiment_id", "run_id", "job_id", "replay_of"}
 REQUIRED = {"experiment_id", "kind", "site", "stage", "status", "end_reason", "note"}
 FIELDS = REQUIRED | COUNTS | MEASURES | LABELS | IDS | {
     "date", "started_utc", "finished_utc", "scheduler", "camera", "workload",
-    "evidence", "gpu_model", "commit",
+    "evidence", "gpu_model", "commit", "source_dirty", "submitted_commit", "component_commit",
 }
 
 
@@ -41,6 +42,28 @@ def valid_id(value):
             r"[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}", value):
         raise ValueError("Expected a canonical UUIDv7")
     return value
+
+
+def public_ids(record):
+    return {key: valid_id(record[key]) for key in sorted(IDS) if key in record}
+
+
+def revision():
+    """Capture the checkout at execution, even when it differs from submission."""
+    root = LEDGER.parents[1]
+
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=root, check=True, capture_output=True, text=True,
+                              timeout=5).stdout.strip()
+
+    try:
+        commit = git("rev-parse", "--verify", "HEAD")
+        if isinstance(commit, str) and re.fullmatch(r"[a-f0-9]{40,64}", commit):
+            dirty = git("status", "--porcelain", "--", "codes", "rtn", "scripts")
+            return {"commit": commit, "source_dirty": bool(dirty)}
+    except (OSError, UnicodeError, subprocess.SubprocessError):
+        pass
+    return {}
 
 
 def utc():
@@ -86,8 +109,11 @@ def validate_row(row):
     for key in {"started_utc", "finished_utc"} & row.keys():
         if datetime.fromisoformat(row[key].replace("Z", "+00:00")).tzinfo != timezone.utc:
             raise ValueError("Expected a UTC timestamp")
-    if "commit" in row and not re.fullmatch(r"[a-f0-9]{7,64}", row["commit"]):
-        raise ValueError("Invalid source revision")
+    for key in {"submitted_commit", "commit", "component_commit"} & row.keys():
+        if not re.fullmatch(r"[a-f0-9]{7,64}", row[key]):
+            raise ValueError("Invalid source revision")
+    if "source_dirty" in row and (type(row["source_dirty"]) is not bool or "commit" not in row):
+        raise ValueError("Invalid source revision status")
     if "evidence" in row and not re.fullmatch(
             r"(?:results|docs|codes)/[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*\.[a-z0-9]+", row["evidence"]):
         raise ValueError("Use a public repository evidence path")
@@ -142,6 +168,24 @@ def read(path=LEDGER):
     return parse(Path(path).read_text(encoding="utf-8"))
 
 
+def recent(limit=10, path=LEDGER):
+    """Seek from the end. Parse only the requested 5–10 most recent lines."""
+    if not 5 <= limit <= 10:
+        raise ValueError("Read five to ten lines for estimates")
+    with Path(path).open("rb") as stream:
+        position = stream.seek(0, os.SEEK_END)
+        tail = b""
+        while position and tail.count(b"\n") <= limit:
+            length = min(4096, position)
+            position -= length
+            stream.seek(position)
+            tail = stream.read(length) + tail
+    rows = parse(b"\n".join(tail.splitlines()[-limit:]).decode("utf-8"))
+    for row in rows:
+        validate_row(row)
+    return rows
+
+
 def write(path, rows):
     """Atomic replacement also protects readers during a simultaneous collection."""
     path = Path(path)
@@ -191,7 +235,17 @@ def merge(existing, additions):
         index[uid] = dict(kind="experiment", experiment_id=uid, site=next(iter(sites)) if len(sites) == 1
                           else "multiple", stage="experiment", status=status, end_reason="member-status",
                           note="Check individual attempts and count each reservation once.")
-    rows = sorted(index.values(), key=lambda r: (r["experiment_id"], r["kind"], identity(r)))
+    # Keep historical same-day evidence in import order and live attempts in
+    # execution order, even when an older experiment is resumed on another site.
+    def order(row):
+        if "key" in row:
+            return (0, row.get("date", ""))
+        stamp = row.get("finished_utc") or row.get("started_utc")
+        if stamp:
+            return (1, datetime.fromisoformat(stamp.replace("Z", "+00:00")).timestamp())
+        return (1, (UUID(identity(row)).int >> 80) / 1000)
+
+    rows = sorted(index.values(), key=order)
     validate(rows)
     return rows
 

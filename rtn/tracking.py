@@ -7,11 +7,30 @@ from pathlib import Path
 import re
 
 from .accounting import read_job
-from .processing import FINAL, SITES, read, utc, uuid7, valid_id, validate_row, write
+from .processing import FINAL, SITES, read, revision, utc, uuid7, valid_id, validate_row, write
 
 
 def spool(config):
     return config.path("RESULTS_ROOT") / ".processing"
+
+
+def by_id(config, uid):
+    return spool(config) / "by-id" / valid_id(uid)
+
+
+def link(config, uid, role, target):
+    """Keep local paths in private symlinks. Never redirect an existing link."""
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_.-]{0,80}", role):
+        raise ValueError("Invalid artifact role")
+    directory = by_id(config, uid)
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    path = directory / role
+    relative = os.path.relpath(target, directory)
+    try:
+        path.symlink_to(relative)
+    except FileExistsError:
+        if not path.is_symlink() or os.readlink(path) != relative:
+            raise ValueError("Artifact role already in use") from None
 
 
 @contextmanager
@@ -38,7 +57,10 @@ def save_job(config, row, number):
         pattern = r"\d+(?:\[\d+\])?" if row["scheduler"] == "pbs" else r"\d+(?:_\d+)?"
         if not re.fullmatch(pattern, number):
             raise ValueError("Use a numeric scheduler job or array task number")
-    write(spool(config) / (row["run_id"] + ".job"), [{"number": number, "row": row}])
+    path = spool(config) / (row["run_id"] + ".job")
+    write(path, [{"number": number, "row": row}])
+    link(config, row["experiment_id"], row["run_id"], by_id(config, row["run_id"]))
+    link(config, row["run_id"], "accounting", path)
 
 
 def register(config, number, stage, note, **fields):
@@ -93,16 +115,27 @@ def track(stage, note, *, gpu=False, output=None, previous=None, config=None, **
     start = utc()
     row = dict(kind="run", run_id=uuid7(), site=SITES.get(scheduler, "local"), stage=stage,
                note=note, started_utc=start, date=start[:10], status="running", end_reason="running",
-               **ids, **fields)
+               **ids, **fields, **revision())
+    indexed = (scheduler or output is None or
+               Path(output).resolve().is_relative_to(config.path("RESULTS_ROOT").resolve()))
+    path = spool(config) / (row["run_id"] + ".run")
 
     def save():
         validate_row(row)
         if output is not None:
             write(Path(output) / "processing.jsonl", [row])
-        if scheduler or output is None:
-            write(spool(config) / (row["run_id"] + ".run"), [row])
+        if indexed:
+            write(path, [row])
 
     save()
+    if indexed:
+        uid = row["run_id"]
+        link(config, uid, "receipt", path)
+        link(config, row["experiment_id"], uid, by_id(config, uid))
+        if "job_id" in row:
+            link(config, row["job_id"], uid, by_id(config, uid))
+        if output is not None:
+            link(config, uid, "results", output)
     usage = ProcessUsage(gpu=gpu)
     try:
         with usage:
@@ -152,4 +185,15 @@ def collect(config):
             if row.get("cpus") and "avg_cpus" in row:
                 row["cpu_pct"] = round(100 * row["avg_cpus"] / row["cpus"], 4)
         rows.append(row)
+    for uid, job in jobs.items():
+        children = [r for r in rows if r.get("job_id") == uid]
+        commits = {(r.get("commit"), r.get("source_dirty")) for r in children}
+        if len(commits) == 1:
+            commit, dirty = commits.pop()
+            if commit and dirty is not None:
+                job.update(commit=commit, source_dirty=dirty)
+        if len(children) == 1:
+            for key in ("camera", "method", "workload", "blocks", "pixels", "frames", "images_read", "candidates"):
+                if key in children[0]:
+                    job.setdefault(key, children[0][key])
     return rows

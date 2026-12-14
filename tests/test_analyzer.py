@@ -22,7 +22,7 @@ from codes.modular.run_logger import RunLogger
 from codes.modular.selection import RefitSelection, ResidualSelector
 from codes.modular.solver_study import METHODS
 from rtn.processing import read, valid_id
-from rtn.tracking import spool
+from rtn.tracking import by_id, spool
 
 
 @dataclass(frozen=True)
@@ -213,6 +213,9 @@ class AnalyzerTests(unittest.TestCase):
                     self.assertEqual(receipt["row"]["reserved_s"], 1200)
                     self.assertEqual(receipt["number"], "42")
                     self.assertEqual(receipt["row"]["cpus"], 6 if name == "cpu" else 4)
+                    for role in ("stdout", "stderr"):
+                        self.assertIn(args[-6] + "." + role, args)
+                        self.assertTrue((by_id(config, args[-6]) / role).is_symlink())
                     device = "cpu" if name == "cpu" else "cuda"
                     self.assertEqual(args[-5:], [device, *arguments])
                     if scheduler == "slurm":

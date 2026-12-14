@@ -66,15 +66,15 @@ def _fel_blocks():
         "cpu": ("fit-refine", "Two analyzer processes ran in sequence with up to eight fit workers each."),
         "find": ("locate", "Acquisition lookup was a separate short CPU job."),
         "gpu": ("fit-refine", "Ten analyzer processes ran in sequence after the CUDA preflight."),
-        "screen": ("screen", "C4 saved read and preparation timings before the archived byte check failed."),
+        "screen": ("screen", "C4 completed read and preparation. A later check accepted AD roundoff after the checksum failure."),
         "verify": ("verify", "Independent verification read the solver output."),
-        "screenb": ("screen", "C5 saved timings before the archived byte check failed and reached its RAM grant."),
+        "screenb": ("screen", "C5 reached its RAM grant. A later check accepted AD roundoff after the checksum failure."),
         "replay": ("replay", "Two trust-region processes reproduced the archived numerical results."),
         "check": ("compare", "The follow-up array comparison passed with the documented AD tolerance."),
     }
     replay_path = f"{FEL_BLOCKS}/replay.json"
     replays = _json(replay_path)
-    for job in _csv(evidence):
+    for job in sorted(_csv(evidence), key=lambda item: int(item["finished_offset_s"])):
         name = job["stage"]
         stage, note = stages[name]
         job_key = f"job-{name}"
@@ -109,12 +109,13 @@ def _fel_blocks():
             fields.update(_gpu(RTX_4090, avg, max(row["peak_pct"] for row in gpu_runs),
                                max(row["peak_memory_mib"] for row in gpu_runs), 24_564, 250))
             fields.update(processes=2)
-        yield _row(key, "fel", evidence, suffix=job_key, kind="job", stage=stage, note=note,
+        allocation = _row(key, "fel", evidence, suffix=job_key, kind="job", stage=stage, note=note,
                    status="failed" if exit_code else "completed",
                    end_reason="checksum-mismatch" if exit_code else "job-exited", **fields)
 
         if name in {"cpu", "gpu"}:
-            for run in records:
+            for run in sorted(records, key=lambda r: _json(
+                    f"{FEL_BLOCKS}/{r['camera']}/{r['method']}/run.json")["finished_utc"]):
                 camera, method = run["camera"], run["method"]
                 is_gpu = method != "cpu"
                 if is_gpu != (name == "gpu"):
@@ -135,7 +136,9 @@ def _fel_blocks():
                            candidates=int(run["candidates"]), processes=1, exit_code=timing["exit_code"],
                            peak_ram_mib=float(run["peak_pss_mib"]), ram_metric="fit-refine-pss",
                            fit_s=float(run["initial_s"]), refine_s=float(run["refine_s"]),
-                           commit=receipt["revision"]["commit"], workload="Prepared paper tile", **fields)
+                           commit=receipt["revision"]["commit"], source_dirty=receipt["revision"]["source_changes"],
+                           started_utc=receipt["started_utc"], finished_utc=receipt["finished_utc"],
+                           workload="Prepared paper tile", **fields)
         elif name == "replay":
             for camera, measurement in replays.items():
                 gpu = measurement["gpu"]
@@ -147,6 +150,7 @@ def _fel_blocks():
                            candidates=14_432 if camera == "c4" else 14_526, cpus=4,
                            elapsed_s=measurement["seconds"], workload="Prepared paper tile replay",
                            **_gpu(gpu["model"], gpu["mean_pct"], gpu["peak_pct"], gpu["peak_memory_mib"], 24_564, 250))
+        yield allocation
 
 
 def _fel_early_cpu():
@@ -206,7 +210,7 @@ def _phoebe_analyzer():
                     direct = arm in {"old", "old2"}
                     fields = {"gpu_model": A100, "gpus_used": 1} if gpu else {}
                     if direct:
-                        fields["commit"] = "ab8ec48ab62b674b8d0a7df3ba8c19b36da121b7"
+                        fields["component_commit"] = "ab8ec48ab62b674b8d0a7df3ba8c19b36da121b7"
                     note = ("Prepared histograms were reused for every screened pixel."
                             if gpu else "The cached raw tile was prepared before fitting 256 selected pixels.")
                     if arm == "old" and camera["camera"] == "c4":

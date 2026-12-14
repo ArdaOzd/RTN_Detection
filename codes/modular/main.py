@@ -9,7 +9,8 @@ import sys
 
 from rtn.runtime import configure_native_environment
 from rtn.accounting import _memory_mib, _seconds
-from rtn.tracking import job_record, save_job
+from rtn.processing import revision
+from rtn.tracking import job_record, link, save_job
 
 if __name__ == "__main__":
     configure_native_environment()
@@ -49,6 +50,8 @@ def submit(method, walltime, arguments, *, config=None, cpus=None):
     cpus, memory, walltime = config.request(cuda=gpu, walltime=walltime, cpus=cpus)
     record = job_record(config, stage, "Include interpreter startup and input verification.",
                         method=method, cpus=cpus, gpus=int(gpu), ram_mib=_memory_mib(memory, default_unit="m"))
+    if source := revision():
+        record["submitted_commit"] = source["commit"]
     if re.fullmatch(r"\d+:[0-5]\d:[0-5]\d", walltime):
         record["reserved_s"] = _seconds(walltime)
     if "--sensor" in arguments:
@@ -59,6 +62,10 @@ def submit(method, walltime, arguments, *, config=None, cpus=None):
     # Both schedulers default their output files to the submission directory.
     logs = config.path("RESULTS_ROOT") / "scheduler-logs"
     logs.mkdir(mode=0o700, parents=True, exist_ok=True)
+    for role, flag in (("stdout", "-o"), ("stderr", "-e")):
+        filename = record["run_id"] + "." + role
+        command[1:1] = [flag, filename]
+        link(config, record["run_id"], role, logs / filename)
     save_job(config, record, None)
     try:
         result = subprocess.run(command, cwd=logs, check=True, text=True, capture_output=True)

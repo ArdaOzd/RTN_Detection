@@ -9,7 +9,7 @@ from uuid import UUID
 
 from codes.modular.cluster import Config
 from rtn import processing as ledger
-from rtn.tracking import collect, register, spool, track
+from rtn.tracking import by_id, collect, link, register, spool, track
 from scripts.processing_stats import comparable, update
 
 
@@ -34,7 +34,7 @@ class ProcessingTests(unittest.TestCase):
         first = register(self.config, "234", "screen", "First pilot.")
         second = dict(first, run_id=ledger.uuid7(), site="phoebe", scheduler="slurm")
         rows = update(self.path, [first, second])
-        self.assertEqual(rows[0]["site"], "multiple")
+        self.assertEqual(next(r for r in rows if r["kind"] == "experiment")["site"], "multiple")
         self.assertEqual(ledger.read(self.path), rows)
         self.assertEqual(len(self.path.read_text().splitlines()), 3)
         self.assertEqual(update(self.path, [first]), rows)
@@ -54,6 +54,12 @@ class ProcessingTests(unittest.TestCase):
         self.assertNotEqual(first["run_id"], child["run_id"])
         self.assertEqual(child["replay_of"], first["run_id"])
         self.assertEqual(first["job_id"], job["run_id"])
+        self.assertTrue((by_id(self.config, job["run_id"]) / first["run_id"] / "receipt").is_file())
+        self.assertTrue((by_id(self.config, first["experiment_id"]) / first["run_id"]).is_dir())
+        self.assertEqual(first["commit"], ledger.revision()["commit"])
+        link(self.config, first["run_id"], "report", self.path)
+        with self.assertRaises(ValueError):
+            link(self.config, first["run_id"], "report", self.root)
         self.assertEqual(len(list(spool(self.config).glob("*.job"))), 1)
         with patch("rtn.tracking.read_job", return_value=dict(
                 status="failed", end_reason="nonzero-exit", reserved_s=90, elapsed_s=9, cpus=2, gpus=0)) as read:
@@ -69,6 +75,8 @@ class ProcessingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ledger.merge(new, [dict(first, elapsed_s=999)])
         self.assertEqual(ledger.merge(new, batch), new)
+        self.assertEqual(next(r for r in new if r["kind"] == "job")["commit"], first["commit"])
+        self.assertTrue((by_id(self.config, first["run_id"]) / "report").is_file())
 
     def test_interrupted_array_and_same_number_on_another_scheduler(self):
         config = Config(self.config.file, {**self.config.values, "SCHEDULER": "slurm"})
@@ -94,6 +102,16 @@ class ProcessingTests(unittest.TestCase):
         first, second = comparable(rows, "fel", "fit", "run")
         self.assertEqual((first["n"], first["median_s"], second["max_s"]), (2, 15, 7))
         self.assertEqual(first["statuses"]["failed"], 1)
+
+    def test_only_latest_five_to_ten_lines_are_parsed_for_estimates(self):
+        examples = ledger.read()[-10:]
+        ledger.write(self.path, examples)
+        self.path.write_bytes(b"earlier invalid data\n" + self.path.read_bytes())
+        self.assertEqual(ledger.recent(path=self.path), examples)
+        self.assertEqual(ledger.recent(5, self.path), examples[-5:])
+        for count in (4, 11):
+            with self.assertRaises(ValueError):
+                ledger.recent(count, self.path)
 
     def test_validation_rejects_bad_public_data_and_missing_parents(self):
         with self.assertRaises(ValueError):
