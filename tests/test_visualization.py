@@ -25,6 +25,19 @@ class VisualizationTests(unittest.TestCase):
     def tearDown(self):
         plt.close("all")
 
+    def test_first_block_trace_and_frame_follow_the_saved_time_axis(self):
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "example_1q1b.npy"
+            data = np.zeros((256, 256, 4), dtype="<u2")
+            data[21, 33] = [3, 5, 1, 6]
+            np.save(path, data)
+            view = RTNVisualizer()
+            np.testing.assert_array_equal(view.plot_image(path, frame=3).images[0].get_array(), data[:, :, 3])
+            trace = view.plot_trace(path, pixel=(21, 33)).lines[0].get_ydata()
+            np.testing.assert_array_equal(trace, data[21, 33])
+            histogram = view.plot_histogram(path, pixel=(21, 33))
+            self.assertEqual(histogram.patches[0].get_data().values.sum(), 4)
+
     def test_import_and_construction_do_not_initialize_plotting(self):
         subprocess.run(
             [sys.executable, "-c", (

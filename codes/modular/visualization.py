@@ -53,7 +53,7 @@ class RTNVisualizer:
 
     def plot_image(self, source, *, frame=0, origin=None, camera=None, roi=None,
                    plane=None, hdu=None, vmin=None, vmax=None, ax=None):
-        """Plot a 2D image, one frame of a frame-first stack, or one physical FITS image.
+        """Plot a 2D image, a mapped stack frame, or one physical FITS image.
 
         FITS ROI bounds are (top, bottom, left, right), in the stored array
         by default or in analysis coordinates when a camera is provided.
@@ -80,7 +80,7 @@ class RTNVisualizer:
                            "ADU", ax, vmin, vmax)
 
     def plot_trace(self, source, *, pixel=None, origin=None, ax=None):
-        """Plot a 1D trace or one pixel of a frame-first array or NPY stack.
+        """Plot a 1D trace or one pixel of a frame-first array or mapped NPY stack.
 
         If the stack has a sensor origin, pixel uses sensor coordinates.
         """
@@ -245,11 +245,17 @@ def _metadata(source):
 
 def _array(source):
     import numpy as np
+    from .npy import npy_layout
 
     if isinstance(source, _PATH):
         path = Path(source)
         if path.suffix.lower() != ".npy":
             raise ValueError("An array file must use the NPY format")
+        if npy_layout(path) == "frames-last":
+            from .images import ImageReader
+
+            stack = ImageReader().read_npy(path)
+            return stack.images, stack.origin
         metadata = path.with_name("tile.json")
         origin = (0, 0)
         if path.name == "raw.npy" and metadata.is_file():

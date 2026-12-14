@@ -17,12 +17,14 @@ from codes.modular.cluster import Config
 from codes.modular.compare_data import digest, read_json
 from codes.modular.cpu_fit import CPUTrustRegion
 from codes.modular.images import ImageReader
-from codes.modular.main import build_analyzer, submit
+from codes.modular.main import build_analyzer, main, submit
 from codes.modular.run_logger import RunLogger
 from codes.modular.selection import RefitSelection, ResidualSelector
 from codes.modular.solver_study import METHODS
+from codes.modular.verify_results import verify_prepared
 from rtn.processing import read, valid_id
 from rtn.tracking import by_id, spool
+from scripts.sequence_stacks import write_stack
 
 
 @dataclass(frozen=True)
@@ -54,6 +56,76 @@ class AnalyzerTests(unittest.TestCase):
             fitter=CPUTrustRegion(max_nfev=12), logger=RunLogger(progress=False),
             classifier=DitheredAD(dither_seed=23), preparation=Preparation(block_pixels=2),
         )
+
+    def test_frames_last_matches_frame_first_and_replays_renamed_input(self):
+        path = self.root / "other.npy"
+        np.save(path, np.load(self.raw).transpose(1, 2, 0).copy())
+        reader = ImageReader(npy_layout="frames-last")
+        for scale in ("pixel", "tile"):
+            base = replace(self.analyzer, preparation=Preparation(clip_scale=scale, block_pixels=4))
+            reference = base.run(self.raw, self.root / ("ref-" + scale), sensor="c5")
+            result = replace(base, reader=reader).run(path, self.root / scale, sensor="c5")
+            saved = RunLogger.verify(result.output)
+            self.assertEqual(saved["recipe"]["reader"]["npy_layout"], "frames-last")
+            self.assertEqual(saved["input"]["raw_sha256"], digest(path))
+            self.assertEqual(saved["input"]["shape"], [200, 2, 3])
+            row, = read(result.output / "processing.jsonl")
+            self.assertEqual((row["images_read"], row["frames"], row["pixels"]), (0, 200, 6))
+            for file, sha in saved["artifacts"].items():
+                if file.endswith(".npz"):
+                    self.assertEqual(sha, digest(reference.output / file), file)
+            metadata, _, _, summary = verify_prepared(result.prepared, "c5", False, None, None, path, None)
+            self.assertEqual(metadata["raw_layout"], "frames-last")
+            self.assertEqual(summary["raw_histograms_verified"], 6)
+        moved = path.rename(self.root / "renamed.npy")
+        replay = RTNAnalyzer.replay(result.output, moved, self.root / "replay")
+        self.assertTrue(RunLogger.verify(replay.output)["replay_verified"])
+
+    def test_legacy_npy_replay_does_not_infer_layout_from_a_new_filename(self):
+        first = self.analyzer.run(self.raw, self.root / "old", sensor="c4")
+        receipt = first.output / "run.json"
+        data = read_json(receipt)
+        del data["recipe"]["reader"]["npy_layout"]
+        receipt.write_text(json.dumps(data))
+        moved = self.raw.rename(self.root / "renamed_1q1b.npy")
+        replay = RTNAnalyzer.replay(first.output, moved, self.root / "replay")
+        self.assertTrue(RunLogger.verify(replay.output)["replay_verified"])
+
+    def test_layout_option_survives_submission(self):
+        args = ["analyze", str(self.raw), str(self.root / "new"), "--sensor", "c4",
+                "--npy-layout", "frames-last", "--submit"]
+        with patch("sys.argv", args), patch("codes.modular.main.submit") as launch:
+            main()
+        forwarded = launch.call_args.args[2]
+        self.assertEqual(forwarded[forwarded.index("--npy-layout") + 1], "frames-last")
+
+    def test_published_first_block_matches_c5_fits_on_the_same_top_left_pixels(self):
+        folder = self.root / "example_1q"
+        folder.mkdir()
+        files = []
+        rng = np.random.default_rng(42)
+        for i in range(10):
+            image = rng.integers(32766, 32771, size=(258, 261), dtype=np.uint16)
+            image[13, 51] += 30 * (i % 2)
+            frame = folder / f"{i}.fits"
+            hdu = fits.CompImageHDU(image, compression_type="RICE_1", tile_shape=(1, 261))
+            fits.HDUList([fits.PrimaryHDU(), hdu]).writeto(frame)
+            files.append(frame)
+        manifest = self.root / "files.json"
+        manifest.write_text(json.dumps([[str(path) for path in files]]))
+        write_stack(folder, files)
+        direct = replace(self.analyzer, preparation=Preparation(), classifier=RangeScreen(),
+                         fitter=CPUTrustRegion(components=1))
+        fits_reader = ImageReader(roi=(0, 256, 0, 256))
+        reference = replace(direct, reader=fits_reader).run(manifest, self.root / "fits", sensor="c5")
+        with patch("astropy.io.fits.open", side_effect=AssertionError):
+            result = direct.run(self.root / "example_1q1b.npy", self.root / "mapped", sensor="c5")
+        saved = RunLogger.verify(result.output)
+        self.assertEqual(saved["input"]["origin"], [0, 0])
+        self.assertEqual(saved["input"]["shape"], [10, 256, 256])
+        self.assertEqual(saved["stages"]["fit"]["candidates"], 1)
+        self.assertEqual(saved["input"]["artifact_sha256"], RunLogger.verify(reference.output)["input"]["artifact_sha256"])
+        self.assertEqual(digest(result.final / "fits.npz"), digest(reference.final / "fits.npz"))
 
     def test_round_trip_rejects_input_drift_and_tampering(self):
         result = self.analyzer.run(self.raw, self.root / "first", sensor="c4")

@@ -12,6 +12,7 @@ from typing import Protocol
 import numpy as np
 
 from .anderson_darling import DEFAULT_DITHER_SEED, DitheredAD
+from .npy import npy_layout, open_frames
 from .stage_resources import Resources
 
 
@@ -112,7 +113,8 @@ def pack_histograms(left_center, counts):
 
 def prepare(raw, sensor, out, *, frame_manifest=None, source_metadata=None, dither_seed=DEFAULT_DITHER_SEED,
             split_seed=20261211, clip_scale="pixel", block_pixels=256, force_all=False,
-            allow_nonpaper=False, classifier: Classifier | None = None, origin_yx=None, record_paths=True):
+            allow_nonpaper=False, classifier: Classifier | None = None, origin_yx=None, record_paths=True,
+            raw_layout="auto"):
     """Prepare a tile and retain reconstructable traces and grids.
 
     When supplying a classifier, configure its seed on the classifier itself.
@@ -135,11 +137,10 @@ def prepare(raw, sensor, out, *, frame_manifest=None, source_metadata=None, dith
         raise FileExistsError("Prepared output already has a completion record")
 
     with Resources() as usage:
-        stack = np.load(raw, mmap_mode="r", allow_pickle=False)
-        if stack.ndim != 3 or min(stack.shape) < 1 or stack.shape[0] < 2:
-            raise ValueError("Raw stack must have shape (frames, rows, columns) with at least two frames")
-        if stack.dtype.kind not in "iuf" or not stack.flags.c_contiguous:
-            raise ValueError("Raw stack must be C-order with real numerical values")
+        raw_layout = npy_layout(raw, raw_layout)
+        if not allow_nonpaper and raw_layout != "frames-first":
+            raise ValueError("Paper input requires frame-first storage")
+        stack = open_frames(raw, raw_layout)
         n_frames, height, width = stack.shape
         expected, paper_origin = PAPER_TILES[sensor]
         if not allow_nonpaper and (stack.shape != (expected, 256, 256) or frame_manifest is None):
@@ -173,7 +174,8 @@ def prepare(raw, sensor, out, *, frame_manifest=None, source_metadata=None, dith
         usage.mark("verify_inputs")
 
         n_pixels = height * width
-        flat = stack.reshape(n_frames, n_pixels)
+        # Both supported layouts keep rows and columns adjacent in pixel order.
+        traces = stack.reshape(n_frames, n_pixels).T
         frame_test = frame_holdout(n_frames)
         screening = classifier.start(n_frames)
         is_ad = isinstance(classifier, DitheredAD)
@@ -193,7 +195,7 @@ def prepare(raw, sensor, out, *, frame_manifest=None, source_metadata=None, dith
         if clip_scale == "tile":
             for start in range(0, n_pixels, block_pixels):
                 section = slice(start, start + block_pixels)
-                block = np.ascontiguousarray(flat[:, section].T, dtype=np.float64)
+                block = np.ascontiguousarray(traces[section], dtype=np.float64)
                 rms[section] = block.std(axis=1, ddof=1)
             finite_rms = rms[np.isfinite(rms)]
             if not len(finite_rms):
@@ -208,7 +210,7 @@ def prepare(raw, sensor, out, *, frame_manifest=None, source_metadata=None, dith
         for start in range(0, n_pixels, block_pixels):
             t = perf_counter()
             section = slice(start, start + block_pixels)
-            block = np.array(flat[:, section].T, dtype=np.float64, order="C", copy=True)
+            block = np.array(traces[section], dtype=np.float64, order="C", copy=True)
             valid = np.isfinite(block).all(axis=1)
             validity[section] = valid
             median[section] = np.median(block, axis=1)
@@ -297,7 +299,9 @@ def prepare(raw, sensor, out, *, frame_manifest=None, source_metadata=None, dith
             "raw_sha256": raw_sha,
             "ordered_frame_manifest": relative(frame_manifest, out) if record_paths else None,
             "ordered_frame_manifest_sha256": frames_sha,
-            "frame_order": input_details.get("order", "raw array axis zero as supplied"),
+            "raw_layout": raw_layout,
+            "frame_order": input_details.get("order", "raw array axis two as supplied"
+                                             if raw_layout == "frames-last" else "raw array axis zero as supplied"),
             "source_metadata": relative(source_metadata, out) if record_paths else None,
             "source_metadata_sha256": digest(source_metadata) if source_metadata else None,
             "overscan": input_details.get("overscan"),

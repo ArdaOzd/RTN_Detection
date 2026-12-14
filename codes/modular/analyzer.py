@@ -76,10 +76,13 @@ class RTNAnalyzer:
             with log.stage("ingest") as stage:
                 stack = self.reader.read(source, sensor, Path(scratch))
                 stage.update(kind=stack.kind, source_sha256=stack.source_sha256)
+                if stack.kind == "npy":
+                    log.data["recipe"]["reader"]["npy_layout"] = stack.layout
             with log.stage("screen") as stage:
                 meta = prepare(stack.raw, sensor, out / "prepared", classifier=self.classifier,
                                allow_nonpaper=stack.kind != "paper", frame_manifest=stack.manifest,
                                source_metadata=stack.tile, origin_yx=stack.origin, record_paths=False,
+                               raw_layout=stack.layout,
                                **asdict(self.preparation))
                 stage.update(candidates=meta["candidate_count"], classifier=meta["classifier"],
                              component_seconds=meta["component_wall_seconds"])
@@ -154,8 +157,11 @@ class RTNAnalyzer:
         name = recipe.get("classifier", DitheredAD.name)
         if name not in classifiers:
             raise ValueError("Provide the recorded custom classifier type for replay")
+        reader = dict(recipe.get("reader", {}))
+        if saved.get("stages", {}).get("ingest", {}).get("kind") == "npy":
+            reader.setdefault("npy_layout", "frames-first")
         analyzer = cls(
-            reader=ImageReader(**recipe.get("reader", {})),
+            reader=ImageReader(**reader),
             classifier=classifiers[name](**recipe.get("classifier_settings", {})),
             preparation=Preparation(**recipe.get("preparation", {})),
             fitter=METHODS[recipe["method"]](**recipe["fitter"]),

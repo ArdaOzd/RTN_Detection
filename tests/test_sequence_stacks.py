@@ -9,6 +9,7 @@ from unittest.mock import patch
 import numpy as np
 from astropy.io import fits
 
+from codes.modular.images import ImageReader
 from scripts.sequence_stacks import discover, write_stack
 
 
@@ -24,6 +25,28 @@ def write_frame(path, offset, *, compressed):
 
 
 class SequenceStackTests(unittest.TestCase):
+    def test_cubic_stack_uses_name_instead_of_guessing_the_frame_axis(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "sequence_1q1b.npy"
+            data = np.lib.format.open_memmap(path, mode="w+", dtype="<u2", shape=(256, 256, 256))
+            data[1, 5, 7] = 411
+            data[7, 1, 5] = 901
+            del data
+            stack = ImageReader().read_npy(path)
+            self.assertEqual(stack.images[7, 1, 5], 411)
+            self.assertEqual(ImageReader(npy_layout="frames-first").read_npy(path).images[7, 1, 5], 901)
+            ordinary = path.rename(path.with_name("ordinary.npy"))
+            self.assertEqual(ImageReader().read_npy(ordinary).images[7, 1, 5], 901)
+
+    def test_rejects_malformed_first_blocks(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "sequence_1q1b.npy"
+            for shape, dtype in [((256, 256, 1), "<u2"), ((256, 255, 2), "<u2"), ((256, 256, 2), "<f4")]:
+                with self.subTest(shape=shape, dtype=dtype):
+                    np.save(path, np.zeros(shape, dtype=dtype))
+                    with self.assertRaises(ValueError):
+                        ImageReader().read_npy(path)
+
     def test_multiple_batches_write_once_and_read_back_in_frame_order(self):
         with tempfile.TemporaryDirectory() as temporary:
             series = Path(temporary) / "acquisition_1q"
@@ -90,6 +113,14 @@ class SequenceStackTests(unittest.TestCase):
                     self.assertEqual(stack.shape, (256, 256, 3))
                     self.assertEqual(stack.dtype, np.dtype("uint16"))
                     np.testing.assert_array_equal(stack, expected[series])
+                    with patch("astropy.io.fits.open", side_effect=AssertionError):
+                        mapped = ImageReader().read_npy(output)
+                        images = mapped.images
+                    self.assertEqual(mapped.origin, (0, 0))
+                    self.assertIsInstance(images, np.memmap)
+                    self.assertFalse(images.flags.writeable)
+                    self.assertTrue(np.shares_memory(images, images.reshape(len(files), -1).T))
+                    np.testing.assert_array_equal(images, expected[series].transpose(2, 0, 1))
 
     def test_reuses_matching_stack_and_preserves_a_mismatch(self):
         with tempfile.TemporaryDirectory() as temporary:

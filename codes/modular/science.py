@@ -12,6 +12,7 @@ from scipy.signal import lfilter
 
 from .common_fit import PARAMETER_NAMES
 from .compare_data import atomic_file, digest, save_json, save_npz
+from .npy import open_frames
 from .science_temporal import temporal_evidence
 
 
@@ -653,7 +654,7 @@ def _stratified_traces(fits, raw, screen, metadata, order, valid_edges, per_stra
 
 def audit_real(prepared, runs, raw_path, manifest, per_stratum, pixel_split="all", chronology_manifest=None):
     metadata, screen = _read_screen(prepared, raw_path, manifest)
-    raw = np.load(raw_path, mmap_mode="r", allow_pickle=False)
+    raw = open_frames(raw_path, metadata.get("raw_layout", "frames-first"))
     if raw.shape[1:] != screen["median"].shape:
         raise ValueError("Real raw tile and prepared screen dimensions disagree")
     fits = {}

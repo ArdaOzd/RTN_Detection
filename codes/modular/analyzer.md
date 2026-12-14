@@ -78,7 +78,7 @@ The family cap `components=5` fits 1G, 3G and 5G. Set it to 3 for 1G and 3G, or 
 ## Inputs and stage boundaries
 
 - **Paper tile directory.** Supply the folder with `tile.json`, `frames.jsonl` and either `raw.npy` or the retained `raw.npy.gz` with `raw-archive.json`. The reader verifies the packed and decoded digests when restoring. The preparation checks camera, geometry, raw bytes and frame order. A temporary decoded copy is released after preparation.
-- **NumPy.** Pass a real numeric C-order `.npy` array with shape `(frames, rows, columns)`. Frame order is axis zero. The reader memory-maps the file and assumes origin `(0, 0)`. For an offset tile set `ImageReader(origin=(row, column))`. The paper C5 origin is `(256, 256)`.
+- **NumPy.** The reader maps C-order NPY files read-only. [First-block arrays](../../docs/sequence-stacks.md) named `*_1q1b.npy` contain `uint16` samples of shape `(256, 256, frames)` at origin `(0, 0)` on both cameras. Other numeric files default to `(frames, rows, columns)`. Use `--npy-layout frames-last` or `ImageReader(npy_layout="frames-last")` for renamed stacks. The corresponding `frames-first` setting forces the original order. Use `ImageReader(origin=(row, column))` for an offset tile. The paper C5 origin is `(256, 256)`.
 - **FITS.** Pass an ordered JSON manifest such as `[["a.fits", "b.fits", "c.fits"]]`. Relative names resolve against the manifest. Use one acquisition per run to avoid mixing unrelated centering baselines. [ImageReader](images.py) reuses the camera geometry, physical FITS values, registered crops and C4 gain planes in [rtn.data](../../rtn/data.py). Default ROI is the paper tile. A custom `roi=(top, bottom, left, right)` uses zero-based, half-open active coordinates. Decode needs approximately `8 × frames × rows × columns` bytes of temporary disk.
 - **Already prepared.** Call `analyzer.run_prepared(prepared, out)` for a new solver or selector comparison. This uses the saved screen and histograms as supplied. Changing the classifier or clipping requires a fresh raw run. Sharing a preparation avoids using GPU walltime for CPU-only screening.
 
@@ -94,6 +94,7 @@ Use the visualizer independently at any time. It returns Matplotlib axes and imp
 view = RTNVisualizer()
 view.plot_image("frame.fits", camera="c5", roi=(256, 512, 256, 512))
 view.plot_trace("raw.npy", pixel=(5, 245), origin=(0, 0))
+view.plot_trace("example_1q1b.npy", pixel=(5, 245))
 view.plot_screen(result.prepared, field="candidate_mask")
 view.plot_histogram(result.prepared, pixel=(5, 245))
 view.plot_fit(result.prepared, result.initial, pixel=(5, 245), family=3)
@@ -101,7 +102,7 @@ view.plot_fit(result.prepared, result.final, pixel=(261, 501), coordinates="sens
 view.plot_binned(counts, edges, params=parameters, family=5)
 ```
 
-A two-dimensional array, a frame-first stack, an open `ImageStack`, or a decoded FITS image works for the image view. For an archived stack, use `reader.read(source, sensor, scratch_directory)` and plot the returned stack before closing the temporary directory. The histogram and fit views accept packed archives, directories, or in-memory mappings. A legacy fit dictionary or decoded JSONL record needs the original fitted trace. The default fit overlay uses the recorded training split and maps a fitted subset back to its candidate rows. Coordinates are always row first.
+A two-dimensional array, a frame-first stack, an NPY path, an open `ImageStack`, or a decoded FITS image works for the image view. For a renamed sequence, pass `ImageReader(npy_layout="frames-last").read_npy(path)` to the visualizer. For an archived stack, use `reader.read(source, sensor, scratch_directory)` and plot the returned stack before closing the temporary directory. The histogram and fit views accept packed archives, directories, or in-memory mappings. A legacy fit dictionary or decoded JSONL record needs the original fitted trace. The default fit overlay uses the recorded training split and maps a fitted subset back to its candidate rows. Coordinates are always row first.
 
 The example below uses two neighboring pixels from the saved C5 trust-region refinement. Each panel contains 10,000 observations. The line labeled 5G is the sum of the five dashed curves.
 

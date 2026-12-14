@@ -29,13 +29,23 @@ pixel_trace = block[42, 17, :]
 
 The last axis puts each pixel's samples together in the new arrays. Read-only mapping lets NumPy access the saved data without reopening FITS files. Keep the sequence and its private ordered manifest together when interpreting the frame index. Filename order need not match the recorded directory order used in the paper.
 
-The [modular analyzer](../codes/modular/analyzer.md#inputs-and-stage-boundaries) takes a C-contiguous **frame-first** NPY file. For that interface, make a separate scratch file under an allocation. A transposed view alone does not provide contiguous frame-first storage.
+The [modular analyzer](../codes/modular/analyzer.md#inputs-and-stage-boundaries) accepts the saved file directly. Its reader exposes a **frame-first view** of the same memory map, without a second file or a copy of the full stack.
 
 ```python
-def export_frame_first(block, destination):
-    with Path(destination).open("xb") as stream:
-        np.save(stream, block.transpose(2, 0, 1), allow_pickle=False)
+from codes.modular.images import ImageReader
+
+frames = ImageReader().read_npy(path).images
+first_image = frames[0]
+pixel_trace = frames[:, 42, 17]
 ```
+
+For a complete analysis, pass the file as the source. Inside a CPU allocation with the project environment active, an example for C5 is
+
+```sh
+python3 -m codes.modular.main example_1q1b.npy c5-first-block --sensor c5
+```
+
+The reader uses the `_1q1b.npy` suffix to resolve the frame axis even when there are exactly 256 frames. Other NPY files default to frames first. For a renamed sequence use `--npy-layout frames-last` or `ImageReader(npy_layout="frames-last")`. Full preparation reads the original file for a checksum and processes bounded pixel batches. The receipt saves the resolved layout for replay.
 
 Use origin `(0, 0)`. The paper C5 block starts at `(256, 256)` and has no pixels in common with this one. Use the [paper replay inputs](../results/paper_tile_replay.md) for a matched reproduction of the published regions. For dual-gain C4, these top rows belong to the first, high-gain plane.
 

@@ -26,10 +26,10 @@ from .solver_study import METHODS
 from .visualization import RTNVisualizer
 
 
-def build_analyzer(method="cpu", *, candidate_limit=None):
+def build_analyzer(method="cpu", *, candidate_limit=None, npy_layout="auto"):
     """Edit this composition to change a component or one of its settings."""
     return RTNAnalyzer(
-        reader=ImageReader(),
+        reader=ImageReader(npy_layout=npy_layout),
         classifier=DitheredAD(dither_seed=314159, significance_level=1.0),
         preparation=Preparation(block_pixels=256, clip_scale="pixel"),
         fitter=METHODS[method](components=5, candidate_limit=candidate_limit),
@@ -89,6 +89,8 @@ def main():
     parser.add_argument("source", type=Path, help="Paper input directory, raw NPY or FITS manifest, relative to DATA_ROOT if set")
     parser.add_argument("output", type=Path, help="Fresh run directory, relative to RESULTS_ROOT (default: runs)")
     parser.add_argument("--sensor", choices=("c4", "c5"))
+    parser.add_argument("--npy-layout", choices=("frames-first", "frames-last"),
+                        help="Override the default frames-last for *_1q1b.npy, frames-first for other NPY files")
     parser.add_argument("--method", choices=METHODS)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--prepared", action="store_true", help="Reuse a prepared directory without rescreening")
@@ -114,6 +116,8 @@ def main():
         parser.error("Replay takes the sensor and method from the recorded recipe")
     if args.prepared and args.sensor:
         parser.error("The prepared metadata determines the sensor")
+    if args.npy_layout and (args.prepared or args.replay or args.source.suffix.lower() != ".npy"):
+        parser.error("--npy-layout only applies to a new raw NPY analysis")
     if not (args.replay or args.prepared or args.sensor):
         parser.error("Raw input requires --sensor")
     if args.output.exists():
@@ -137,6 +141,8 @@ def main():
                 arguments.append("--prepared")
             else:
                 arguments.extend(("--sensor", args.sensor))
+                if args.npy_layout:
+                    arguments.extend(("--npy-layout", args.npy_layout))
         submit(method, args.time, arguments, config=config, cpus=args.cpus)
         return
     try:
@@ -146,7 +152,7 @@ def main():
     if args.replay:
         result = RTNAnalyzer.replay(args.replay, args.source, args.output)
     else:
-        analyzer = build_analyzer(method)
+        analyzer = build_analyzer(method, npy_layout=args.npy_layout or "auto")
         if args.prepared:
             result = analyzer.run_prepared(args.source, args.output)
         else:

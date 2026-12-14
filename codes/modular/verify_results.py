@@ -133,6 +133,10 @@ def verify_raw(raw_path, metadata, screen, hist, all_hist, manifest, ingest, fit
 
     require(sha256(raw_path) == metadata["raw_sha256"], "raw FITS stack SHA-256 mismatch")
     raw = np.load(raw_path, mmap_mode="r", allow_pickle=False)
+    layout = metadata.get("raw_layout", "frames-first")
+    require(layout in ("frames-first", "frames-last"), "unknown NPY storage layout")
+    if layout == "frames-last":
+        raw = raw.transpose(2, 0, 1)
     require(raw.shape == tuple(metadata["shape"]), "raw FITS stack dimensions differ from metadata")
     require(raw.dtype.str == metadata["dtype"], "raw FITS stack dtype differs from metadata")
     coordinate_grid = np.argwhere(screen["valid_trace"])
