@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 
@@ -79,14 +80,15 @@ def _seconds(value):
 
 
 def _memory_mib(value, *, default_unit="b"):
+    raw = str(value).strip().lower()
     match = re.fullmatch(r"([0-9]{1,15}(?:\.[0-9]{1,6})?)\s*([kmgtpe]?)(?:i?[bw])?",
-                         str(value).strip().lower())
+                         raw)
     if match is None:
         return None
     number, unit = match.groups()
-    if not unit and str(value).strip()[-1].isdigit():
+    if not unit and raw[-1].isdigit():
         unit = default_unit
-    multiplier = 8 if str(value).strip().lower().endswith("w") else 1
+    multiplier = 8 if raw.endswith("w") else 1
     power = "bkmgtpe".index(unit or "b")
     return float(number) * multiplier * 1024 ** (power - 2)
 
@@ -104,7 +106,7 @@ def _date(value):
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:?\d{2})?", raw):
             parsed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
         else:
-            parsed = datetime.strptime(raw, "%a %b %d %H:%M:%S %Y")
+            parsed = parsedate_to_datetime(raw)
         if parsed.year <= 1970:
             return None
         return (parsed.replace(tzinfo=timezone.utc) if parsed.tzinfo is None
@@ -232,9 +234,9 @@ def _slurm_record(output, number):
         return dict(_UNAVAILABLE)
     job = matches[0]
     step_id = re.compile(re.escape(number) + r"\.(?:batch|extern|interactive|[0-9]+)")
-    peak_ram = max((value for row in rows
-                    if row is job or step_id.fullmatch(row["JobID"].strip())
-                    if (value := _memory_mib(row["MaxRSS"]))), default=None)
+    matching_rows = [row for row in rows if row is job or step_id.fullmatch(row["JobID"].strip())]
+    measurements = [_memory_mib(row["MaxRSS"], default_unit="k") for row in matching_rows]
+    peak_ram = max(filter(None, measurements), default=None)
     state = re.match(r"[A-Z_]+", job["State"].strip())
     status, reason = _SLURM_STATES.get(state[0] if state else "", _UNKNOWN_STATE)
     requested = _tres(job["ReqTRES"])
@@ -253,7 +255,7 @@ def _slurm_record(output, number):
     return _metrics(
         status, reason, reserved_s=limit_minutes * 60 if limit_minutes else None,
         elapsed_s=elapsed if elapsed or started else None,
-        cpu_s=cpu if cpu or (started and elapsed and status in _TERMINAL) else None,
+        cpu_s=cpu if cpu or (status == "completed" and peak_ram is not None) else None,
         cpus=_integer(job["AllocCPUS"]) or _integer(job["ReqCPUS"]),
         gpus=gpus if gpus is not None else _slurm_gpus(requested), ram_mib=_slurm_ram(job, requested),
         peak_ram_mib=peak_ram, ram_metric="slurm-max-task-rss" if peak_ram is not None else None,

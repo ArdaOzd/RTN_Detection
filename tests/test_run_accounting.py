@@ -117,6 +117,14 @@ class AccountingTests(unittest.TestCase):
         failed = self.slurm(dict(JobID=42, State="FAILED", ExitCode="0:9", TotalCPU="1-02:03:04.25"))
         self.assertEqual(failed, {"status": "failed", "end_reason": "signal", "cpu_s": 93784.25})
 
+    def test_slurm_completed_without_accounting_keeps_utilization_unknown(self):
+        record = self.slurm(dict(JobID=42, State="COMPLETED", ExitCode="0:0", ElapsedRaw=20,
+                                 Start="2026-12-14T08:00:00", End="2026-12-14T08:00:20", TotalCPU="00:00:00",
+                                 AllocCPUS=3, ReqTRES="cpu=3,mem=0M,node=1"))
+        self.assertEqual(record, {"status": "completed", "end_reason": "normal-exit", "exit_code": 0,
+                                  "cpus": 3, "elapsed_s": 20, "started_utc": "2026-12-14T08:00:00Z",
+                                  "finished_utc": "2026-12-14T08:00:20Z"})
+
     def test_missing_ambiguous_malformed_or_unsafe_records(self):
         unavailable = {"status": "unknown", "end_reason": "accounting-unavailable"}
         self.assertEqual(self.pbs({"42.one.invalid": {}, "42.two.invalid": {}}), unavailable)
