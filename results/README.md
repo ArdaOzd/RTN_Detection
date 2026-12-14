@@ -9,6 +9,7 @@ Git carries the portable evidence for each study. A complete reconstruction also
 | Residual study | [Atlas](singular/reports/RTN-residual-atlas.pdf), [explorer](singular/reports/explorer.html), [derivation](../codes/modular/residual_findings.md) | The archived fit and histogram arrays to extract the scores again |
 | Procedural versus modular timing | [Method](../codes/modular/analyzer_performance.md), [CPU](modular/analyzer-20261214/cpu-check.json), [GPU](modular/analyzer-20261214/trf-check.json) | The original raw tiles for CPU and the frozen prepared histograms for GPU |
 | FEL camera benchmarks | [Timing and scientific checks](modular/fel-blocks-20261214/README.md), [offline comparison](modular/fel-blocks-20261214/report.html), [resource accounting](modular/fel-blocks-20261214/resources.md), [measurements](modular/fel-blocks-20261214/summary.csv) | Frozen preparations for fitting, matching input manifests and first-quadrant FITS for reading and screening |
+| FEL first-block arrays | [Conversion, checks and accounting](modular/sequence-stacks-20261214/README.md) · [Reader and replay](../docs/sequence-stacks.md) | Individual first-quadrant frames and private ordered conversion manifests |
 
 ## Check a clone or restored archive
 
