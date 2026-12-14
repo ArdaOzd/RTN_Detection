@@ -7,6 +7,8 @@ from time import perf_counter
 
 from codes.modular.cluster import Config, allocation
 from codes.modular.compare_data import read_json, save_json
+from rtn.processing import public_ids
+from rtn.tracking import link, track
 
 
 def direct(source, output, camera, gpu, workers):
@@ -40,10 +42,18 @@ def direct(source, output, camera, gpu, workers):
 
 def benchmark(source, output, camera, method, arm):
     gpu = method == "trf"
-    Config.load().require_allocation(cuda=gpu, scheduled=True)
+    config = Config.load()
+    config.require_allocation(cuda=gpu, scheduled=True)
     workers = allocation()
     if arm == "direct":
-        start, preparation = direct(source, output, camera, gpu, workers)
+        with track("fit-refine" if gpu else "analyze", "Compare against the composed arm on the same input.",
+                   gpu=gpu, workload="Direct analyzer", method=method, camera=camera, images_read=0) as row:
+            link(config, row["run_id"], "results", output)
+            start, preparation = direct(source, output, camera, gpu, workers)
+            wall = perf_counter() - start
+            frames, height, width = read_json((source if gpu else output / "prepared") / "metadata.json")["shape"]
+            row.update(frames=frames, blocks=1, pixels=height * width,
+                       candidates=read_json(output / "initial/metadata.json")["candidate_count"])
     else:
         start = perf_counter()
         from codes.modular.main import build_analyzer
@@ -52,10 +62,12 @@ def benchmark(source, output, camera, method, arm):
             analyzer.run_prepared(source, output)
         else:
             analyzer.run(source, output, sensor=camera)
-        stages = read_json(output / "run.json")["stages"]
+        row = read_json(output / "run.json")
+        stages = row["stages"]
         preparation = sum(stages[key]["seconds"] for key in ("ingest", "screen") if key in stages)
-    wall = perf_counter() - start
-    result = dict(arm=arm, camera=camera, method=method, wall_seconds=wall,
+        wall = perf_counter() - start
+    link(config, row["run_id"], "timing", output.with_suffix(".time"))
+    result = dict(**public_ids(row), arm=arm, camera=camera, method=method, wall_seconds=wall,
                   ingest_screen_seconds=preparation, remaining_seconds=wall - preparation)
     for name in ("initial", "refined"):
         meta = read_json(output / name / "metadata.json")

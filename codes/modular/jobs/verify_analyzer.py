@@ -8,6 +8,7 @@ from codes.modular.compare_data import digest, read_json, save_json
 from codes.modular.run_logger import RunLogger
 from codes.modular.solver_metrics import load_prepared, verify_decisions
 from codes.modular.verify_results import read_arrays, require, same, verify_family, verify_refinement
+from rtn.processing import public_ids
 
 
 def check_run(directory, prepared, method, arm):
@@ -30,6 +31,7 @@ def check_run(directory, prepared, method, arm):
         require(value == timing[stage][key] == meta[key], "archive changed after timing")
         checksums[f"{stage}/{name}"] = value
     stats = {
+        **public_ids(timing),
         "pipeline_s": timing["wall_seconds"], "ingest_screen_s": timing["ingest_screen_seconds"],
         "process_s": float(process[0]), "process_cpu_s": float(process[1]) + float(process[2]),
         "max_rss_kib": int(process[3]), "workers": first["workers"],

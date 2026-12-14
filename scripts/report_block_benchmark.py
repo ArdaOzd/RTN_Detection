@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from scripts.benchmark_blocks import BLOCKS, METHODS, gpu_summary
+from rtn.processing import LEDGER, public_ids, read as ledger_rows
 
 
 NAMES = {"cpu": "CPU trust region", "trf": "GPU trust region", "lm": "GPU LM",
@@ -16,7 +17,12 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def collect(root):
+def collect(root, *, historical_ids=False):
+    history = {}
+    if historical_ids:
+        if root.resolve() != (LEDGER.parent / "modular/fel-blocks-20261214").resolve():
+            raise ValueError("Only the frozen December benchmark can use its historical IDs")
+        history = {r["key"]: r for r in ledger_rows() if "key" in r}
     evidence = read(root / "comparison.json")["cameras"]
     comparison = read(root / "cross-site.json")
     rows = []
@@ -34,6 +40,11 @@ def collect(root):
         for method in METHODS:
             result = evidence[camera]["runs"][method]
             timing = read(root / camera / method / "timing.json")
+            ids = public_ids(timing) or public_ids(result)
+            if history:
+                ids = public_ids(history[f"fel-blocks-20261214-{camera}-{method}"])
+            if public_ids(result) and public_ids(result) != ids:
+                raise ValueError("Benchmark and timing UUIDs disagree")
             if result["status"] != "verified" or timing["exit_code"] or result["vs_cpu"]["status"] != "compared":
                 raise ValueError("Missing or inconsistent comparison")
             gpu = timing.get("gpu", {})
@@ -58,7 +69,7 @@ def collect(root):
                 single=count["1"], three=count["3"], five=count["5"], unavailable=count["0"],
                 vs_cpu_family=labels["family_changes"], vs_cpu_binary=labels["binary_changes"],
                 vs_cpu_weighted_sse_pct=metric["scores"]["weighted_sse"]["selected"]["percent_change"],
-                vs_prior_family=comparison[camera][method]["refined"]["changed_family"]))
+                vs_prior_family=comparison[camera][method]["refined"]["changed_family"], **ids))
     return rows
 
 
@@ -115,6 +126,11 @@ def table(rows, columns):
 
 
 def render(rows):
+    references = ""
+    if any("run_id" in row for row in rows):
+        references = "<h2>Processing records</h2>" + table([dict({"job_id": None}, **r) for r in rows], [
+            ("Experiment UUID", "experiment_id", ""), ("Job UUID", "job_id", ""),
+            ("Run UUID", "run_id", "")])
     times = table(rows, [("Fit (s)", "initial_s", ".2f"), ("Refine (s)", "refine_s", ".2f"),
                          ("Process (s)", "process_s", ".2f"), ("CPU grant %", "cpu_grant_pct", ".1f"),
                          ("RAM (MiB)", "peak_pss_mib", ".0f"), ("GPU mean %", "gpu_mean_pct", ".1f"),
@@ -156,7 +172,7 @@ process, including startup. Fit and refinement exclude process startup and other
 Binary Δ counts moves between 1G and either multi-component family. Prior family Δ compares each
 solver to its own earlier Phoebe result. Lower weighted squared error means a closer fit to the
 same training counts. This comparison does not measure held-out accuracy or physical RTN states.</p>
-<footer><strong>Measurement scope</strong><p>One full run per method on each fixed block.
+{references}<footer><strong>Measurement scope</strong><p>One full run per method on each fixed block.
 C4 covers rows and columns 0–255. C5 covers 256–511. All runs used the original ordered frames and
 the same frozen histograms. CPU runs used eight logical CPUs. GPU runs used one RTX 4090 and four
 host CPUs. The input estimate adds separately measured serial preparation once per method.
@@ -166,8 +182,13 @@ Run-to-run variability and queue time are excluded.</p></footer></main></html>""
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("evidence", type=Path)
-    folder = parser.parse_args().evidence
-    rows = collect(folder)
+    parser.add_argument("--output", type=Path, help="New directory for an ID-linked copy of the archived report")
+    args = parser.parse_args()
+    folder = args.output or args.evidence
+    rows = collect(args.evidence, historical_ids=bool(args.output) and
+                   args.evidence.resolve() == (LEDGER.parent / "modular/fel-blocks-20261214").resolve())
+    if args.output:
+        folder.mkdir(parents=True, exist_ok=False)
     with (folder / "summary.csv").open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=rows[0].keys(), lineterminator="\n")
         writer.writeheader()

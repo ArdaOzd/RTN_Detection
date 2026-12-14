@@ -11,6 +11,8 @@ from codes.modular.cluster import Config, allocation
 from codes.modular.compare_data import digest, prepare, read_json, save_json
 from codes.modular.stage_resources import Resources
 from rtn.data import _read_frames, plan_groups
+from rtn.processing import public_ids
+from rtn.tracking import link, track
 from scripts.benchmark_blocks import BLOCKS, check_input
 
 
@@ -74,7 +76,7 @@ def verify_preparation(camera, reference, output):
             "archives": compare_arrays(prepared, frozen, expected["frame_count"])}
 
 
-def benchmark(camera, directory, reference, output):
+def benchmark(camera, directory, reference, output, record):
     expected = read_json(check_input(reference, camera) / "metadata.json")
     inputs = reference / "inputs" / camera
     manifest, tile = inputs / "frames.jsonl", inputs / "tile.json"
@@ -94,6 +96,7 @@ def benchmark(camera, directory, reference, output):
         stack.flush()
         del stack
         seconds = time.perf_counter() - start
+        record.update(images_read=count, input_s=seconds)
         usage.mark("fits")
         if digest(raw) != expected["raw_sha256"]:
             raise ValueError("Decoded FITS block differs from the original stack")
@@ -102,9 +105,10 @@ def benchmark(camera, directory, reference, output):
                          dither_seed=expected["dither_seed"], split_seed=expected["pixel_split_seed"],
                          clip_scale=expected["clip_scale"], record_paths=False)
         prep_seconds = time.perf_counter() - start
+        record.update(prepare_s=prep_seconds, candidates=result["candidate_count"])
         verified = (result["candidate_count"] == candidates and
                     result["artifact_sha256"] == expected["artifact_sha256"])
-        data = {"camera": camera, "shape": result["shape"], "origin": result["origin"],
+        data = {**public_ids(record), "camera": camera, "shape": result["shape"], "origin": result["origin"],
                 "raw_sha256": result["raw_sha256"], "candidate_count": result["candidate_count"],
                 "ordered_frame_manifest_sha256": result["ordered_frame_manifest_sha256"],
                 "dither_seed": result["dither_seed"], "split_seed": result["pixel_split_seed"],
@@ -112,7 +116,7 @@ def benchmark(camera, directory, reference, output):
                 "components": result["component_wall_seconds"], "resources": usage.summary(),
                 "artifact_sha256": result["artifact_sha256"], "matches_reference": verified}
         save_json(output / "screening.json", data)
-    save_json(output / "parity.json", verify_preparation(camera, reference, output))
+    save_json(output / "parity.json", {**public_ids(record), **verify_preparation(camera, reference, output)})
 
 
 def main():
@@ -130,10 +134,16 @@ def main():
         output = config.location("RESULTS_ROOT", args.output) / camera
         if not reference or (not source and not args.check_only):
             parser.error("Configure the FITS acquisition directories and REFERENCE")
-        if args.check_only:
-            print(camera, verify_preparation(camera, reference, output))
-        else:
-            benchmark(camera, source, reference, output)
+        stage = "verify" if args.check_only else "screen"
+        with track(stage, "Separate input decoding and preparation from array verification.",
+                   method="dithered-ad", camera=camera, frames=BLOCKS[camera][0], pixels=256 * 256,
+                   blocks=1, workload="Prepared array check" if args.check_only else "FITS and screening") as row:
+            link(config, row["run_id"], "results", output)
+            if args.check_only:
+                row["images_read"] = 0
+                print(camera, public_ids(row), verify_preparation(camera, reference, output))
+            else:
+                benchmark(camera, source, reference, output, row)
 
 
 if __name__ == "__main__":

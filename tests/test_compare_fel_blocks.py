@@ -46,6 +46,7 @@ class CompareFELBlocksTests(unittest.TestCase):
             c4 = result["cameras"]["c4"]
             cpu_row = c4["runs"]["cpu"]
             self.assertEqual(cpu_row["status"], "verified", cpu_row.get("error"))
+            self.assertEqual(cpu_row["run_id"], read_json(cpu / "run.json")["run_id"])
             self.assertEqual(c4["prepared"]["candidate_count"], 6)
             self.assertEqual(cpu_row["initial"]["candidate_count"], 6)
             self.assertEqual(cpu_row["initial"]["families"]["5"]["unavailable"], 1)

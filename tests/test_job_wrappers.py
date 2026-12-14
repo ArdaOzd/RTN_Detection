@@ -4,12 +4,16 @@ import json
 import os
 from pathlib import Path
 import shlex
+import sys
 from shutil import which
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 
+import numpy as np
+
 from codes.modular.cluster import ROOT
+from rtn.processing import read
 
 
 JOBS = ROOT / "codes" / "modular" / "jobs"
@@ -90,3 +94,22 @@ raise SystemExit(subprocess.run(sys.argv[6:]).returncode)
         self.assertNotEqual(self.launch("solver_summary.sh", []).returncode, 0)
         self.assertNotEqual(self.launch("solver_smoke.sh", ["trf"], {"SLURM_JOB_ID": "1"}).returncode, 0)
         self.assertFalse(self.receipt.exists())
+
+    def test_scheduled_preparation_records_the_workload_and_resolves_artifacts(self):
+        self.cpu = Path(sys.executable)
+        self.configure("pbs")
+        raw = self.work / "raw.npy"
+        np.save(raw, np.random.default_rng(42).normal(200, 4, (200, 2, 3)).round())
+        output = self.results / "prepared"
+        env = dict(os.environ, PBS_JOBID="27.batch", PBS_NCPUS="1", RTN_CONFIG=str(self.config))
+        result = subprocess.run(
+            [sys.executable, "-m", "codes.modular.cluster", "exec", "--allocated", "cpu",
+             "codes.modular.compare", "prepare", "--raw", str(raw), "--out", str(output),
+             "--sensor", "c4", "--allow-nonpaper"], cwd=ROOT, env=env, capture_output=True, timeout=30)
+        self.assertEqual(result.returncode, 0)
+        folder = self.results / ".processing"
+        receipt, = folder.glob("*.run")
+        row, = read(receipt)
+        self.assertEqual((row["stage"], row["status"], row["pixels"], row["frames"]),
+                         ("prepare", "completed", 6, 200))
+        self.assertEqual((folder / "by-id" / row["run_id"] / "results").resolve(), output.resolve())

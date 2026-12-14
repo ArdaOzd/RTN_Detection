@@ -256,7 +256,16 @@ def main():
             config.require_allocation(cuda=cuda, scheduled=args.allocated)
             allocation()
         executable, env = config.runtime(cuda)
-        os.execvpe(executable, [executable, "-u", "-m", args.module, *args.arguments], env)
+        command = [args.module, *args.arguments]
+        # The analyzer and both benchmark arms create their own process receipts.
+        if (args.allocated and args.module.startswith(("codes.modular.", "codes.singular."))
+                and args.module not in ("codes.modular.main", "codes.modular.jobs.benchmark_analyzer",
+                                        "codes.modular.cluster")):
+            command = ["rtn.stage_runner", args.device, *command]
+        if cuda and active_scheduler() == "pbs":
+            # require_allocation has verified the grant, including qstat fallback.
+            env["PBS_NGPUS"] = "1"
+        os.execvpe(executable, [executable, "-u", "-m", *command], env)
 
 
 if __name__ == "__main__":
