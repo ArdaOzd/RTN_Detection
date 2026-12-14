@@ -60,6 +60,8 @@ The original directories remain in the original-data cluster's BeeGFS home. Firs
 
 ## Project decisions and preferences
 
+- 2026-12-14, user request for the [residual distribution follow-up](TODO.md). Compare average per-pixel residual errors, plot histograms, report medians and focus on the upper tail. The proposed mean absolute weighted residual and top 1% review are analysis choices. Use the full matched populations because the [atlas sample](codes/modular/residual_findings.md#full-blocks-and-selected-pixels) deliberately includes extreme fits.
+
 - 2026-12-14, user scope for this FEL benchmark. Use one 256 × 256 block per camera for the full-camera comparison. The [FEL study](results/modular/fel-blocks-20261214/README.md) used C4 rows and columns 0–255 over 999 frames and C5 rows and columns 256–511 over 10,000 frames. Original ordered stack digests, masks and histogram values matched. Small floating-point AD differences and different archive bytes across sites are documented. Use the private study configuration and keep the original ordered data and large fit files off Git.
 - 2026-12-14, [FEL solver results](results/modular/fel-blocks-20261214/summary.csv). GPU trust region completed initial fitting and refinement in 6.48 s and 6.71 s versus 50.13 s and 217.37 s on eight CPU slots. All 28,958 binary labels agreed with CPU. Two C5 labels differed between 3G and 5G. All six solvers reproduced their own Phoebe class decisions at both stages. A [fresh GPU replay](results/modular/fel-blocks-20261214/replay.json) matched all six numerical archives on FEL. One timing per method. The separate serial FITS reads took 24.88 s and 302.46 s. Reuse prepared inputs for solver comparisons.
 
