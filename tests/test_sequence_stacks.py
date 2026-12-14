@@ -4,6 +4,7 @@ import hashlib
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 from astropy.io import fits
@@ -23,6 +24,36 @@ def write_frame(path, offset, *, compressed):
 
 
 class SequenceStackTests(unittest.TestCase):
+    def test_multiple_batches_write_once_and_read_back_in_frame_order(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            series = Path(temporary) / "acquisition_1q"
+            series.mkdir()
+            inputs = tuple(series / f"{n:04}.fits" for n in range(129))
+
+            def frame(path):
+                return np.full((256, 256), int(path.stem), dtype=np.uint16)
+
+            with patch("scripts.sequence_stacks._read", side_effect=frame), \
+                    patch("scripts.sequence_stacks.np.save", wraps=np.save) as save:
+                write_stack(series, inputs)
+                save.assert_called_once()
+            block = np.load(series.parent / "acquisition_1q1b.npy", mmap_mode="r")
+            self.assertTrue(block.flags.c_contiguous)
+            np.testing.assert_array_equal(block[0, 255, :], np.arange(len(inputs)))
+            self.assertFalse(list(series.parent.glob(".rtn-*.tmp")))
+
+    def test_bad_frame_never_publishes_a_partial_array(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            series = Path(temporary) / "broken_1q"
+            series.mkdir()
+            files = [series / name for name in ("a.fits", "b.fits")]
+            write_frame(files[0], 1, compressed=True)
+            fits.PrimaryHDU(np.zeros((12, 12), dtype=np.uint16)).writeto(files[1])
+            with self.assertRaises(ValueError):
+                write_stack(series, files)
+            self.assertFalse((series.parent / "broken_1q1b.npy").exists())
+            self.assertFalse(list(series.parent.glob(".rtn-*.tmp")))
+
     def test_discovers_and_stacks_both_fel_frame_formats(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

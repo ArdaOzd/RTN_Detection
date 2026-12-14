@@ -121,17 +121,19 @@ def write_stack(directory, files):
     started = perf_counter()
     with NamedTemporaryFile(dir=directory.parent, prefix=".rtn-", suffix=".tmp") as tmp:
         path = Path(tmp.name) if created else dest
+        # A frame touches virtually every page of a time-contiguous stack.
+        # Assemble it in RAM so the filesystem sees just one sequential write.
         if created:
-            stack = np.lib.format.open_memmap(path, mode="w+", dtype=DTYPE,
-                                              shape=(SIDE, SIDE, len(files)))
+            stack = np.empty((SIDE, SIDE, len(files)), dtype=DTYPE)
         for start in range(0, len(files), BATCH):
             block = np.stack([_read(p) for p in files[start:start + BATCH]])
             pixels.update(block)
             if created:
                 stack[:, :, start:start + len(block)] = block.transpose(1, 2, 0)
         if created:
-            stack.flush()
+            np.save(tmp.file, stack, allow_pickle=False)
             del stack
+            tmp.flush()
             os.fsync(tmp.fileno())
         decoded = perf_counter()
         _verify(path, len(files), pixels)
