@@ -1,5 +1,6 @@
 """Small fixtures for run-scoped resource sampling."""
 
+from itertools import chain, repeat
 import os
 from pathlib import Path
 import subprocess
@@ -45,26 +46,28 @@ class ProcessUsageTests(unittest.TestCase):
         self.assertGreater(summary["cpu_s"], 0)
         self.assertAlmostEqual(summary["avg_cpus"], summary["cpu_s"] / summary["elapsed_s"])
         self.assertNotIn("gpu_model", summary)
-        self.assertEqual(usage.summary(), summary)
+        summary.clear()
+        self.assertIn("cpu_s", usage.summary())
 
     def test_gpu_probe_requires_a_unique_physical_device(self):
         test_cases = (
-            ({"SLURM_JOB_ID": "1", "SLURM_JOB_GPUS": "3"}, "", "3"),
-            ({"SLURM_JOB_ID": "1", "SLURM_JOB_GPUS": "0,1"}, "0", None),
+            ({"SLURM_JOB_ID": "1", "SLURM_JOB_GPUS": "3"}, None, "3"),
+            ({"SLURM_JOB_ID": "1", "SLURM_JOB_GPUS": "0,1"}, None, None),
             ({"PBS_JOBID": "1", "PBS_NGPUS": "1", "CUDA_VISIBLE_DEVICES": "0"}, "3", "3"),
             ({"PBS_JOBID": "1", "PBS_NGPUS": "1", "CUDA_VISIBLE_DEVICES": "0"}, "0\n1", None),
-            ({"PBS_JOBID": "1", "CUDA_VISIBLE_DEVICES": "GPU-a12b-34cd"}, "", "GPU-a12b-34cd"),
-            ({"PBS_JOBID": "1", "PBS_NGPUS": "1", "CUDA_VISIBLE_DEVICES": "-1"}, "0", None),
-            ({"PBS_JOBID": "1"}, "0", None),
-            ({}, "0", None),
+            ({"PBS_JOBID": "1", "CUDA_VISIBLE_DEVICES": "GPU-a12b-34cd"}, None, "GPU-a12b-34cd"),
+            ({"PBS_JOBID": "1", "PBS_NGPUS": "1", "CUDA_VISIBLE_DEVICES": "-1"}, None, None),
+            ({"PBS_JOBID": "1"}, None, None),
+            ({}, None, None),
         )
         for environment, discovered, expected in test_cases:
             with self.subTest(environment=environment), patch.dict(os.environ, environment, clear=True):
-                with patch.object(metrics, "_smi", return_value=discovered) as probe:
+                with patch.object(metrics, "_smi", return_value=discovered or "") as probe:
                     self.assertEqual(metrics._gpu_device(), expected)
-                    if not expected or expected == environment.get("SLURM_JOB_GPUS"):
-                        if "\n" not in discovered:
-                            probe.assert_not_called()
+                    if discovered is None:
+                        probe.assert_not_called()
+                    else:
+                        probe.assert_called_once_with("--query-gpu=index")
 
     def test_gpu_sample_omits_unsupported_values_and_handles_missing_tool(self):
         with patch.object(metrics, "_smi", return_value="NVIDIA RTX 4090, [N/A], 400, 24564"):
@@ -76,9 +79,8 @@ class ProcessUsageTests(unittest.TestCase):
         gpu_ready = Event()
         sampled = 0
 
-        def gpu_snapshot(device):
+        def gpu_snapshot(_):
             nonlocal sampled
-            self.assertEqual(device, "3")
             sampled += 1
             if sampled == 1:
                 return "NVIDIA RTX 4090", 0, 100, 24564
@@ -87,11 +89,14 @@ class ProcessUsageTests(unittest.TestCase):
                 return "NVIDIA RTX 4090", 60, 400, 24564
             return "NVIDIA RTX 4090", None, None, 24564
 
+        processes = chain([(7.5, 1, 2), (6.0, 3, 5), (5.0, 2, 6)], repeat((4.0, 1, 2)))
         with (patch.dict(os.environ, {"SLURM_JOB_ID": "1", "SLURM_JOB_GPUS": "3"}, clear=True),
               patch.object(metrics.sys, "platform", "linux"), patch.object(metrics, "_SAMPLE_MS", 10),
-              patch.object(metrics, "_process_snapshot", return_value=(7.5, 3, 6)),
-              patch.object(metrics, "_gpu_snapshot", side_effect=gpu_snapshot), metrics.ProcessUsage(gpu=True) as usage):
+              patch.object(metrics, "_process_snapshot", side_effect=processes),
+              patch.object(metrics, "_gpu_snapshot", side_effect=gpu_snapshot) as gpu_probe,
+              metrics.ProcessUsage(gpu=True) as usage):
             self.assertTrue(gpu_ready.wait(timeout=2))
+        self.assertTrue(all(call.args == ("3",) for call in gpu_probe.call_args_list))
         self.assertEqual({key: value for key, value in usage.summary().items()
                           if key not in ("elapsed_s", "cpu_s", "avg_cpus")}, {
             "peak_ram_mib": 7.5, "ram_metric": "process_tree_rss_sum", "ram_sample_ms": 10,

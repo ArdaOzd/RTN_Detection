@@ -173,8 +173,10 @@ class ProcessUsage:
             self._sample_processes()
         if self._peaks is not None:
             rss, processes, threads = self._peaks
-            result.update(peak_ram_mib=rss, ram_metric="process_tree_rss_sum", ram_sample_ms=_SAMPLE_MS,
-                          processes=processes, peak_threads=threads)
+            result.update(peak_ram_mib=rss, ram_metric="process_tree_rss_sum", processes=processes,
+                          peak_threads=threads)
+            if self._sampler is not None:
+                result["ram_sample_ms"] = _SAMPLE_MS
         if self._busy_count:
             self._gpu_result["gpu_avg_pct"] = self._busy_total / self._busy_count
         self._result = {**result, **self._gpu_result}
