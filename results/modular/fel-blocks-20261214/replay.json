@@ -1,0 +1,38 @@
+{
+  "c4": {
+    "seconds": 6.994133668020368,
+    "workers": 4,
+    "replay_verified": true,
+    "matches": {
+      "initial/fits.npz": true,
+      "refined/fits.npz": true,
+      "refined/trials.npz": true
+    },
+    "gpu": {
+      "model": "NVIDIA GeForce RTX 4090",
+      "driver": "595.71.05",
+      "samples": 28,
+      "mean_pct": 7.357142857142857,
+      "peak_pct": 86.0,
+      "peak_memory_mib": 404.0
+    }
+  },
+  "c5": {
+    "seconds": 6.757020711898804,
+    "workers": 4,
+    "replay_verified": true,
+    "matches": {
+      "initial/fits.npz": true,
+      "refined/fits.npz": true,
+      "refined/trials.npz": true
+    },
+    "gpu": {
+      "model": "NVIDIA GeForce RTX 4090",
+      "driver": "595.71.05",
+      "samples": 27,
+      "mean_pct": 7.481481481481482,
+      "peak_pct": 94.0,
+      "peak_memory_mib": 424.0
+    }
+  }
+}

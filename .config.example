@@ -13,6 +13,9 @@ SCHEDULER=local
 # DATA_ROOT=data
 RESULTS_ROOT=runs
 # REFERENCE=data/frozen-reference
+# Optional camera acquisition directories for scripts.benchmark_screening
+# C4_FITS=data/c4
+# C5_FITS=data/c5
 
 # For OpenPBS set SCHEDULER=pbs and uncomment the local queue names.
 # PBS_BIN=/opt/pbs/bin

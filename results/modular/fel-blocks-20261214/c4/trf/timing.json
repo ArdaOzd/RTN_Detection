@@ -1,0 +1,15 @@
+{
+  "seconds": 6.4751700684428215,
+  "cpus": 4,
+  "exit_code": 0,
+  "cpu_seconds": 10.7278,
+  "max_rss_kib": 815596,
+  "gpu": {
+    "model": "NVIDIA GeForce RTX 4090",
+    "driver": "595.71.05",
+    "samples": 26,
+    "mean_pct": 7.538461538461538,
+    "peak_pct": 74.0,
+    "peak_memory_mib": 404.0
+  }
+}

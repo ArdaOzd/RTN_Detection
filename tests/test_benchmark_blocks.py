@@ -1,0 +1,84 @@
+"""Small fixtures for the scheduled block benchmark."""
+
+import hashlib
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+import numpy as np
+
+from scripts.benchmark_blocks import check_input, gpu_summary
+from scripts.benchmark_screening import compare_arrays, ordered_paths
+from scripts.compare_block_labels import decisions
+
+
+class BenchmarkTests(unittest.TestCase):
+    def test_roundoff_never_excuses_changed_masks_histograms_or_large_score_errors(self):
+        with TemporaryDirectory() as work:
+            new, old = (Path(work) / name for name in ("new", "old"))
+            for dest in (new, old):
+                dest.mkdir()
+                for name in ("hist.npz", "all_hist.npz"):
+                    np.savez(dest / name, counts=[1, 2, 3])
+                np.savez(dest / "screen.npz", ad=[1.0], candidate_mask=[False])
+            np.savez(new / "screen.npz", ad=[1.0 + 2e-13], candidate_mask=[False])
+            report = compare_arrays(new, old, 999)
+            self.assertEqual(report["screen.npz"]["differences"]["ad"]["n"], 1)
+            for score, mask in ((1.0, True), (1.001, False)):
+                np.savez(new / "screen.npz", ad=[score], candidate_mask=[mask])
+                with self.assertRaises(ValueError):
+                    compare_arrays(new, old, 999)
+            np.savez(new / "screen.npz", ad=[1.0], candidate_mask=[False])
+            np.savez(new / "hist.npz", counts=[0, 3, 3])
+            with self.assertRaises(ValueError):
+                compare_arrays(new, old, 999)
+
+    def test_cross_site_family_and_binary_decisions(self):
+        change = decisions(np.array([1, 3, 5]), np.array([3, 5, 5]))
+        self.assertEqual(change, {"pixels": 3, "changed_family": 2, "changed_binary": 1})
+        with self.assertRaises(ValueError):
+            decisions(np.array([1, 0]), np.array([1, 3]))
+
+    def test_require_exact_roi_and_prepared_data(self):
+        with TemporaryDirectory() as work:
+            folder = Path(work) / "prepared/c4"
+            folder.mkdir(parents=True)
+            data = dict(sensor="c4", shape=[999, 256, 256], origin=[0, 0],
+                        candidate_count=14432, artifact_sha256={})
+            for name in ("hist.npz", "screen.npz", "all_hist.npz"):
+                (folder / name).write_bytes(b"fixture")
+                data["artifact_sha256"][name] = hashlib.sha256(b"fixture").hexdigest()
+            metadata = folder / "metadata.json"
+            metadata.write_text(json.dumps(data))
+            self.assertEqual(check_input(Path(work), "c4"), folder)
+            (folder / "all_hist.npz").write_bytes(b"x")
+            with self.assertRaisesRegex(ValueError, "archive"):
+                check_input(Path(work), "c4")
+            metadata.write_text(json.dumps(dict(data, origin=[1, 0])))
+            with self.assertRaisesRegex(ValueError, "block"):
+                check_input(Path(work), "c4")
+
+    def test_files_follow_original_order_and_cannot_escape_directory(self):
+        with TemporaryDirectory() as work:
+            folder = Path(work)
+            manifest = folder / "frames.jsonl"
+            for names in (["b.fits", "a.fits"], ["a.fits", "a.fits"], ["../other.fits", "a.fits"]):
+                manifest.write_text("\n".join(json.dumps(dict(index=i, name=n)) for i, n in enumerate(names)))
+                if names[0] == "b.fits":
+                    self.assertEqual(ordered_paths(manifest, folder, 2), [folder / n for n in names])
+                else:
+                    with self.assertRaises(ValueError):
+                        ordered_paths(manifest, folder, 2)
+
+    def test_only_one_gpu_model_and_valid_samples(self):
+        with TemporaryDirectory() as work:
+            path = Path(work) / "gpu.csv"
+            path.write_text("GPU, 560, 0, 2, 100, 8000, 40\nGPU, 560, 80, 14, 400, 8000, 100\n")
+            result = gpu_summary(path)
+            self.assertEqual(result["mean_pct"], 40)
+            self.assertEqual(result["peak_memory_mib"], 400)
+            for value in ("", "GPU, 560, 110, 0, 0, 8000, 50\n", path.read_text().replace("GPU", "other", 1)):
+                path.write_text(value)
+                with self.assertRaises(ValueError):
+                    gpu_summary(path)

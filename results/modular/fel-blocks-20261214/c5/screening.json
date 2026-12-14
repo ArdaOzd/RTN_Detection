@@ -1,0 +1,50 @@
+{
+  "camera": "c5",
+  "shape": [
+    10000,
+    256,
+    256
+  ],
+  "origin": [
+    256,
+    256
+  ],
+  "raw_sha256": "6740bf6f911f682daed1c4c9203ae5bbf291118f8f94e1b84b21f18b442c02e3",
+  "candidate_count": 14526,
+  "ordered_frame_manifest_sha256": "f45550e53020049f02b3eafd70e1e3d310fa92ac7de5a7580ccd722b660d43cd",
+  "dither_seed": 314159,
+  "split_seed": 20261211,
+  "fits_seconds": 302.4599348157644,
+  "preparation_seconds": 36.287653187289834,
+  "components": {
+    "clip_center": 13.460000108927488,
+    "anderson_darling": 19.771657770499587,
+    "histogram": 1.5361706223338842
+  },
+  "resources": {
+    "wall_seconds": 339.4598960932344,
+    "cpu_seconds": 159.021062,
+    "cpu_affinity_count": 1,
+    "own_high_water_rss_bytes": 1547886592,
+    "child_high_water_rss_bytes": 0,
+    "cuda_allocator": null,
+    "stages": {
+      "fits": {
+        "wall_seconds": 302.46003510430455,
+        "cpu_seconds": 122.06725899999999,
+        "process_tree_sample_count": 302,
+        "process_tree_peak_rss_bytes": 422985728,
+        "process_tree_peak_pss_bytes": 413766656
+      }
+    },
+    "process_tree_sample_count": 339,
+    "process_tree_peak_rss_bytes": 1535426560,
+    "process_tree_peak_pss_bytes": 1526404096
+  },
+  "artifact_sha256": {
+    "screen.npz": "f050bf4eb92ee1a224d478a1cb69b7ca3fbe0643ede2da66219dc633ea9ae81a",
+    "hist.npz": "aaf95e65c8f8eda96b140f8b6ca9945b712cd383baf94000abf73f87c9ac062d",
+    "all_hist.npz": "a8cfa389af789f4716cdb36c478f083d94bfffa377a20e3828c5239cdc2e742f"
+  },
+  "matches_reference": false
+}
