@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+python3 scripts/check_git_artifacts.py
+
+if git diff --cached --quiet --no-ext-diff --no-renames --ita-invisible-in-index \
+    --diff-filter=AMT -- MEMORY.md 2>/dev/null; then
+    exit 0
+else
+    status=$?
+fi
+
+if [ "$status" -ne 1 ]; then
+    echo "Could not check whether project memory is staged." >&2
+    exit 2
+fi
+python3 scripts/check_project_memory.py --staged

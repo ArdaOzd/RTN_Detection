@@ -1,0 +1,18 @@
+# Archived arrays and full reports remain on disk. Publish compact evidence only.
+*
+!/.gitignore
+!/report-config.json
+!/result-manifest.json
+!/solver-study-20261212/
+!/solver-study-20261212/summary.csv
+!/solver-study-20261212/summary.json
+!/solver-study-20261212/sweep.json
+!/solver-study-20261212/manifest.json
+!/reports/
+!/reports/.gitattributes
+!/reports/RTN-residual-atlas.pdf
+!/reports/c5-paired-rows.png
+!/reports/explorer.html
+!/reports/pixels.csv
+!/reports/preview.png
+!/reports/residual-data.json

@@ -13,8 +13,8 @@ from unittest.mock import patch
 
 import numpy as np
 
-from NEW_CODES import gpu_adaptive, gpu_fused_adam
-from NEW_CODES.common_fit import build_case, predict
+from codes.modular import gpu_adaptive, gpu_fused_adam
+from codes.modular.common_fit import build_case, predict
 
 
 # One lane runs every parameter and bin for local checks. The CUDA test also

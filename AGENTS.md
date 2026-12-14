@@ -6,6 +6,19 @@ For MetaCentrum login, data transfer, storage, PBS jobs, and software or service
 
 Before finishing work that changes or discovers a durable fact, result, decision, or preference that future agents need, update the relevant memory entry. Replace superseded facts in place. Date the change and link to evidence or name the check and its scope. Record explicit user preferences with their scope and label inferences as such. Keep routine logs and transient job status out of the file.
 
+## Branches and integration
+
+- Use `dev` for integration. Start each feature from current `dev` in `feature/<topic>`. Make its bug fixes, tests and follow-up changes on the related feature branch. If it has already merged, start a fresh `feature/<topic>-<fix>` from current `dev`.
+- Use `experiment/<topic>` for trials. Bring validated changes and compact evidence into the corresponding feature branch. Leave discarded prototypes on their experiment branches.
+- Verify each meaningful change and commit only the files for that change. Merge tested feature branches into `dev`. Preserve existing results and unrelated work. Push only when explicitly requested.
+
+## Code and result layout
+
+- Keep the procedural implementation in `codes/singular/` and the composable analyzer in `codes/modular/`. Put shared CPU code in `rtn/`, notebooks in `notebooks/`, utilities in `scripts/` and tests in `tests/`.
+- Prefer FEL for new runs. Keep machine-specific paths, interpreters, queues and resource profiles in the checkout's ignored `.config`. Document portable settings in [.config.example](.config.example).
+- Use a new directory under `RESULTS_ROOT` for each run. Keep raw FITS images, private manifests, arrays, large reports and scratch files outside Git. Store reviewed, compact evidence under `results/{singular,modular}/<study>/`. Follow the [retention and replay guide](results/README.md). Preserve ordered inputs outside Git, the code revision, settings, seeds, environment, checksums and replay instructions.
+- Enable the repository hook with `git config --local core.hooksPath .githooks` on new clones without custom hooks. Run `python3 scripts/check_git_artifacts.py` on staged changes. The hook rejects FITS, generated archives, private configuration and individual results over 10 MiB. Keep previous result manifests and reports intact.
+
 ## Heavy processing on Phoebe and FEL
 
 Run every heavy task inside a scheduler allocation on the system doing the work. Use Slurm on Phoebe and OpenPBS on FEL (`cpuq` for CPU-only work, `workq` for GPU work). This includes large scans, preprocessing, benchmarks and analysis. Keep unscheduled login sessions for lightweight checks and submission.

@@ -7,8 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
-from NEW_CODES.anderson_darling import DitheredAD
-from NEW_CODES.compare_data import digest, prepare, save_json
+from codes.modular.anderson_darling import DitheredAD
+from codes.modular.compare_data import digest, prepare, save_json
 from rtn.screen import screen_traces
 
 

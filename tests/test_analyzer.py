@@ -11,15 +11,16 @@ from unittest.mock import patch
 import numpy as np
 from astropy.io import fits
 
-from NEW_CODES.analyzer import Preparation, RTNAnalyzer
-from NEW_CODES.anderson_darling import DitheredAD
-from NEW_CODES.compare_data import digest, read_json
-from NEW_CODES.cpu_fit import CPUTrustRegion
-from NEW_CODES.images import ImageReader
-from NEW_CODES.main import build_analyzer, submit
-from NEW_CODES.run_logger import RunLogger
-from NEW_CODES.selection import RefitSelection, ResidualSelector
-from NEW_CODES.solver_study import METHODS
+from codes.modular.analyzer import Preparation, RTNAnalyzer
+from codes.modular.anderson_darling import DitheredAD
+from codes.modular.cluster import Config
+from codes.modular.compare_data import digest, read_json
+from codes.modular.cpu_fit import CPUTrustRegion
+from codes.modular.images import ImageReader
+from codes.modular.main import build_analyzer, submit
+from codes.modular.run_logger import RunLogger
+from codes.modular.selection import RefitSelection, ResidualSelector
+from codes.modular.solver_study import METHODS
 
 
 @dataclass(frozen=True)
@@ -60,14 +61,21 @@ class AnalyzerTests(unittest.TestCase):
         self.assertEqual(saved["stages"]["refine"]["status"], "complete")
         self.assertEqual(saved["recipe"]["classifier_settings"]["dither_seed"], 23)
         self.assertEqual(saved["recipe"]["fitter"]["max_nfev"], 12)
-        self.assertIn("NEW_CODES/cpu_fit.py", saved["source_sha256"])
+        self.assertIn("codes/modular/cpu_fit.py", saved["source_sha256"])
         self.assertIsNotNone(result.refined)
         self.assertEqual(saved["artifacts"]["policy.json"],
                          read_json(result.final / "metadata.json")["refinement_policy_sha256"])
         for path in result.output.rglob("*.json"):
             self.assertNotIn(str(self.root), path.read_text())
             self.assertNotIn(self.raw.name, path.read_text())
-        replay = RTNAnalyzer.replay(result.output, self.raw, self.root / "second")
+        if saved["revision"] is not None:
+            self.assertRegex(saved["revision"]["commit"], r"^[0-9a-f]{40,64}$")
+            self.assertIsInstance(saved["revision"]["source_changes"], bool)
+        # A fresh checkout only needs the compact receipt and original ordered source.
+        receipt = self.root / "receipt"
+        receipt.mkdir()
+        (receipt / "run.json").write_bytes((result.output / "run.json").read_bytes())
+        replay = RTNAnalyzer.replay(receipt, self.raw, self.root / "second")
         self.assertTrue(RunLogger.verify(replay.output)["replay_verified"])
         self.assertEqual(digest(result.final / "fits.npz"), digest(replay.final / "fits.npz"))
         with self.assertRaises(FileExistsError):
@@ -92,7 +100,7 @@ class AnalyzerTests(unittest.TestCase):
                                     classifier_types=(RangeScreen,))
         self.assertTrue(RunLogger.verify(replay.output)["replay_verified"])
         alternate = replace(self.analyzer, fitter=CPUTrustRegion(components=1))
-        with patch("NEW_CODES.analyzer.prepare", side_effect=AssertionError):
+        with patch("codes.modular.analyzer.prepare", side_effect=AssertionError):
             refit = alternate.run_prepared(result.prepared, self.root / "reuse")
             self.assertIsNone(refit.refined)
             self.assertEqual(refit.final, refit.initial)
@@ -105,13 +113,17 @@ class AnalyzerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "original fitter"):
             alternate.fitter.refine(result.prepared, result.initial, self.root / "bad", analyzer.selection)
 
-    def test_empty_screen_on_serial_and_slurm(self):
+    def test_empty_screen_on_serial_and_schedulers(self):
         analyzer = replace(self.analyzer, classifier=RangeScreen(1000))
-        for slurm in (False, True):
-            environment = {"SLURM_JOB_ID": "1", "SLURM_CPUS_PER_TASK": "1"} if slurm else {}
+        environments = {
+            "local": {},
+            "slurm": {"SLURM_JOB_ID": "1", "SLURM_CPUS_PER_TASK": "1"},
+            "pbs": {"PBS_JOBID": "1", "PBS_NCPUS": "1"},
+        }
+        for scheduler, environment in environments.items():
             with (patch.dict(os.environ, environment, clear=True),
-                  patch("NEW_CODES.solver_study.allocation", return_value=1)):
-                result = analyzer.run(self.raw, self.root / str(slurm), sensor="c4")
+                  patch("codes.modular.cluster.CONFIG_FILE", self.root / "no-config")):
+                result = analyzer.run(self.raw, self.root / scheduler, sensor="c4")
                 self.assertIsNone(result.refined)
                 with np.load(result.final / "fits.npz") as archive:
                     self.assertEqual(archive["g5_params"].shape, (0, 8))
@@ -162,11 +174,31 @@ class AnalyzerTests(unittest.TestCase):
             fitter = build_analyzer(name).fitter
             self.assertTrue(callable(fitter.fit) and callable(fitter.refine))
             self.assertEqual(fitter.requires_cuda, name != "cpu")
-            with patch.dict(os.environ, {}, clear=True), patch("NEW_CODES.main.subprocess.run") as sbatch:
-                sbatch.return_value.stdout = "42"
-                submit(name, "00:20:00", ["input", "result", "--method", name])
-                args = sbatch.call_args.args[0]
-                self.assertEqual("--gres=gpu:a100:1" in args, name != "cpu")
+            with (patch.dict(os.environ, {}, clear=True),
+                  patch("codes.modular.cluster.CONFIG_FILE", self.root / "no-config"),
+                  patch("codes.modular.main.subprocess.run") as launch):
+                settings = {"CPU_QUEUE": "cpu-queue", "GPU_QUEUE": "gpu-queue", "GPU_TYPE": "gpu-model",
+                            "RESULTS_ROOT": str(self.root / "output")}
+                arguments = ["input with spaces", "result", "--method", name]
+                for scheduler, job_id in (("slurm", "42;cluster"), ("pbs", "42.batch")):
+                    launch.return_value.stdout = job_id
+                    config = Config(self.root / ".config", {**settings, "SCHEDULER": scheduler})
+                    submit(name, "00:20:00", arguments, config=config)
+                    self.assertEqual(launch.call_args.kwargs["cwd"], self.root / "output/scheduler-logs")
+                    self.assertTrue(launch.call_args.kwargs["cwd"].is_dir())
+                    args = launch.call_args.args[0]
+                    device = "cpu" if name == "cpu" else "cuda"
+                    self.assertEqual(args[-5:], [device, *arguments])
+                    if scheduler == "slurm":
+                        self.assertEqual(args[0], "sbatch")
+                        self.assertIn(f"--partition={'cpu' if name == 'cpu' else 'gpu'}-queue", args)
+                        self.assertEqual("--gres=gpu:gpu-model:1" in args, name != "cpu")
+                    else:
+                        self.assertEqual(args[0], "qsub")
+                        self.assertIn(f"{'cpu' if name == 'cpu' else 'gpu'}-queue", args)
+                        self.assertIn("walltime=00:20:00", args)
+                        self.assertIn("select=1:ncpus=8:mem=8gb" if name == "cpu" else
+                                      "select=1:ncpus=4:mem=16gb:ngpus=1:gpu_type=gpu-model", args)
                 if name != "cpu":
                     with self.assertRaisesRegex(RuntimeError, "allocation"):
                         fitter.resources()

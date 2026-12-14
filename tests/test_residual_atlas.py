@@ -5,7 +5,7 @@ from math import erf, sqrt
 
 import numpy as np
 
-from NEW_CODES.residual_atlas import (
+from codes.modular.residual_atlas import (
     CHECK, CLOSE, LARGE, density, diagnostics, paired_extremes, rate, resolved_modes,
     select, spatial_scores,
 )

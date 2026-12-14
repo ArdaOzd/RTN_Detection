@@ -1,0 +1,74 @@
+{
+  "modular/analyzer-20261214/c5-overlay.png": {
+    "bytes": 83012,
+    "sha256": "8a2c98c30b32d72e13f6be718b70f69e1e77a37ff5fcf2cf065078814280cc99"
+  },
+  "modular/analyzer-20261214/cpu-check.json": {
+    "bytes": 4861,
+    "sha256": "2f31d12f3e9f53634be3373d1e90edde7329e51ade1b5c3aefa5850674e9dd33"
+  },
+  "modular/analyzer-20261214/trf-check.json": {
+    "bytes": 5600,
+    "sha256": "369a9add0874f825c9cb73fe9baf0d8624a9bd4ee4c824c6f14bb116bfba259e"
+  },
+  "paper_tile_replay.md": {
+    "bytes": 2427,
+    "sha256": "f6988143067b57ea7666715e2d0d0c25e81271e4fb7a7a908ea6e078dd34c189"
+  },
+  "paper_tile_results.md": {
+    "bytes": 5204,
+    "sha256": "ddd4b454a66cefa15a4ebefb7fb246d98cc8874a73ff7214a91bae750993b43d"
+  },
+  "refinement_policy_v2.json": {
+    "bytes": 260,
+    "sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b"
+  },
+  "singular/report-config.json": {
+    "bytes": 31087,
+    "sha256": "ecc223a0746b252cb014725156f7595cdbd6599fe6e3b293a88dc04a426a6472"
+  },
+  "singular/reports/RTN-residual-atlas.pdf": {
+    "bytes": 2346179,
+    "sha256": "f0d8137aa0ce6c3f684066fb6fc37b04828920a018e511d874f51c1872b90386"
+  },
+  "singular/reports/c5-paired-rows.png": {
+    "bytes": 151189,
+    "sha256": "c3a33734df7e3e5a95496d8da83982287c97bc0eb31bede5eff79f98a82f56cd"
+  },
+  "singular/reports/explorer.html": {
+    "bytes": 594946,
+    "sha256": "22da727e43ea6bcb3ae28ce99cf8f3e07665fb3d2bde3318d688a2e34193b28e"
+  },
+  "singular/reports/pixels.csv": {
+    "bytes": 344806,
+    "sha256": "15c4476fa85a5384e344da8489c5b10a4a21e3d883f8e6d85b14ae64b3fe7c83"
+  },
+  "singular/reports/preview.png": {
+    "bytes": 154376,
+    "sha256": "d8224cb1188994165d6939e582e6f4e6a3897674fa126e4b7e403c3b6bd896b9"
+  },
+  "singular/reports/residual-data.json": {
+    "bytes": 561207,
+    "sha256": "7867df2261b19923cc0a18eb7fac99259811d7e05622e5abddb8bd1b34759ae8"
+  },
+  "singular/result-manifest.json": {
+    "bytes": 46826,
+    "sha256": "c6ac1763ed1fdea087012f8cd765d0df98a414206910beede100470f50b9d1f0"
+  },
+  "singular/solver-study-20261212/manifest.json": {
+    "bytes": 70287,
+    "sha256": "948ac775946ebc9a5631acbfb01d02eb386d1d129a34e93cbcda0d2b3ea4afe2"
+  },
+  "singular/solver-study-20261212/summary.csv": {
+    "bytes": 5199,
+    "sha256": "c7c0b7bd98a507673f1bf99d4773ac349a71faeca3c7e0bd0bda3de1c95228d9"
+  },
+  "singular/solver-study-20261212/summary.json": {
+    "bytes": 62573,
+    "sha256": "5bd644cce8338700fc59ff517e3e65cbb67b19322c2eadf3107bd00db469b627"
+  },
+  "singular/solver-study-20261212/sweep.json": {
+    "bytes": 9988,
+    "sha256": "1d8cde4d740ee5ed701ebfae2fc49b1c0280bacda8bbc8b4c91f339640d4be08"
+  }
+}

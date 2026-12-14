@@ -15,9 +15,9 @@ matplotlib.use("Agg")
 
 from matplotlib import pyplot as plt
 
-from NEW_CODES.common_fit import predict
-from NEW_CODES.compare_data import pack_histograms, save_json, save_npz
-from NEW_CODES.visualization import RTNVisualizer
+from codes.modular.common_fit import predict
+from codes.modular.compare_data import pack_histograms, save_json, save_npz
+from codes.modular.visualization import RTNVisualizer
 from rtn.models import gaussian_3
 
 
@@ -28,7 +28,7 @@ class VisualizationTests(unittest.TestCase):
     def test_import_and_construction_do_not_initialize_plotting(self):
         subprocess.run(
             [sys.executable, "-c", (
-                "import sys; from NEW_CODES.visualization import RTNVisualizer; RTNVisualizer(); "
+                "import sys; from codes.modular.visualization import RTNVisualizer; RTNVisualizer(); "
                 "assert not {'numpy', 'matplotlib', 'astropy'}.intersection(sys.modules)"
             )],
             check=True,

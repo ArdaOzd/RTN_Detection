@@ -7,11 +7,11 @@ from unittest.mock import patch
 
 import numpy as np
 
-from NEW_CODES.common_fit import predict
-from NEW_CODES.compare import fit
-from NEW_CODES.compare_data import digest, pack_histograms, read_json, save_json, save_npz
-from NEW_CODES.refine import _run_strategy, refine
-from NEW_CODES.science import _read_archive
+from codes.modular.common_fit import predict
+from codes.modular.compare import fit
+from codes.modular.compare_data import digest, pack_histograms, read_json, save_json, save_npz
+from codes.modular.refine import _run_strategy, refine
+from codes.modular.science import _read_archive
 
 
 def _histograms():
@@ -43,14 +43,14 @@ class SolverRefineTests(unittest.TestCase):
                 "artifact_sha256": {name: digest(prepared / name) for name in ("screen.npz", "hist.npz")},
             })
             fit(prepared, "cpu", 5, baseline, batch_size=2, backend_options={"max_nfev": 1})
-            policy = Path(__file__).resolve().parents[1] / "NEW_CODES" / "refinement_policy_v2.json"
+            policy = Path(__file__).resolve().parents[1] / "codes" / "modular" / "refinement_policy_v2.json"
             legacy, study = root / "legacy", root / "study"
             refine(prepared, baseline, policy, legacy, scope="all")
             metadata = read_json(baseline / "metadata.json")
             save_json(baseline / "metadata.json", {**metadata, "execution": {}})
-            with patch("NEW_CODES.refine.allocation", return_value=2):
+            with patch("codes.modular.refine.allocation", return_value=2):
                 result = refine(prepared, baseline, policy, study)
-                with self.assertRaisesRegex(ValueError, "Slurm CPU grant"):
+                with self.assertRaisesRegex(ValueError, "scheduler CPU grant"):
                     refine(prepared, baseline, policy, root / "oversubscribed", workers=3)
             self.assertEqual(result["workers"], 2)
             self.assertEqual(result["refinement_scope"], "all")
@@ -84,9 +84,9 @@ class SolverRefineTests(unittest.TestCase):
         with TemporaryDirectory() as work:
             args = (base, hist, np.zeros(5), groups, anchors, np.zeros(5, dtype=np.uint8), 3,
                     "residual", {"projection_margin": 0.01}, options, Path(work), None, 1, 2)
-            with patch("NEW_CODES.refine.solve_gpu", side_effect=fake_solver):
+            with patch("codes.modular.refine.solve_gpu", side_effect=fake_solver):
                 trial = _run_strategy(*args)
-            with patch("NEW_CODES.refine.solve_gpu", side_effect=AssertionError("fit checkpoint was skipped")):
+            with patch("codes.modular.refine.solve_gpu", side_effect=AssertionError("fit checkpoint was skipped")):
                 resumed = _run_strategy(*args)
 
         self.assertEqual(observed_widths, [[64, 84], [100]])

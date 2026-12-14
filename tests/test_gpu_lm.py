@@ -5,9 +5,9 @@ import unittest
 import numpy as np
 from scipy.optimize import lsq_linear
 
-from NEW_CODES.common_fit import build_case, predict
-from NEW_CODES.cpu_fit import fit_cpu
-from NEW_CODES.gpu_lm import _BoxWeights, fit_case
+from codes.modular.common_fit import build_case, predict
+from codes.modular.cpu_fit import fit_cpu
+from codes.modular.gpu_lm import _BoxWeights, fit_case
 
 try:
     import torch

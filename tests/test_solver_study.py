@@ -8,10 +8,10 @@ from unittest.mock import patch
 
 import numpy as np
 
-from NEW_CODES import compare, solver_study
-from NEW_CODES.common_fit import build_case
-from NEW_CODES.cpu_fit import fit_cpu
-from NEW_CODES.verify_results import read_arrays
+from codes.modular import cluster, compare, solver_study
+from codes.modular.common_fit import build_case
+from codes.modular.cpu_fit import fit_cpu
+from codes.modular.verify_results import read_arrays
 
 
 class SolverStudyTests(unittest.TestCase):
@@ -21,7 +21,7 @@ class SolverStudyTests(unittest.TestCase):
                 solver_study.allocation()
         with (patch.dict(os.environ, {"SLURM_JOB_ID": "1", "SLURM_CPUS_PER_TASK": "12", "SLURM_NTASKS": "1"}),
               patch.object(os, "sched_getaffinity", return_value=range(8), create=True),
-              patch.object(solver_study, "_quota_limits", return_value=[6])):
+              patch.object(cluster, "_quota_limits", return_value=[6])):
             self.assertEqual(solver_study.allocation(), 6)
 
     def test_width_groups(self):
@@ -52,8 +52,8 @@ class SolverStudyTests(unittest.TestCase):
             np.testing.assert_array_equal(scored[key], old[key])
 
     def test_parallel_cpu_preserves_order_and_all_outputs(self):
-        from NEW_CODES.compare_data import digest, save_json, save_npz
-        with tempfile.TemporaryDirectory() as work, patch.dict(os.environ, {"SLURM_CPUS_PER_TASK": "2"}):
+        from codes.modular.compare_data import digest, save_json, save_npz
+        with tempfile.TemporaryDirectory() as work, patch.dict(os.environ, {"PBS_JOBID": "2", "PBS_NCPUS": "2"}):
             root = Path(work)
             lengths = np.array([18, 19, 16, 20, 17])
             coords = np.column_stack((np.zeros(len(lengths), dtype=int), np.arange(len(lengths))))
@@ -68,6 +68,11 @@ class SolverStudyTests(unittest.TestCase):
             result = compare.fit(root, "cpu", 3, root / "new", execution=solver_study.ParallelFits(),
                                  workers=2, batch_size=2)
             self.assertEqual(result["execution"]["pool_size"], 2)
+            self.assertEqual(result["execution"]["scheduler"], "pbs")
+            single = compare.fit(root, "cpu", 3, root / "single", execution=solver_study.ParallelFits(),
+                                 workers=1, batch_size=2)
+            self.assertEqual(single["execution"]["pool_size"], 0)
+            self.assertEqual(digest(root / "single/fits.npz"), digest(root / "new/fits.npz"))
             old, new = (read_arrays(root / name / "fits.npz") for name in ("old", "new"))
             self.assertEqual(set(old), set(new))
             for key, value in old.items():
