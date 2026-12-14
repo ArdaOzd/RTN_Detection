@@ -154,7 +154,7 @@ class RTNVisualizer:
         """
         import numpy as np
 
-        from .common_fit import PARAMETER_NAMES, _basis
+        from .common_fit import PARAMETER_NAMES
 
         weight_scale = 1.0
         coordinate_key = _coordinate_key(coordinates)
@@ -194,8 +194,27 @@ class RTNVisualizer:
                                               selected_split, screen, candidate=candidate)
             model, xlabel = f"{numeric_family}G", "Centered signal (ADU)"
 
+        return self.plot_binned(counts, edges, params=params, family=numeric_family, ax=ax,
+                                label=model, split=selected_split, xlabel=xlabel, weight_scale=weight_scale)
+
+    def plot_binned(self, counts, edges, *, params=None, family=None, ax=None,
+                    label=None, split="all", xlabel="Signal (ADU)", weight_scale=1.0):
+        """Plot a NumPy histogram and optional parameters from one solver row."""
+        import numpy as np
+        from .common_fit import PARAMETER_NAMES, _basis
+
+        counts, edges = np.asarray(counts), np.asarray(edges)
+        if (counts.ndim != 1 or not counts.size or edges.shape != (len(counts) + 1,)
+                or not np.isfinite(edges).all() or np.any(np.diff(edges) <= 0)):
+            raise ValueError("Supply one increasing bin edge beyond the number of counts")
+        if params is None:
+            return self._histogram(edges, counts, xlabel=xlabel, ax=ax)[0]
+        if self.normalization == "counts" and not np.allclose(np.diff(edges), edges[1] - edges[0]):
+            raise ValueError("Use density normalization to overlay a fit on unequal bins")
+        numeric_family = family
+        model, selected_split = label or f"{family}G", split
         params = np.asarray(params, dtype=np.float64)
-        if (params.shape != (len(PARAMETER_NAMES[numeric_family]),) or
+        if (numeric_family not in PARAMETER_NAMES or params.shape != (len(PARAMETER_NAMES[numeric_family]),) or
                 not np.isfinite(params).all() or params[-1] <= 0 or not np.isfinite(weight_scale)):
             raise ValueError("Requested fit has no finite parameters with a positive width")
         ax, total = self._histogram(edges, counts, xlabel=xlabel, ax=ax)

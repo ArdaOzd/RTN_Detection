@@ -100,6 +100,17 @@ class VisualizationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "candidate index"):
                 visualizer.plot_fit(hist, dict(fit_archive, candidate_index=[0]), screen=screen)
 
+    def test_binned_numpy_input_uses_bin_width_for_counts(self):
+        params = np.array([4., 1.])
+        counts, edges = np.histogram([1, 2, 2, 3, 5, 6], bins=[0, 2, 4, 6])
+        view = RTNVisualizer()
+        ax = view.plot_binned(counts, edges, family=1, params=params)
+        curve = ax.lines[0]
+        expected = 12 * predict(curve.get_xdata(), params, 1)
+        np.testing.assert_allclose(curve.get_ydata(), expected)
+        with self.assertRaisesRegex(ValueError, "unequal bins"):
+            view.plot_binned(counts, [0, 1, 2, 4], family=1, params=params)
+
     def test_legacy_record_uses_the_same_curve_and_histogram_density(self):
         values = np.array([1, 1, 2, 2, 4, 5])
         params = [.2, .25, 3., 1., 2.]
