@@ -38,6 +38,8 @@ Omit `--submit` inside an existing grant or for a small local CPU check with `SC
 
 ## Evidence and development
 
+The [FEL block benchmark](results/modular/fel-blocks-20261214/README.md) measures FITS reading, AD and all six fitters on the same 256 × 256 camera regions. Open the [interactive comparison](results/modular/fel-blocks-20261214/report.html) to include or exclude the shared input cost.
+
 The [solver study](codes/modular/solver_benchmark.md) compares six methods on C4 and C5. The [modularity study](codes/modular/analyzer_performance.md) checks the direct and composed pipelines. Full acquisitions and large numerical results live outside Git. A clone contains the compact evidence needed to check a restored archive.
 
 Work on `feature/<topic>` or `experiment/<topic>` following [AGENTS.md](AGENTS.md). Use `python -m unittest discover -s tests` for the CPU regression suite in a test environment. CUDA-specific checks require the matching runtime and allocation.
