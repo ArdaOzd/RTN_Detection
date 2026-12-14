@@ -17,15 +17,24 @@ import scipy
 
 from . import compare, compare_data
 from .common_fit import PARAMETER_NAMES, build_case, holdout_sse, score_fit
+from .cpu_fit import CPUTrustRegion
+from .gpu_adaptive import AdaptiveAdam
+from .gpu_fused_adam import FusedAdam
+from .gpu_lm import LevenbergMarquardt
+from .gpu_trf import GPUTrustRegion
+from .gpu_varpro import VariableProjection
 
 
+METHODS = {cls.method: cls for cls in (
+    CPUTrustRegion, AdaptiveAdam, FusedAdam, GPUTrustRegion, LevenbergMarquardt, VariableProjection,
+)}
 SOURCES = {
     "cpu": ("cpu_fit.py",),
     "adam": ("gpu_fit.py", "gpu_adaptive.py"),
     "fused": ("gpu_fit.py", "gpu_fused_adam.py"),
     "trf": ("gpu_trf.py",),
-    "lm": ("gpu_lm.py",),
-    "varpro": ("gpu_lm.py",),
+    "lm": ("gpu_lm.py", "gpu_varpro.py"),
+    "varpro": ("gpu_lm.py", "gpu_varpro.py"),
 }
 
 
@@ -60,18 +69,9 @@ def _defer(case, params, **details):
 
 
 def solve_gpu(method, case, options, *, score=score_fit):
-    if method == "trf":
-        from .gpu_trf import fit_case
-    elif method == "adam":
-        from .gpu_adaptive import fit_case
-    elif method == "fused":
-        from .gpu_fused_adam import fit_case
-    elif method in ("lm", "varpro"):
-        from .gpu_lm import fit_case
-        options = dict(options, variable_projection=method == "varpro")
-    else:
-        raise ValueError("Unknown solver")
-    return fit_case(case, score=score, **options)
+    if method not in METHODS or not METHODS[method].requires_cuda:
+        raise ValueError("Unknown GPU solver")
+    return METHODS[method].solve(case, score=score, **options)
 
 
 def _diagnostics(case, test, params, details):
@@ -101,7 +101,7 @@ class ParallelFits:
 
     @staticmethod
     def sources(backend):
-        return ("solver_study.py", *SOURCES[backend])
+        return ("solver_study.py", "fitting.py", *SOURCES[backend])
 
     def fit_all(self, hist, chosen, medians, lengths, families, config, usage):
         method = config["backend"]
@@ -110,7 +110,11 @@ class ParallelFits:
         pool_size = workers if cpu else workers - 1
         groups = list(batches(lengths, config["batch_size"], adaptive=not cpu))
         if not groups:
-            raise ValueError("An empty cohort cannot be benchmarked")
+            # Produce correctly shaped empty fit arrays without spawning workers.
+            self.stats = {"pool_size": 0, "batches_per_family": 0, "families": {}}
+            counts = compare.padded_histograms(hist, chosen, "counts")
+            return {k: compare.fit_chunk((*counts, medians), method, config["sensor"], k, {},
+                                         config["fit_split"]) for k in families}
         # Give long histograms a head start to reduce end-of-stage imbalance.
         groups.reverse()
         padded = sum(len(rows) * int(max(lengths[rows])) for rows in groups)
@@ -202,13 +206,7 @@ def run(reference, out, camera, method, cohort, batch_size=None):
         raise ValueError("The frozen CPU reference does not match the requested input")
     if batch_size is None:
         batch_size = 32 if method == "cpu" else 2048
-    options = {"max_nfev": 400}
-    if method in ("adam", "fused"):
-        options = {"max_steps": 1200, "patience": 120, "stop_rel": 1e-8, "learning_rate": 0.017}
-        if method == "adam":
-            options.update(dtype="float32", compact_every=16)
-        else:
-            options.update(dtype="float64")
+    options = METHODS[method]().options()
     with compare.output_lock(out):
         return compare.fit(prepared, method, 5, out, workers=workers, batch_size=batch_size,
                            fit_split="train" if heldout else "all", pixel_split="heldout" if heldout else "all",

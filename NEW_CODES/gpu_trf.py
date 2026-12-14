@@ -10,12 +10,14 @@ instead of forcing a step to the trust boundary. This can change the path
 and evaluation count relative to SciPy on rank-deficient starts.
 """
 
+from dataclasses import dataclass
 import ctypes
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
+from .fitting import LeastSquares
 from .common_fit import score_fit
 
 
@@ -443,3 +445,9 @@ def fit_case(case, *, device="cuda", max_nfev=400, score=score_fit):
 
     return score(case, params, status=status, converged=status > 0, nfev=nfev, start_index=index,
                  total_nfev=total_nfev, starts_attempted=attempted, starts_converged=converged)
+
+
+@dataclass(frozen=True, kw_only=True)
+class GPUTrustRegion(LeastSquares):
+    method = "trf"
+    solve = staticmethod(fit_case)

@@ -220,7 +220,7 @@ def _fit_all(hist, base, medians, chunks, families, config, checkpoint, usage):
 
 def fit(prepared, backend, components, out, *, fit_split="all", pixel_split="all",
         workers=1, batch_size=None, review="identifiable", review_calibration=None,
-        candidate_limit=None, backend_options=None, execution=None):
+        candidate_limit=None, backend_options=None, execution=None, record_paths=True):
     """Fit the selected components, checkpoint full batches and verify run identity on resume."""
     prepared, out = Path(prepared), Path(out)
     backends = BACKENDS if execution is None else execution.methods
@@ -269,6 +269,8 @@ def fit(prepared, backend, components, out, *, fit_split="all", pixel_split="all
         "prepared_metadata_sha256": source_digest,
         "source_sha256": source_hashes,
     }
+    if not record_paths:
+        config["record_paths"] = False
     out.mkdir(parents=True, exist_ok=True)
     progress_path = out / ".run-config.json"
     if (out / "metadata.json").exists():
@@ -360,7 +362,7 @@ def fit(prepared, backend, components, out, *, fit_split="all", pixel_split="all
             "schema_version": 1,
             **config,
             "run_config": config,
-            "prepared": compare_data.relative(prepared, out),
+            "prepared": compare_data.relative(prepared, out) if record_paths else None,
             "candidate_count": len(chosen),
             "fit_families": families,
             "parameter_names": {str(family): PARAMETER_NAMES[family] for family in families},

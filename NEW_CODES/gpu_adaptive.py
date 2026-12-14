@@ -1,9 +1,11 @@
 """Bounded implicit Adam with periodic removal of finished starts."""
 
+from dataclasses import dataclass
 import math
 
 import numpy as np
 
+from .fitting import Adam
 from .common_fit import score_fit
 from .gpu_fit import (
     DEFAULT_DTYPE,
@@ -180,3 +182,11 @@ def fit_case(case, *, device="cuda", max_steps=DEFAULT_MAX_STEPS, patience=DEFAU
         total_nfev=total, starts_attempted=attempted, starts_converged=converged,
         prediction_evaluations=predictions, dense_prediction_evaluations=dense,
     )
+
+
+@dataclass(frozen=True, kw_only=True)
+class AdaptiveAdam(Adam):
+    method = "adam"
+    solve = staticmethod(fit_case)
+    dtype: str = DEFAULT_DTYPE
+    compact_every: int = 16

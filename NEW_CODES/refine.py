@@ -461,7 +461,8 @@ def refine(prepared, baseline, policy_path, out, *, scope=None, workers=None, ba
         summary = {
             **meta,
             "prepared": relative(prepared, out) if record_paths else None,
-            "baseline": relative(baseline, out) if record_paths else None,
+            # A sibling stage has a fixed, portable name even with external paths suppressed.
+            "baseline": relative(baseline, out) if record_paths or baseline == out.parent / "initial" else None,
             "baseline_metadata_sha256": config["baseline_metadata_sha256"],
             "baseline_fits_sha256": config["baseline_fits_sha256"],
             "refinement_round": 2, "refinement_scope": scope, "refinement_candidate_count": len(rows),

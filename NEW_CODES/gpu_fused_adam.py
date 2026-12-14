@@ -6,6 +6,7 @@ The entire update and stopping loop stays on device. No batch-wide barriers
 or gradient tapes are required.
 """
 
+from dataclasses import dataclass
 import ctypes
 from functools import lru_cache
 import math
@@ -13,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .fitting import Adam
 from .common_fit import score_fit
 from .gpu_fit import DEFAULT_MAX_STEPS, DEFAULT_PATIENCE, DEFAULT_STOP_REL, LEARNING_RATES
 
@@ -276,3 +278,10 @@ def fit_case(case, *, device="cuda", max_steps=DEFAULT_MAX_STEPS, patience=DEFAU
     return score(case, params, status=status, converged=status > 0, nfev=nfev, start_index=index,
                  total_nfev=total, starts_attempted=attempted, starts_converged=converged,
                  prediction_evaluations=total.copy(), dense_prediction_evaluations=dense)
+
+
+@dataclass(frozen=True, kw_only=True)
+class FusedAdam(Adam):
+    method = "fused"
+    solve = staticmethod(fit_case)
+    dtype: str = "float64"

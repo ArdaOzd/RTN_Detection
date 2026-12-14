@@ -1,8 +1,10 @@
 """Corrected CPU paper fit using SciPy's bounded trust-region least squares."""
 
+from dataclasses import dataclass
 import numpy as np
 from scipy.optimize import least_squares
 
+from .fitting import LeastSquares
 from .common_fit import build_case, predict_and_jacobian, score_fit
 
 
@@ -64,3 +66,10 @@ def fit_cpu(case, *, max_nfev=400):
 def fit_batch(counts, x, mask, medians, sensor, family, *, max_nfev=400):
     """Fit one candidate family to a batch of padded, unit-width histograms."""
     return fit_cpu(build_case(counts, x, mask, medians, sensor, family), max_nfev=max_nfev)
+
+
+@dataclass(frozen=True, kw_only=True)
+class CPUTrustRegion(LeastSquares):
+    method = "cpu"
+    solve = staticmethod(fit_cpu)
+    requires_cuda = False
