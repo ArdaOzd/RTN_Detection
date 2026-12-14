@@ -14,6 +14,7 @@ from rtn.runtime import NATIVE_LIMITS, _positive, _quota_limits, _scheduler_limi
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG_FILE = ROOT / ".config"
+DEFAULT_CPU_LIMIT = 6
 PATH_KEYS = {"DATA_ROOT", "RESULTS_ROOT", "REFERENCE", "GPU_PYTHONHOME", "GPU_SITE_PACKAGES",
              "PBS_BIN", "SLURM_BIN"}
 
@@ -99,14 +100,19 @@ class Config:
         env["PYTHONPATH"] = os.pathsep.join(paths)
         return self.interpreter(cuda), env
 
-    def submission(self, script, arguments, *, cuda=False, walltime=None):
+    def submission(self, script, arguments, *, cuda=False, walltime=None, cpus=None):
         """Build a request for one node, with one GPU when selected by the fitter."""
         if active_scheduler():
             raise RuntimeError("Run directly inside an existing allocation")
         if self.scheduler == "local":
             raise RuntimeError("Set SCHEDULER to pbs or slurm in the configuration to submit")
         prefix = "GPU" if cuda else "CPU"
-        cpus = _positive(self.get(f"{prefix}_CPUS", "4" if cuda else "8"))
+        if cpus is None:
+            # Older study profiles may still request eight or more CPUs.
+            requested = _positive(self.get(f"{prefix}_CPUS", "4" if cuda else str(DEFAULT_CPU_LIMIT)))
+            cpus = min(requested, DEFAULT_CPU_LIMIT) if requested else None
+        elif type(cpus) is not int or cpus < 1:
+            raise ValueError("The explicit CPU request must be a positive integer")
         memory = self.get(f"{prefix}_MEMORY", "16G" if cuda else "8G")
         queue = self.get(f"{prefix}_QUEUE")
         walltime = walltime or self.get(f"{prefix}_WALLTIME", "00:40:00")

@@ -23,6 +23,8 @@ Before finishing work that changes or discovers a durable fact, result, decision
 
 Run every heavy task inside a scheduler allocation on the system doing the work. Use Slurm on Phoebe and OpenPBS on FEL (`cpuq` for CPU-only work, `workq` for GPU work). This includes large scans, preprocessing, benchmarks and analysis. Keep unscheduled login sessions for lightweight checks and submission.
 
+**Reserve at most six logical CPUs per job or array task unless the user explicitly requests more for that run.** This includes host CPUs for GPU jobs. Request fewer when sufficient. Check the effective request before submission, including settings inherited from old profiles. Do not split work across jobs to bypass the limit.
+
 1. **Size each job.** Use prior measurements or a small scheduled pilot to request enough wall time, CPUs, RAM, scratch space and any GPUs needed. Allow for setup, I/O, saving results and a reasonable margin. Avoid asking for queue maxima by default.
 2. **Leave capacity for others.** Before submitting or scaling up, check live limits, contention and all of the user's running and queued jobs on that system. Include interactive sessions and array tasks across queues. Check each job and the combined peak demand of jobs that could overlap. Throttle arrays, stagger jobs or reduce concurrency to avoid monopolizing CPUs, memory, GPUs or shared I/O. On FEL, reserve the sole GPU only for stages that need it and avoid tying it up with back-to-back jobs.
 3. **Stay within the grant.** Cap workers and nested library threads to the allocation. Monitor elapsed time, memory and CPU/GPU utilization, release idle resources promptly and adjust subsequent requests using those measurements.

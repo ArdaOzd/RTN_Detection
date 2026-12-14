@@ -15,7 +15,7 @@ Set up the [CPU environment and private configuration](../../README.md#run-the-a
 | `CPU_QUEUE`, `GPU_QUEUE` | OpenPBS queues or Slurm partitions. FEL uses `cpuq` and `workq`. |
 | `CPU_CPUS`, `CPU_MEMORY`, `CPU_WALLTIME` | Single-node CPU request. The equivalent `GPU_` settings control the host portion of a one-GPU request. |
 
-Check the current scheduler limits, running and queued jobs and node availability before submission. Size each request for its input. Use a fresh output directory for each run. These examples assume a verified paper workspace under `DATA_ROOT`.
+Check the current scheduler limits, running and queued jobs and node availability before submission. CPU-only jobs default to six logical CPUs and GPU jobs to four host CPUs. Both profiles honor smaller settings and cap larger settings at six. Use `--submit --cpus N` to override the count for a single job only when explicitly requested. Use a fresh output directory for each run. These examples assume a verified paper workspace under `DATA_ROOT`.
 
 ```bash
 .venv/bin/python -m codes.modular.main inputs/c4 c4-cpu --sensor c4 --submit

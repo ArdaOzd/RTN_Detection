@@ -79,6 +79,21 @@ class ClusterTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "one GPU"):
                 config.require_allocation(cuda=True)
 
+    def test_cpu_limit_applies_to_profiles_and_allows_explicit_one_job_override(self):
+        with patch.dict(os.environ, {}, clear=True):
+            for scheduler in ("pbs", "slurm"):
+                for cuda in (False, True):
+                    key = "GPU_CPUS" if cuda else "CPU_CPUS"
+                    for profile, override, expected in ((2, None, 2), (8, None, 6), (8, 9, 9)):
+                        config = self.load(f"SCHEDULER={scheduler}\n{key}={profile}\n")
+                        command = config.submission("job.sh", [], cuda=cuda, cpus=override)
+                        if scheduler == "slurm":
+                            self.assertIn(f"--cpus-per-task={expected}", command)
+                        else:
+                            self.assertIn(f"select=1:ncpus={expected}:", " ".join(command))
+                    with self.assertRaises(ValueError):
+                        config.submission("job.sh", [], cuda=cuda, cpus=0)
+
     def test_pbs_budget_distinguishes_ncpus_from_mpi_ranks(self):
         nodefile = self.directory / "nodes"
         nodefile.write_text("node\n")

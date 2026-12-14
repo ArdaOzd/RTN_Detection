@@ -36,13 +36,13 @@ def build_analyzer(method="cpu", *, candidate_limit=None):
     )
 
 
-def submit(method, walltime, arguments, *, config=None):
+def submit(method, walltime, arguments, *, config=None, cpus=None):
     """Request the resource profile dictated by the fitter."""
     config = Config.load() if config is None else config
     gpu = METHODS[method].requires_cuda
     script = Path(__file__).with_name("jobs") / "analyzer.sh"
     command = config.submission(script, [str(ROOT), str(config.file), "cuda" if gpu else "cpu", *arguments],
-                                cuda=gpu, walltime=walltime)
+                                cuda=gpu, walltime=walltime, cpus=cpus)
     # Both schedulers default their output files to the submission directory.
     logs = config.path("RESULTS_ROOT") / "scheduler-logs"
     logs.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -66,7 +66,10 @@ def main():
     parser.add_argument("--config", type=Path, help="Override the project .config file")
     parser.add_argument("--submit", action="store_true", help="Submit a job to the configured scheduler")
     parser.add_argument("--time", help="Override the configured walltime for submission")
+    parser.add_argument("--cpus", type=int, help="Explicit CPU count for this submission, overriding the profile and cap")
     args = parser.parse_args()
+    if args.cpus is not None and (not args.submit or args.cpus < 1):
+        parser.error("--cpus requires --submit and a positive CPU count")
     try:
         config = Config.load(args.config)
     except ValueError as error:
@@ -98,7 +101,7 @@ def main():
                 arguments.append("--prepared")
             else:
                 arguments.extend(("--sensor", args.sensor))
-        submit(method, args.time, arguments, config=config)
+        submit(method, args.time, arguments, config=config, cpus=args.cpus)
         return
     try:
         config.require_allocation(cuda=METHODS[method].requires_cuda)

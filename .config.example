@@ -31,7 +31,8 @@ RESULTS_ROOT=runs
 # GPU_TYPE is optional. On PBS use it only if the site exposes a gpu_type
 # chunk resource. The modular fitter uses one visible, allocated GPU.
 # GPU_COUNT=1
-CPU_CPUS=8
+# Both CPU and GPU profiles are capped at six logical CPUs by default.
+CPU_CPUS=6
 CPU_MEMORY=8G
 CPU_WALLTIME=00:40:00
 GPU_CPUS=4
