@@ -1,25 +1,25 @@
 #!/bin/bash
 set -euo pipefail
 
-python=$1
-work=$2
-sensor=$3
-mode=$4
-fits_source=$5
-runner="$work/codes/modular/jobs/run_stage.sh"
-policy="$work/codes/modular/refinement_policy_v2.json"
-backends=(cpu gpu_codes gpu_codes_w0)
+job_dir=$(dirname -- "${BASH_SOURCE[0]}")
+[[ -f "$job_dir/_job.sh" ]] || job_dir="${SLURM_SUBMIT_DIR:-${PBS_O_WORKDIR:-$PWD}}/codes/modular/jobs"
+source "$job_dir/_job.sh"
 
-cd "$work/diagnostics/round2"
+sensor=${1:?Supply a sensor}
+mode=${2:?Supply verify or science}
+work=$(rtn_path RESULTS_ROOT .)
+policy="$repo/codes/modular/refinement_policy_v2.json"
+backends=(cpu gpu_codes gpu_codes_w0)
 
 stage() {
     local output=$1
     shift
-    bash "$runner" "$python" "$output" cpu "$@"
+    rtn_stage "$output" cpu "$@"
 }
 
 prepared="$work/prepared/$sensor"
 if [[ "$mode" == verify ]]; then
+    fits_source=$(rtn_path DATA_ROOT "${3:?Supply the original FITS source directory}")
     for cohort in full heldout controls; do
         verify_options=(--sensor "$sensor" --expect-policy "$policy" --expect-refinement-scope all)
         case "$cohort" in
@@ -41,7 +41,7 @@ if [[ "$mode" == verify ]]; then
         for backend in "${backends[@]}"; do
             verify_options+=(--run "$base/$backend" --telemetry "$base/$backend")
         done
-        stage "$work/checks/r2/$sensor/verified/$cohort" -m codes.modular.verify_results \
+        stage "$work/checks/r2/$sensor/verified/$cohort" codes.modular.verify_results \
             --prepared "$data" "${verify_options[@]}"
     done
 elif [[ "$mode" == science ]]; then
@@ -60,20 +60,20 @@ elif [[ "$mode" == science ]]; then
             --run "${backend}_r2=$work/controls/r2/$sensor/$backend")
     done
     out="$work/checks/r2/$sensor/real"
-    stage "$out" -m codes.modular.science audit-real "${evidence[@]}" "${real_runs[@]}" --out "$out/score.json"
+    stage "$out" codes.modular.science audit-real "${evidence[@]}" "${real_runs[@]}" --out "$out/score.json"
     out="$work/checks/r2/$sensor/comparison"
-    stage "$out" -m codes.modular.science audit-real "${evidence[@]}" "${comparison_runs[@]}" --out "$out/score.json"
+    stage "$out" codes.modular.science audit-real "${evidence[@]}" "${comparison_runs[@]}" --out "$out/score.json"
     out="$work/checks/holdout-r2/$sensor"
-    stage "$out" -m codes.modular.science audit-real "${evidence[@]}" "${heldout_runs[@]}" \
+    stage "$out" codes.modular.science audit-real "${evidence[@]}" "${heldout_runs[@]}" \
         --pixel-split heldout --out "$out/score.json"
     for backend in "${backends[@]}"; do
         out="$work/checks/r2-heldout/$sensor/$backend"
-        stage "$out" -m codes.modular.evaluate_refinement --prepared "$prepared" \
+        stage "$out" codes.modular.evaluate_refinement --prepared "$prepared" \
             --baseline "$work/fits/holdout-r1/$sensor/$backend" --refined "$work/fits/holdout-r2/$sensor/$backend" \
             --policy "$policy" --out "$out/score.json"
     done
     out="$work/controls/r2/$sensor/score"
-    stage "$out" -m codes.modular.science score-synthetic --controls "$work/controls/r1/$sensor/input" \
+    stage "$out" codes.modular.science score-synthetic --controls "$work/controls/r1/$sensor/input" \
         --prepared "$work/controls/r1/$sensor/prepared" "${control_runs[@]}" --out "$out/score.json"
 else
     printf 'Use verify or science as the R2 audit stage.\n' >&2

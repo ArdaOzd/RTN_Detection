@@ -7,13 +7,15 @@ import time
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from pathlib import Path
 
-from rtn.runtime import _quota_limits, configure_native_environment
+from rtn.runtime import configure_native_environment
 
 if __name__ == "__main__":
     configure_native_environment()
 
 import numpy as np
 import scipy
+
+from codes.modular.cluster import Config, active_scheduler, allocation
 
 from . import compare, compare_data
 from .common_fit import PARAMETER_NAMES, build_case, holdout_sse, score_fit
@@ -27,17 +29,6 @@ SOURCES = {
     "lm": ("gpu_lm.py",),
     "varpro": ("gpu_lm.py",),
 }
-
-
-def allocation():
-    """Bound the process pool by the actual single-task grant and OS limits."""
-    if not os.environ.get("SLURM_JOB_ID") or int(os.environ.get("SLURM_NTASKS", 1)) != 1:
-        raise RuntimeError("Run inside a single-task Slurm job")
-    grant = int(os.environ["SLURM_CPUS_PER_TASK"])
-    cpus = min(grant, len(os.sched_getaffinity(0)), *_quota_limits())
-    if cpus < 1:
-        raise ValueError("No CPU available")
-    return cpus
 
 
 def batches(lengths, cap, *, adaptive):
@@ -107,7 +98,7 @@ class ParallelFits:
         method = config["backend"]
         cpu = method == "cpu"
         workers = config["workers"]
-        pool_size = workers if cpu else workers - 1
+        pool_size = workers if cpu and workers > 1 else workers - 1
         groups = list(batches(lengths, config["batch_size"], adaptive=not cpu))
         if not groups:
             raise ValueError("An empty cohort cannot be benchmarked")
@@ -115,12 +106,15 @@ class ParallelFits:
         groups.reverse()
         padded = sum(len(rows) * int(max(lengths[rows])) for rows in groups)
         self.stats = {
-            "slurm_cpus": int(os.environ["SLURM_CPUS_PER_TASK"]),
+            "scheduler": active_scheduler(),
+            "worker_budget": workers,
             "pool_size": pool_size,
             "batches_per_family": len(groups),
             "padding_fraction": padded / int(lengths.sum()) - 1,
             "numpy": np.__version__, "scipy": scipy.__version__, "families": {},
         }
+        if self.stats["scheduler"] == "slurm" and os.environ.get("SLURM_CPUS_PER_TASK"):
+            self.stats["slurm_cpus"] = int(os.environ["SLURM_CPUS_PER_TASK"])
         if not cpu:
             import torch
             if torch.cuda.device_count() != 1:
@@ -135,6 +129,8 @@ class ParallelFits:
             if pool_size > 0:
                 pool = ProcessPoolExecutor(max_workers=pool_size, initializer=compare._worker_setup,
                                            mp_context=multiprocessing.get_context("spawn"))
+            elif cpu:
+                compare._worker_setup()
             for family in families:
                 fitted[family] = self._family(pool, groups, hist, chosen, medians, family, config)
                 usage.mark(f"fit_g{family}")
@@ -191,6 +187,7 @@ class ParallelFits:
 
 
 def run(reference, out, camera, method, cohort, batch_size=None):
+    Config.load().require_allocation(cuda=method != "cpu", scheduled=True)
     workers = allocation()
     control = cohort == "controls"
     heldout = cohort == "heldout"

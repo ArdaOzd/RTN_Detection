@@ -1,30 +1,33 @@
 #!/bin/bash
 set -euo pipefail
-umask 077
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-python=$HOME/CODES/.venv/bin/python
-reference=$PWD/../paper-block-20261211
-method=$1
+job_dir=$(dirname -- "${BASH_SOURCE[0]}")
+[[ -f "$job_dir/_job.sh" ]] || job_dir="${SLURM_SUBMIT_DIR:-${PBS_O_WORKDIR:-$PWD}}/codes/modular/jobs"
+source "$job_dir/_job.sh"
+
+method=${1:?Supply cpu or trf}
 shift
-if [[ $method == trf ]]; then
-    export PYTHONHOME=$reference/runtime/py311
-    export LD_LIBRARY_PATH=$PYTHONHOME/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
-    python=$PYTHONHOME/bin/python3.11
-fi
+case "$method" in
+    cpu) device=cpu ;;
+    trf) device=cuda ;;
+    *) echo "Choose cpu or trf" >&2; exit 2 ;;
+esac
+[[ $# -ge 1 ]] || { echo "Supply one or more benchmark arms" >&2; exit 2; }
 for arm in "$@"; do
-    code=baseline
+    [[ $arm =~ ^[[:alnum:]][[:alnum:]_.-]*$ ]] || { echo "Use a simple name for each benchmark arm" >&2; exit 2; }
+done
+reference=$(rtn_reference)
+measurements=$(rtn_path RESULTS_ROOT measurements)
+rtn_cluster allocation >/dev/null
+for arm in "$@"; do
     kind=direct
-    if [[ $arm == new* ]]; then code=${VERSION:-release}; kind=composed; fi
-    export PYTHONPATH=$PWD/$code
-    if [[ $method == trf ]]; then
-        export PYTHONPATH=$PYTHONPATH:$HOME/CODES/.venv/lib/python3.11/site-packages
-    fi
+    [[ $arm != new* ]] || kind=composed
     for camera in c4 c5; do
         source=$reference/inputs/$camera
-        if [[ $method == trf ]]; then source=$reference/prepared/$camera; fi
-        out=$PWD/measurements/$arm/$method/$camera
-        mkdir -p "$(dirname "$out")"
+        [[ $method != trf ]] || source=$reference/prepared/$camera
+        out=$measurements/$arm/$method/$camera
+        mkdir -p -- "$(dirname -- "$out")"
         echo "$camera $arm $method"
-        /usr/bin/time -q -f '%e %U %S %M %x' -o "$out.time" "$python" -u benchmark_analyzer.py "$source" "$out" "$camera" "$method" "$kind"
+        rtn_time '%e %U %S %M %x' "$out.time" "$device" codes.modular.jobs.benchmark_analyzer \
+            "$source" "$out" "$camera" "$method" "$kind"
     done
 done

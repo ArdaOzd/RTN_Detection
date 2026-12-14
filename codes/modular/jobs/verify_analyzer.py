@@ -1,12 +1,12 @@
-"""Verify paired analyzer runs under Slurm and export path-free performance evidence."""
+"""Verify paired analyzer runs in an allocation and export path-free performance evidence."""
 
 import argparse
 from pathlib import Path
 
+from codes.modular.cluster import Config, allocation
 from codes.modular.compare_data import digest, read_json, save_json
 from codes.modular.run_logger import RunLogger
 from codes.modular.solver_metrics import load_prepared, verify_decisions
-from codes.modular.solver_study import allocation
 from codes.modular.verify_results import read_arrays, require, same, verify_family, verify_refinement
 
 
@@ -99,6 +99,7 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("methods", nargs="+", choices=("cpu", "trf"))
     args = parser.parse_args()
+    Config.load().require_allocation(scheduled=True)
     allocation()
     results = [check_cohort(args.measurements, args.reference, camera, method)
                for method in args.methods for camera in ("c4", "c5")]

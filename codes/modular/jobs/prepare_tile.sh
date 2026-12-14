@@ -1,17 +1,18 @@
 #!/bin/bash
 set -euo pipefail
+job_dir=$(dirname -- "${BASH_SOURCE[0]}")
+[[ -f "$job_dir/_job.sh" ]] || job_dir="${SLURM_SUBMIT_DIR:-${PBS_O_WORKDIR:-$PWD}}/codes/modular/jobs"
+source "$job_dir/_job.sh"
 
-python=$1
-code=$2
-source=$3
-output=$4
-sensor=$5
-
-export OPENBLAS_NUM_THREADS=1
-export OMP_NUM_THREADS=1
-export MKL_NUM_THREADS=1
-mkdir -p "$output"
-/usr/bin/time -f '{"wall_seconds":%e,"user_seconds":%U,"system_seconds":%S,"max_rss_kib":%M,"exit_code":%x}' \
-    -o "$output/preparation.time" "$python" "$code" --sensor "$sensor" --source-dir "$source" \
-    --out "$output" --workers "$((SLURM_CPUS_PER_TASK - 1))" > "$output/preparation.json" \
-    2> >(sed -E 's#(/[^ "<>]+)+#<path>#g' > "$output/preparation.errors")
+sensor=${1:?Supply a sensor}
+source=$(rtn_path DATA_ROOT "${2:?Supply a source directory}")
+output=$(rtn_path RESULTS_ROOT "${3:?Supply an output directory}")
+cpus=$(rtn_cluster allocation)
+if (( cpus < 2 )); then
+    echo "Tile preparation needs a CPU for the coordinator and at least one worker" >&2
+    exit 2
+fi
+mkdir -p -- "$output"
+rtn_time "$process_format" "$output/preparation.time" cpu codes.modular.prepare_paper_tile \
+    --sensor "$sensor" --source-dir "$source" --out "$output" --workers "$((cpus - 1))" \
+    > "$output/preparation.json" 2> "$output/preparation.errors"

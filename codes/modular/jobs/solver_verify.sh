@@ -1,17 +1,21 @@
 #!/bin/bash
 set -euo pipefail
-umask 077
-: "${SLURM_JOB_ID:?Slurm allocation required}" "${REFERENCE:?Supply frozen reference directory}"
-export PYTHONPATH="$PWD"
-export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
-root=${RESULT_ROOT:-.}
+job_dir=$(dirname -- "${BASH_SOURCE[0]}")
+[[ -f "$job_dir/_job.sh" ]] || job_dir="${SLURM_SUBMIT_DIR:-${PBS_O_WORKDIR:-$PWD}}/codes/modular/jobs"
+source "$job_dir/_job.sh"
+
+reference=$(rtn_reference)
 mode=${1:-study}
+root=$(rtn_path RESULTS_ROOT "${2:-${RESULT_ROOT:-.}}")
 flags=()
-if [[ $mode == refined ]]; then flags+=(--refined); else [[ $mode == study ]]; fi
-mkdir -p "$root/checks"
-"$HOME/CODES/.venv/bin/python" -m codes.modular.solver_metrics --study "$root/$mode" \
-    --reference "$REFERENCE" --output "$root/checks/$mode.json" "${flags[@]}"
-"$HOME/CODES/.venv/bin/python" - "$root/checks/$mode.json" <<'PY'
+case "$mode" in
+    study) ;;
+    refined) flags+=(--refined) ;;
+    *) echo "Choose study or refined" >&2; exit 2 ;;
+esac
+rtn_exec cpu codes.modular.solver_metrics --study "$root/$mode" \
+    --reference "$reference" --output "$root/checks/$mode.json" "${flags[@]}"
+python3 - "$root/checks/$mode.json" <<'PY'
 import json
 import sys
 from pathlib import Path

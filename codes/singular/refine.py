@@ -448,7 +448,7 @@ def refine(prepared, baseline, policy_path, out, *, scope=None, workers=None, ba
             grant = allocation()
             workers = (min(grant, 4) if gpu_study else grant) if workers is None else workers
             if workers > grant:
-                raise ValueError("Worker count exceeds the Slurm CPU grant")
+                raise ValueError("Worker count exceeds the scheduler CPU grant")
         elif workers is None:
             workers = 1
         if workers < 1 or (backend != "cpu" and not study and workers != 1):

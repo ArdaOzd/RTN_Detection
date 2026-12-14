@@ -1,25 +1,24 @@
 #!/bin/bash
 set -euo pipefail
+job_dir=$(dirname -- "${BASH_SOURCE[0]}")
+[[ -f "$job_dir/_job.sh" ]] || job_dir="${SLURM_SUBMIT_DIR:-${PBS_O_WORKDIR:-$PWD}}/codes/modular/jobs"
+source "$job_dir/_job.sh"
 
-python=$1
-device=$2
-runner=codes/modular/jobs/run_stage.sh
-
-if [[ "$device" == cuda ]]; then
-    backends=(gpu_codes gpu_codes_w0)
-elif [[ "$device" == cpu ]]; then
-    backends=(cpu)
-else
-    printf 'Use cpu or cuda for the seed development pilot.\n' >&2
-    exit 1
-fi
+device=${1:?Supply cpu or cuda}
+work=$(rtn_path RESULTS_ROOT .)
+case "$device" in
+    cpu) backends=(cpu) ;;
+    cuda) backends=(gpu_codes gpu_codes_w0) ;;
+    *) echo "Choose cpu or cuda" >&2; exit 2 ;;
+esac
 
 for backend in "${backends[@]}"; do
-    real="checks/r2-seed/real/c5/$backend"
-    controls="checks/r2-seed/controls/c5/$backend"
-    bash "$runner" "$python" "$real" "$device" -m codes.modular.seed_dev \
-        --prepared prepared/c5 --baseline "fits/r1/c5/$backend" --out "$real" --max-rows 256 --batch-size 128
-    bash "$runner" "$python" "$controls" "$device" -m codes.modular.seed_dev \
-        --prepared controls/r1/c5/prepared --baseline "controls/r1/c5/$backend" --out "$controls" \
+    real="$work/checks/r2-seed/real/c5/$backend"
+    controls="$work/checks/r2-seed/controls/c5/$backend"
+    rtn_stage "$real" "$device" codes.modular.seed_dev \
+        --prepared "$work/prepared/c5" --baseline "$work/fits/r1/c5/$backend" \
+        --out "$real" --max-rows 256 --batch-size 128
+    rtn_stage "$controls" "$device" codes.modular.seed_dev \
+        --prepared "$work/controls/r1/c5/prepared" --baseline "$work/controls/r1/c5/$backend" --out "$controls" \
         --max-rows 256 --batch-size 128
 done
