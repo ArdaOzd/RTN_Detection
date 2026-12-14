@@ -1,0 +1,13 @@
+# Add a reviewed exception for every new small, reproducible artifact.
+*
+!/.gitignore
+!/README.md
+!/singular/
+!/modular/
+!/modular/analyzer-20261214/
+!/modular/analyzer-20261214/cpu-check.json
+!/modular/analyzer-20261214/trf-check.json
+!/modular/analyzer-20261214/c5-overlay.png
+!/refinement_policy_v2.json
+!/paper_tile_replay.md
+!/paper_tile_results.md

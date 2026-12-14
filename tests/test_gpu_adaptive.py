@@ -6,9 +6,9 @@ import unittest
 
 import numpy as np
 
-from NEW_CODES.common_fit import build_case, predict
-from NEW_CODES.gpu_adaptive import fit_case
-from NEW_CODES.gpu_fit import fit_batch
+from codes.modular.common_fit import build_case, predict
+from codes.modular.gpu_adaptive import fit_case
+from codes.modular.gpu_fit import fit_batch
 
 
 def _histograms(family):

@@ -8,16 +8,16 @@ from typing import ClassVar
 
 import numpy as np
 
-from NEW_CODES.common_fit import predict
-from NEW_CODES.compare import fit
-from NEW_CODES.compare_data import digest, pack_histograms, read_json, save_json, save_npz
-from NEW_CODES.refine import refine
-from NEW_CODES.science import _read_archive
-from NEW_CODES.selection import NestedSelector, RefitSelection, ResidualSelector
-from NEW_CODES.selector_math import projected_sse
+from codes.modular.common_fit import predict
+from codes.modular.compare import fit
+from codes.modular.compare_data import digest, pack_histograms, read_json, save_json, save_npz
+from codes.modular.refine import refine
+from codes.modular.science import _read_archive
+from codes.modular.selection import NestedSelector, RefitSelection, ResidualSelector
+from codes.modular.selector_math import projected_sse
 
 
-FROZEN_POLICY = Path(__file__).resolve().parents[1] / "NEW_CODES" / "refinement_policy_v2.json"
+FROZEN_POLICY = Path(__file__).resolve().parents[1] / "codes" / "modular" / "refinement_policy_v2.json"
 
 
 @dataclass(frozen=True)

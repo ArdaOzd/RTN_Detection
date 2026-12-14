@@ -94,7 +94,7 @@ def run_notebook(camera, manifest, output, environment):
     working.mkdir()
     (working / 'plots').mkdir()
     (working / 'check').mkdir()
-    notebook = nbformat.read(ROOT / f'{camera.upper()}_RTN_analysis.ipynb', as_version=4)
+    notebook = nbformat.read(ROOT / 'notebooks' / f'{camera.upper()}_RTN_analysis.ipynb', as_version=4)
     groups = [[str(manifest.parent / path) for path in group] for group in json.loads(manifest.read_text())]
     for cell in notebook.cells:
         if cell.cell_type != 'code':

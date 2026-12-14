@@ -11,15 +11,15 @@ from unittest.mock import patch
 import numpy as np
 from astropy.io import fits
 
-from NEW_CODES.analyzer import Preparation, RTNAnalyzer
-from NEW_CODES.anderson_darling import DitheredAD
-from NEW_CODES.compare_data import digest, read_json
-from NEW_CODES.cpu_fit import CPUTrustRegion
-from NEW_CODES.images import ImageReader
-from NEW_CODES.main import build_analyzer, submit
-from NEW_CODES.run_logger import RunLogger
-from NEW_CODES.selection import RefitSelection, ResidualSelector
-from NEW_CODES.solver_study import METHODS
+from codes.modular.analyzer import Preparation, RTNAnalyzer
+from codes.modular.anderson_darling import DitheredAD
+from codes.modular.compare_data import digest, read_json
+from codes.modular.cpu_fit import CPUTrustRegion
+from codes.modular.images import ImageReader
+from codes.modular.main import build_analyzer, submit
+from codes.modular.run_logger import RunLogger
+from codes.modular.selection import RefitSelection, ResidualSelector
+from codes.modular.solver_study import METHODS
 
 
 @dataclass(frozen=True)
@@ -60,7 +60,7 @@ class AnalyzerTests(unittest.TestCase):
         self.assertEqual(saved["stages"]["refine"]["status"], "complete")
         self.assertEqual(saved["recipe"]["classifier_settings"]["dither_seed"], 23)
         self.assertEqual(saved["recipe"]["fitter"]["max_nfev"], 12)
-        self.assertIn("NEW_CODES/cpu_fit.py", saved["source_sha256"])
+        self.assertIn("codes/modular/cpu_fit.py", saved["source_sha256"])
         self.assertIsNotNone(result.refined)
         self.assertEqual(saved["artifacts"]["policy.json"],
                          read_json(result.final / "metadata.json")["refinement_policy_sha256"])
@@ -92,7 +92,7 @@ class AnalyzerTests(unittest.TestCase):
                                     classifier_types=(RangeScreen,))
         self.assertTrue(RunLogger.verify(replay.output)["replay_verified"])
         alternate = replace(self.analyzer, fitter=CPUTrustRegion(components=1))
-        with patch("NEW_CODES.analyzer.prepare", side_effect=AssertionError):
+        with patch("codes.modular.analyzer.prepare", side_effect=AssertionError):
             refit = alternate.run_prepared(result.prepared, self.root / "reuse")
             self.assertIsNone(refit.refined)
             self.assertEqual(refit.final, refit.initial)
@@ -110,7 +110,7 @@ class AnalyzerTests(unittest.TestCase):
         for slurm in (False, True):
             environment = {"SLURM_JOB_ID": "1", "SLURM_CPUS_PER_TASK": "1"} if slurm else {}
             with (patch.dict(os.environ, environment, clear=True),
-                  patch("NEW_CODES.solver_study.allocation", return_value=1)):
+                  patch("codes.modular.solver_study.allocation", return_value=1)):
                 result = analyzer.run(self.raw, self.root / str(slurm), sensor="c4")
                 self.assertIsNone(result.refined)
                 with np.load(result.final / "fits.npz") as archive:
@@ -162,7 +162,7 @@ class AnalyzerTests(unittest.TestCase):
             fitter = build_analyzer(name).fitter
             self.assertTrue(callable(fitter.fit) and callable(fitter.refine))
             self.assertEqual(fitter.requires_cuda, name != "cpu")
-            with patch.dict(os.environ, {}, clear=True), patch("NEW_CODES.main.subprocess.run") as sbatch:
+            with patch.dict(os.environ, {}, clear=True), patch("codes.modular.main.subprocess.run") as sbatch:
                 sbatch.return_value.stdout = "42"
                 submit(name, "00:20:00", ["input", "result", "--method", name])
                 args = sbatch.call_args.args[0]

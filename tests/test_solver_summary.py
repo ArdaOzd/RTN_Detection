@@ -6,8 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
-from NEW_CODES.compare_data import digest, save_json, save_npz
-from NEW_CODES.solver_summary import compare_full, measure, paired_interval, selected_errors
+from codes.modular.compare_data import digest, save_json, save_npz
+from codes.modular.solver_summary import compare_full, measure, paired_interval, selected_errors
 
 
 class SolverSummaryTests(unittest.TestCase):

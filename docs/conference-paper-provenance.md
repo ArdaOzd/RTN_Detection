@@ -8,7 +8,7 @@ For typesetting, keep the ZIP with `main.tex`, `spie.cls`, `spiebib.bst`, `repor
 
 ## Figure inventory
 
-Line numbers refer to `main.tex` in the ZIP. For Figures 5 and 6, the PDF names and pixel coordinates run left to right in each row. The coordinates come from the panel titles and use zero-based row, column order inside the 256 × 256 region. Notebook cell numbers are one-based and include Markdown cells. The historical Git snapshot is `226d6c8`, the March 24, 2025 commit that added both analysis notebooks to the cited repository. The repository holds the arXiv PDF and notebook source and outputs. The paper's separate figure PDFs are in the ZIP. [Original notebook commit](https://github.com/ArdaOzd/RTN_Detection/commit/226d6c8cdb32ee569c40f71bf0192add687416eb) · [C4 analysis notebook](../C4_RTN_analysis.ipynb) · [C5 analysis notebook](../C5_RTN_analysis.ipynb)
+Line numbers refer to `main.tex` in the ZIP. For Figures 5 and 6, the PDF names and pixel coordinates run left to right in each row. The coordinates come from the panel titles and use zero-based row, column order inside the 256 × 256 region. Notebook cell numbers are one-based and include Markdown cells. The historical Git snapshot is `226d6c8`, the March 24, 2025 commit that added both analysis notebooks to the cited repository. The repository holds the arXiv PDF and notebook source and outputs. The paper's separate figure PDFs are in the ZIP. [Original notebook commit](https://github.com/ArdaOzd/RTN_Detection/commit/226d6c8cdb32ee569c40f71bf0192add687416eb) · [C4 analysis notebook](../notebooks/C4_RTN_analysis.ipynb) · [C5 analysis notebook](../notebooks/C5_RTN_analysis.ipynb)
 
 | Figure and purpose | ZIP PDF and TeX line | Producer and input evidence | Phoebe export |
 | --- | --- | --- | --- |
@@ -45,7 +45,7 @@ The Phoebe comparison found seven standalone byte-identical PDFs and two renamed
 | Final 3G | 1,927 | 1,927 | 3,340 | 3,340 |
 | Final 5G | Outside the C4 model set | Outside the C4 model set | 706 | 706 |
 
-The frame shapes come from cell 3, and the AD reject counts come from cell 9. C4 cell 10 prints the final 1G and 3G counts after iterative correction. The notebook truncated the C5 cell 10 output, and cells 12 and 13 print the final 3G and 5G totals. The tracked notebooks retain these historical outputs. The paper's C5 AD count is 29 lower than the saved run. The reason is unverified. [C4 saved results](../C4_RTN_analysis.ipynb) · [C5 saved results](../C5_RTN_analysis.ipynb)
+The frame shapes come from cell 3, and the AD reject counts come from cell 9. C4 cell 10 prints the final 1G and 3G counts after iterative correction. The notebook truncated the C5 cell 10 output, and cells 12 and 13 print the final 3G and 5G totals. The tracked notebooks retain these historical outputs. The paper's C5 AD count is 29 lower than the saved run. The reason is unverified. [C4 saved results](../notebooks/C4_RTN_analysis.ipynb) · [C5 saved results](../notebooks/C5_RTN_analysis.ipynb)
 
 The archived Figures 7 and 8 independently confirm the manuscript's final fit totals. The plot code draws one marker per fitted pixel in the left scatter, and the PDF drawing operations contain 12,505 and 1,927 C4 markers and 10,484, 3,340, and 706 C5 markers in the respective 1G, 3G, and 5G colors. C5's plotted total is 14,530, of which 4,046, or 6.17% of the tested region, are multi-Gaussian fits. Line 310 describes the percentage as below 5% for both sensors.
 

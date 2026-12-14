@@ -11,9 +11,9 @@ from unittest.mock import patch
 
 import numpy as np
 
-from NEW_CODES import gpu_trf
-from NEW_CODES.common_fit import build_case, predict
-from NEW_CODES.cpu_fit import fit_cpu
+from codes.modular import gpu_trf
+from codes.modular.common_fit import build_case, predict
+from codes.modular.cpu_fit import fit_cpu
 
 
 # Compile the same solver with one lane and no CUDA dependencies for CI.

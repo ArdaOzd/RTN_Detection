@@ -7,11 +7,11 @@ import unittest
 
 import numpy as np
 
-from NEW_CODES.compare import fit
-from NEW_CODES.compare_data import digest, read_json, save_json, save_npz
-from NEW_CODES.refine import refine
-from NEW_CODES.solver_metrics import FROZEN_POLICY, load_prepared, score_comparison, summarize, summarize_run
-from NEW_CODES.verify_results import read_arrays
+from codes.modular.compare import fit
+from codes.modular.compare_data import digest, read_json, save_json, save_npz
+from codes.modular.refine import refine
+from codes.modular.solver_metrics import FROZEN_POLICY, load_prepared, score_comparison, summarize, summarize_run
+from codes.modular.verify_results import read_arrays
 
 
 def prepare_fixture(directory):

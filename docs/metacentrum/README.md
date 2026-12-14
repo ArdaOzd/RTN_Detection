@@ -21,7 +21,7 @@ rg -n -F 'scratch_local' docs/metacentrum/upstream/rendered/llms-full.txt
 
 ## Before running RTN
 
-The analysis entry points are [C4_RTN_analysis.ipynb](../../C4_RTN_analysis.ipynb) and [C5_RTN_analysis.ipynb](../../C5_RTN_analysis.ipynb). The notebooks include saved outputs. Supply the original FITS inputs separately. See the [RTN project README](../../README.md).
+The analysis entry points are [C4_RTN_analysis.ipynb](../../notebooks/C4_RTN_analysis.ipynb) and [C5_RTN_analysis.ipynb](../../notebooks/C5_RTN_analysis.ipynb). The notebooks include saved outputs. Supply the original FITS inputs separately. See the [RTN project README](../../README.md).
 
 Set `base` to the intended acquisition directories or use an ordered manifest as described in the [CPU analysis guide](../rtn-cpu-analysis.md). The same guide covers the headless entry point, CPU budget, and scratch sizing. C5 reads image data from FITS extension 1. Run a small real-frame pilot before sizing a wider FEL job. For PBS jobs that use scratch, copy results to persistent storage before cleaning scratch.
 
