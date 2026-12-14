@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from scripts.benchmark_blocks import check_input, gpu_summary
+from scripts.benchmark_screening import ordered_paths
 
 
 class BenchmarkTests(unittest.TestCase):
@@ -28,6 +29,18 @@ class BenchmarkTests(unittest.TestCase):
             metadata.write_text(json.dumps(dict(data, origin=[1, 0])))
             with self.assertRaisesRegex(ValueError, "block"):
                 check_input(Path(work), "c4")
+
+    def test_files_follow_original_order_and_cannot_escape_directory(self):
+        with TemporaryDirectory() as work:
+            folder = Path(work)
+            manifest = folder / "frames.jsonl"
+            for names in (["b.fits", "a.fits"], ["a.fits", "a.fits"], ["../other.fits", "a.fits"]):
+                manifest.write_text("\n".join(json.dumps(dict(index=i, name=n)) for i, n in enumerate(names)))
+                if names[0] == "b.fits":
+                    self.assertEqual(ordered_paths(manifest, folder, 2), [folder / n for n in names])
+                else:
+                    with self.assertRaises(ValueError):
+                        ordered_paths(manifest, folder, 2)
 
     def test_only_one_gpu_model_and_valid_samples(self):
         with TemporaryDirectory() as work:
