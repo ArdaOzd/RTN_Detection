@@ -1,0 +1,115 @@
+# Running the modular RTN analyzer
+
+Use [main.py](main.py) to choose the stages. [RTNAnalyzer](analyzer.py) runs them once per acquisition. The C4 and C5 notebooks, the original study commands and their saved results remain available. [Phoebe performance and parity checks](analyzer_performance.md)
+
+## On Phoebe
+
+Start in `CODES/NEW_CODES/analyzer-20261214/current` relative to the cluster home. These examples submit one time-limited job each. Use a fresh output directory for each run. The job prints the final family counts and records its results in the directory you chose.
+
+```bash
+cd "$HOME/CODES/NEW_CODES/analyzer-20261214/current"
+python="$HOME/CODES/.venv/bin/python"
+reference=../../paper-block-20261211
+
+# Read the archived raw tile, screen, fit and refine on CPU.
+"$python" -m NEW_CODES.main "$reference/inputs/c4" runs/c4-cpu --sensor c4 --submit
+
+# Reuse the frozen C5 screen and histograms for a GPU trust-region run.
+"$python" -m NEW_CODES.main "$reference/prepared/c5" runs/c5-trf --prepared --method trf --submit
+
+# After that job finishes, reconstruct and compare all numerical archives.
+"$python" -m NEW_CODES.main "$reference/prepared/c5" runs/c5-replay --replay runs/c5-trf --submit
+```
+
+The submitter reads the chosen fitter and requests one Slurm task with eight CPUs for CPU fitting, or four host CPUs and one A100 for a CUDA fitter. The default time limit is 40 minutes. Change it with `--time HH:MM:SS`. The [job script](jobs/analyzer.sh) sets up the matching Python environment and caps native threads. Inside a suitable existing allocation omit `--submit`. Use an importable main script with a main guard when running from Python. Outside Slurm the CPU class runs serially for small checks. CUDA methods require a single visible GPU in an allocation and fail explicitly if unavailable.
+
+## Choose components in Python
+
+This is a complete example for an already allocated GPU worker. Edit [build_analyzer](main.py) for the corresponding command-line defaults.
+
+```python
+from pathlib import Path
+from NEW_CODES.analyzer import RTNAnalyzer, Preparation
+from NEW_CODES.anderson_darling import DitheredAD
+from NEW_CODES.gpu_trf import GPUTrustRegion
+from NEW_CODES.images import ImageReader
+from NEW_CODES.run_logger import RunLogger
+from NEW_CODES.selection import NestedSelector, RefitSelection, ResidualSelector
+from NEW_CODES.visualization import RTNVisualizer
+
+if __name__ == "__main__":
+    analyzer = RTNAnalyzer(
+        reader=ImageReader(),
+        classifier=DitheredAD(dither_seed=314159, significance_level=1.0),
+        preparation=Preparation(clip_scale="pixel", block_pixels=256),
+        fitter=GPUTrustRegion(components=5, max_nfev=400),
+        selection=RefitSelection(selectors=(
+            ResidualSelector(projection_margin=0.01),
+            NestedSelector(projection_margin=0.01, unexplained_fraction=0.35),
+        )),
+        visualizer=RTNVisualizer(normalization="counts"),
+        logger=RunLogger(),
+    )
+    source = Path("../../paper-block-20261211/inputs/c5")
+    result = analyzer.run(source, "runs/c5-raw", sensor="c5")
+    RunLogger.verify(result.output)
+    ax = analyzer.visualizer.plot_fit(result.prepared, result.final,
+                                      pixel=(261, 501), coordinates="sensor")
+    ax.figure.savefig(result.output / "example.png")
+```
+
+All six study fitters expose `fit(prepared, out)` and `refine(prepared, baseline, out, selection)`. Each fitter uses its own settings for both rounds. A fitter with different settings cannot accidentally refine an incompatible baseline.
+
+| Method | Class | Main settings |
+|---|---|---|
+| `cpu` | [CPUTrustRegion](cpu_fit.py) | `max_nfev` |
+| `trf` | [GPUTrustRegion](gpu_trf.py) | `max_nfev` |
+| `lm` | [LevenbergMarquardt](gpu_lm.py) | `max_nfev` |
+| `varpro` | [VariableProjection](gpu_varpro.py) | `max_nfev`, shared LM steps with separately solved side weights |
+| `adam` | [AdaptiveAdam](gpu_adaptive.py) | `max_steps`, `patience`, `stop_rel`, `learning_rate`, `dtype`, `compact_every` |
+| `fused` | [FusedAdam](gpu_fused_adam.py) | `max_steps`, `patience`, `stop_rel`, `learning_rate`, FP64 |
+
+The family cap `components=5` fits 1G, 3G and 5G. Set it to 3 for 1G and 3G, or 1 to fit only 1G. The covariance review defaults to `identifiable`. `candidate_limit` selects a deterministic subset for development. The six methods share the [density model, bounds and scoring](common_fit.py). The archived explicit-center variant remains outside this study interface. A fitted mixture family alone cannot establish the number of physical RTN states.
+
+## Inputs and stage boundaries
+
+- **Paper tile directory.** Supply the folder with `tile.json`, `frames.jsonl` and either `raw.npy` or the retained `raw.npy.gz` with `raw-archive.json`. The reader verifies the packed and decoded digests when restoring. The preparation checks camera, geometry, raw bytes and frame order. A temporary decoded copy is released after preparation.
+- **NumPy.** Pass a real numeric C-order `.npy` array with shape `(frames, rows, columns)`. Frame order is axis zero. The reader memory-maps the file and assumes origin `(0, 0)`. For an offset tile set `ImageReader(origin=(row, column))`. The paper C5 origin is `(256, 256)`.
+- **FITS.** Pass an ordered JSON manifest such as `[["a.fits", "b.fits", "c.fits"]]`. Relative names resolve against the manifest. Use one acquisition per run to avoid mixing unrelated centering baselines. [ImageReader](images.py) reuses the camera geometry, physical FITS values, registered crops and C4 gain planes in [rtn.data](../rtn/data.py). Default ROI is the paper tile. A custom `roi=(top, bottom, left, right)` uses zero-based, half-open active coordinates. Decode needs approximately `8 × frames × rows × columns` bytes of temporary disk.
+- **Already prepared.** Call `analyzer.run_prepared(prepared, out)` for a new solver or selector comparison. This uses the saved screen and histograms as supplied. Changing the classifier or clipping requires a fresh raw run. Sharing a preparation avoids using GPU walltime for CPU-only screening.
+
+## Classifiers, selection and plots
+
+Screening consumes clipped, median-centered traces. [DitheredAD](anderson_darling.py) adds uniform dither for the normality test only. Its PCG64 stream starts afresh for each tile in row-column-frame order, independent of block size. The threshold is a percentage significance level, so 1.0 means 1%. The histogram retains undithered samples. To replace the screen, implement [Classifier](compare_data.py) with a name and a `start(n_frames)` method. Its tile state gets one read-only pixel-by-frame block at a time, returns a score and boolean decision per pixel, and reports JSON settings via `metadata()`. [Example alternative](../tests/test_classifier.py)
+
+[ResidualSelector](residual_selector.py) checks proposed starts from residual peaks against the incumbent. [NestedSelector](nested_selector.py) tests the two possible 3G projections of a stored 5G fit. Selection runs in batches. Only triggered rows are optimized, and every trial is retained. The next family can use the best objective even when covariance review keeps a different fit. Remove a selector from the tuple to disable it, or use `RefitSelection(selectors=())` to skip refinement. The analyzer skips inapplicable strategies and empty screens. [Example custom selector](../tests/test_selection.py)
+
+Use the visualizer independently at any time. It returns Matplotlib axes and imports plotting code only on demand. The following calls are independent examples.
+
+```python
+view = RTNVisualizer()
+view.plot_image("frame.fits", camera="c5", roi=(256, 512, 256, 512))
+view.plot_trace("raw.npy", pixel=(5, 245), origin=(0, 0))
+view.plot_screen(result.prepared, field="candidate_mask")
+view.plot_histogram(result.prepared, pixel=(5, 245))
+view.plot_fit(result.prepared, result.initial, pixel=(5, 245), family=3)
+view.plot_fit(result.prepared, result.final, pixel=(261, 501), coordinates="sensor")
+view.plot_binned(counts, edges, params=parameters, family=5)
+```
+
+A two-dimensional array, a frame-first stack, an open `ImageStack`, or a decoded FITS image works for the image view. For an archived stack, use `reader.read(source, sensor, scratch_directory)` and plot the returned stack before closing the temporary directory. The histogram and fit views accept packed archives, directories, or in-memory mappings. A legacy fit dictionary or decoded JSONL record needs the original fitted trace. The default fit overlay uses the recorded training split and maps a fitted subset back to its candidate rows. Coordinates are always row first.
+
+The example below uses two neighboring pixels from the saved C5 trust-region refinement. Each panel contains 10,000 observations. The line labeled 5G is the sum of the five dashed curves.
+
+![Observed C5 histograms, fitted densities and individual Gaussian components at rows 261 and 262 of column 501](results/analyzer-20261214/c5-overlay.png)
+
+## Reconstructing a run
+
+[RunLogger](run_logger.py) atomically updates `run.json` on stage entry and exit. It records settings, input and source hashes, package versions, allocation, timing, candidate counts, class counts, trial diagnostics and an artifact inventory. Failure records identify the stage and exception type without copying exception text. The run deliberately omits external input locations and account details. Retain the original ordered source and code version.
+
+- `prepared/` contains the screen maps, all-pixel and candidate histograms, split masks and preparation metadata for a raw run.
+- `initial/` contains the first fit archive, numerical diagnostics, covariance, selection and resource metadata.
+- `policy.json` stores the applied strategy settings. `refined/` adds the second fit archive, scanned rows, decision flags, proposed starts, trial scores and acceptance masks.
+- `result.final` points to the refined directory when one exists and to the initial directory otherwise.
+
+`RunLogger.verify(out)` reads back and hashes the local outputs. Add `prepared=source` to check external preparation metadata and both reused input archives. `RTNAnalyzer.replay(previous, source, fresh_out)` reconstructs built-in settings, checks input identity, reruns the stages, and compares the SHA-256 of every numerical archive. It can rebuild from a complete run record even if large outputs were moved. For a custom screen or selector, provide the trusted implementation classes in `classifier_types` or `selector_types`. Replay never imports code named by an untrusted JSON recipe. Changed math libraries, compression or hardware can yield different bytes. Such a replay is marked failed and leaves its outputs available for diagnosis.
