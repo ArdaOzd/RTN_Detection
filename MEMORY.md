@@ -14,6 +14,8 @@
 
 ## Hosts and schedulers
 
+**User preference, 2026-12-14, all RTN run reports.** Always include process and thread counts, reserved and used CPUs and GPUs, CPU and GPU utilization, RAM and VRAM allocation and peaks, and requested versus elapsed walltime by stage and in total. Distinguish observed use from configuration and identify missing measurements. See [reporting rules](AGENTS.md#resource-reporting) and the [FEL accounting example](results/modular/fel-blocks-20261214/resources.md), checked against ten completed PBS records and the retained process and GPU samples.
+
 **User preference, 2026-12-14.** Reserve adequate wall time and resources for every heavy task on Phoebe or FEL. Leave capacity for others both per job and across all of the user's jobs on that system. Follow the [scheduling rules and capacity table](AGENTS.md#heavy-processing-on-phoebe-and-fel). Recheck live resources and limits before sizing a job or transfer.
 
 | System | Access and role | Scheduler and storage |
