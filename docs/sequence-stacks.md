@@ -62,3 +62,9 @@ Use a single `--c4` or `--c5` sequence directory for a targeted replay. The came
 Each worker reads batches of 64 frames and assembles one array in RAM. Allow 128 KiB per frame for the largest concurrent sequences, plus decoding buffers and overhead. The 10,000-frame array alone takes 1.22 GiB. The worker writes the complete array sequentially to a temporary file in the parent directory. It reopens the array, checks its shape, dtype and length, and hashes every saved pixel in source-frame order. The hash must equal the digest accumulated from the decoded FITS sections. Only then does it publish the array using a hard link that fails if the name is taken. An existing output is checked against its inputs and left intact, including on mismatch. A replay therefore still reads the source frames.
 
 The private run directory under `RESULTS_ROOT/<experiment-uuid>/<run-uuid>/` contains `summary.json` and `stacks.jsonl`. Each successful sequence record includes the ordered filenames and SHA-256 digests of the decoded pixel stream and complete NPY. A failed sequence has an error type. Check the run status and failure count before using a collection. Keep these records and the original FITS data outside Git.
+
+To recheck published files without decoding the FITS collection again, pass that private run directory to the [collection verifier](../scripts/verify_sequence_stacks.py) in a tracked single-CPU allocation. Set `RTN_SUBMITTED_COMMIT` to the verifier's submitted revision. The check compares the stored files with their recorded sizes and digests, then reads each through `ImageReader` and compares its pixel stream with the original FITS pixel digest.
+
+```sh
+python3 -m scripts.verify_sequence_stacks "$CONVERSION_RUN"
+```

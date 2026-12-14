@@ -10,7 +10,9 @@ import numpy as np
 from astropy.io import fits
 
 from codes.modular.images import ImageReader
-from scripts.sequence_stacks import discover, write_stack
+from rtn.processing import uuid7
+from scripts.sequence_stacks import discover, run, write_stack
+from scripts.verify_sequence_stacks import verify_collection
 
 
 def write_frame(path, offset, *, compressed):
@@ -25,6 +27,27 @@ def write_frame(path, offset, *, compressed):
 
 
 class SequenceStackTests(unittest.TestCase):
+    def test_collection_readback_matches_receipt_and_detects_modified_pixels(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name in ("left_1q", "right_1q"):
+                directory = root / name
+                directory.mkdir()
+                for n in range(3):
+                    write_frame(directory / f"{n}.fits", n, compressed=True)
+            receipt = root / "receipt"
+            receipt.mkdir()
+            record = dict(experiment_id=uuid7(), job_id=uuid7(), run_id=uuid7(), commit="a" * 40)
+            run([("c4", root)], 1, receipt, record)
+            with patch("astropy.io.fits.open", side_effect=AssertionError):
+                counts = verify_collection(receipt)
+            self.assertEqual((counts["c4"]["blocks"], counts["c4"]["frames"]), (2, 6))
+            stack = np.load(root / "right_1q1b.npy", mmap_mode="r+")
+            stack[0, 0, 1] = 15
+            stack.flush()
+            with self.assertRaisesRegex(ValueError, "changed"):
+                verify_collection(receipt)
+
     def test_cubic_stack_uses_name_instead_of_guessing_the_frame_axis(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "sequence_1q1b.npy"
