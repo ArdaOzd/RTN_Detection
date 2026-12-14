@@ -3,6 +3,10 @@ set -eu
 
 python3 scripts/check_git_artifacts.py
 
+if ! git diff --cached --quiet -- results/processing.jsonl; then
+    python3 -m scripts.processing_stats validate --staged
+fi
+
 if git diff --cached --quiet --no-ext-diff --no-renames --ita-invisible-in-index \
     --diff-filter=AMT -- MEMORY.md 2>/dev/null; then
     exit 0
