@@ -75,6 +75,8 @@ class ProcessingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             ledger.merge(new, [dict(first, elapsed_s=999)])
         self.assertEqual(ledger.merge(new, batch), new)
+        annotated = [dict(row, note="Reviewed receipt.") for row in new]
+        self.assertEqual(ledger.merge(annotated, batch), annotated)
         self.assertEqual(next(r for r in new if r["kind"] == "job")["commit"], first["commit"])
         self.assertTrue((by_id(self.config, first["run_id"]) / "report").is_file())
 

@@ -215,6 +215,9 @@ def merge(existing, additions):
             if old["status"] in FINAL:
                 if row["status"] not in FINAL:
                     continue
+                # Preserve curator annotations when a server exports its original
+                # machine-generated wording again. Measurements stay immutable.
+                row = {**row, **{k: old[k] for k in ("note", "workload") if k in old}}
                 if any(old[k] != row[k] for k in old.keys() & row.keys()):
                     raise ValueError("Conflicting terminal processing receipts")
             elif row["status"] == "queued" and old["status"] == "running":
@@ -232,9 +235,14 @@ def merge(existing, additions):
         statuses = {r["status"] for r in members}
         status = next(s for s in ("running", "queued", "unknown", "timeout", "failed", "cancelled",
                                   "completed") if s in statuses)
-        index[uid] = dict(kind="experiment", experiment_id=uid, site=next(iter(sites)) if len(sites) == 1
-                          else "multiple", stage="experiment", status=status, end_reason="member-status",
-                          note="Check individual attempts and count each reservation once.")
+        row = dict(index.get(uid, {}))
+        row.setdefault("note", "Check individual attempts and count each reservation once.")
+        dates = [r["date"] for r in members if "date" in r]
+        if dates:
+            row["date"] = min(dates)
+        row.update(kind="experiment", experiment_id=uid, site=next(iter(sites)) if len(sites) == 1
+                   else "multiple", stage="experiment", status=status, end_reason="member-status")
+        index[uid] = row
     # Keep historical same-day evidence in import order and live attempts in
     # execution order, even when an older experiment is resumed on another site.
     def order(row):

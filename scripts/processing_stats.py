@@ -103,7 +103,10 @@ def main(args=None):
                 parser.error("The artifact is unavailable")
             link(config, opts.uuid, opts.role, opts.target)
             return
-        matches = [r for r in read() if opts.uuid in (r["experiment_id"], r.get("run_id"), r.get("job_id"))]
+        rows = read()
+        parents = {r["job_id"] for r in rows if r.get("run_id") == opts.uuid and "job_id" in r}
+        matches = [r for r in rows if opts.uuid in (r["experiment_id"], r.get("run_id"), r.get("job_id"),
+                                                    r.get("replay_of")) or r.get("run_id") in parents]
         for row in matches:
             validate_row(row)
             print(json.dumps(row))

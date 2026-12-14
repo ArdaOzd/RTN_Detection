@@ -105,3 +105,19 @@ Use `key` with `evidence` to locate the original study, camera, solver, arm or a
 ```sh
 python3 -m scripts.report_block_benchmark results/modular/fel-blocks-20261214 --output runs/linked-report
 ```
+
+## FEL verification on 14 December 2026
+
+Experiment `01a274cc-e38f-763c-944a-baaa2314dbed` verified the PBS submission, output links, numerical artifact checks and scheduler readback on clean commit `e973b4d601c3e3e1d080f2e24d47abbba1195168`. Job `01a274cd-1f2c-70c7-9de6-6394dd6348cd` ran process `01a274cd-2204-7748-a08e-20c60df1697d`. The six-pixel fixture is useful for checking the workflow. Exclude it from camera performance estimates.
+
+To repeat, use a fresh experiment ID and output directory, configure `CPU_MEMORY=1G` in the private configuration and generate a temporary frame-first NPY with NumPy. Keep it outside Git.
+
+```python
+import numpy as np
+
+stack = np.random.default_rng(42).normal(200, 4, (200, 2, 3)).round()
+stack[::3] += 30
+np.save("synthetic.npy", stack)
+```
+
+Pass the absolute fixture path as `$INPUT` to `python3 -m codes.modular.main "$INPUT" "$OUTPUT" --sensor c4 --method cpu --submit --cpus 1 --time 00:01:00`. Collect after exit. Verify the run directory with `RunLogger.verify` and check its IDs against the exported receipts and scheduler logs. The original process fit six candidates. PBS rounded CPU time to zero whole seconds while the process measured 0.110 CPU-seconds.
