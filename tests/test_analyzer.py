@@ -21,6 +21,8 @@ from codes.modular.main import build_analyzer, submit
 from codes.modular.run_logger import RunLogger
 from codes.modular.selection import RefitSelection, ResidualSelector
 from codes.modular.solver_study import METHODS
+from rtn.processing import read, valid_id
+from rtn.tracking import spool
 
 
 @dataclass(frozen=True)
@@ -56,6 +58,13 @@ class AnalyzerTests(unittest.TestCase):
     def test_round_trip_rejects_input_drift_and_tampering(self):
         result = self.analyzer.run(self.raw, self.root / "first", sensor="c4")
         saved = RunLogger.verify(result.output)
+        row, = read(result.output / "processing.jsonl")
+        for key in ("experiment_id", "run_id"):
+            self.assertEqual(row[key], valid_id(saved[key]))
+        self.assertEqual((row["status"], row["frames"], row["pixels"], row["candidates"]),
+                         ("completed", 200, 6, 6))
+        self.assertEqual(row["images_read"], 0)
+        self.assertGreater(row["elapsed_s"], 0)
         self.assertEqual(saved["input"]["raw_sha256"], digest(self.raw))
         self.assertEqual(saved["stages"]["fit"]["candidates"], 6)
         self.assertEqual(saved["stages"]["refine"]["status"], "complete")
@@ -76,6 +85,10 @@ class AnalyzerTests(unittest.TestCase):
         receipt.mkdir()
         (receipt / "run.json").write_bytes((result.output / "run.json").read_bytes())
         replay = RTNAnalyzer.replay(receipt, self.raw, self.root / "second")
+        replay_row, = read(replay.output / "processing.jsonl")
+        self.assertEqual(row["experiment_id"], replay_row["experiment_id"])
+        self.assertEqual(row["run_id"], replay_row["replay_of"])
+        self.assertNotEqual(row["run_id"], replay_row["run_id"])
         self.assertTrue(RunLogger.verify(replay.output)["replay_verified"])
         self.assertEqual(digest(result.final / "fits.npz"), digest(replay.final / "fits.npz"))
         with self.assertRaises(FileExistsError):
@@ -122,12 +135,15 @@ class AnalyzerTests(unittest.TestCase):
         }
         for scheduler, environment in environments.items():
             with (patch.dict(os.environ, environment, clear=True),
+                  patch("rtn.tracking.spool", return_value=self.root / "receipts"),
                   patch("codes.modular.cluster.CONFIG_FILE", self.root / "no-config")):
                 result = analyzer.run(self.raw, self.root / scheduler, sensor="c4")
                 self.assertIsNone(result.refined)
                 with np.load(result.final / "fits.npz") as archive:
                     self.assertEqual(archive["g5_params"].shape, (0, 8))
                 self.assertEqual(RunLogger.verify(result.output)["stages"]["refine"]["status"], "skipped")
+                row, = read(result.output / "processing.jsonl")
+                self.assertEqual("job_id" in row, scheduler != "local")
 
     def test_fits_manifest_order_origin_and_single_centering(self):
         manifest = self.root / "ordered.json"
@@ -143,6 +159,8 @@ class AnalyzerTests(unittest.TestCase):
             np.testing.assert_array_equal(np.load(stack.raw)[:, 0, 0], [7, 10, 12, 8, 14, 9])
         analyzer = replace(self.analyzer, reader=reader, fitter=CPUTrustRegion(components=1))
         result = analyzer.run(manifest, self.root / "fits", sensor="c4")
+        row, = read(result.output / "processing.jsonl")
+        self.assertEqual((row["images_read"], row["pixels"], row["blocks"]), (6, 6, 1))
         self.assertEqual(RunLogger.verify(result.output)["input"]["source_sha256"], digest(manifest))
         self.assertEqual(read_json(result.prepared / "metadata.json")["origin"], [1, 2])
         with np.load(result.prepared / "screen.npz") as screen:
@@ -155,6 +173,9 @@ class AnalyzerTests(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             self.analyzer.run(self.root / "missing.npy", self.root / "failed", sensor="c4")
         log = read_json(self.root / "failed/run.json")
+        row, = read(self.root / "failed/processing.jsonl")
+        self.assertEqual((row["status"], row["end_reason"]), ("failed", "ingest-failed"))
+        self.assertNotIn("missing.npy", json.dumps(row))
         self.assertEqual(log["status"], "failed")
         self.assertEqual(log["stages"]["ingest"]["status"], "failed")
         self.assertEqual(log["error_type"], "FileNotFoundError")
@@ -187,6 +208,11 @@ class AnalyzerTests(unittest.TestCase):
                     self.assertEqual(launch.call_args.kwargs["cwd"], self.root / "output/scheduler-logs")
                     self.assertTrue(launch.call_args.kwargs["cwd"].is_dir())
                     args = launch.call_args.args[0]
+                    receipt, = read(spool(config) / (valid_id(args[-6]) + ".job"))
+                    self.assertEqual(receipt["row"]["experiment_id"], valid_id(args[-7]))
+                    self.assertEqual(receipt["row"]["reserved_s"], 1200)
+                    self.assertEqual(receipt["number"], "42")
+                    self.assertEqual(receipt["row"]["cpus"], 6 if name == "cpu" else 4)
                     device = "cpu" if name == "cpu" else "cuda"
                     self.assertEqual(args[-5:], [device, *arguments])
                     if scheduler == "slurm":

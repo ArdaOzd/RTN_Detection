@@ -87,7 +87,7 @@ class RTNAnalyzer:
         return meta
 
     def _run(self, source, out, sensor, *, reuse, expected=None):
-        with self.logger.start(out, self._recipe(sensor, reuse)) as log:
+        with self.logger.start(out, self._recipe(sensor, reuse), previous=expected) as log:
             with log.stage("resources") as stage:
                 stage.update(self.fitter.resources())
             prepared = source if reuse else out / "prepared"

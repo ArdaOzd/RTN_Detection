@@ -100,12 +100,8 @@ class Config:
         env["PYTHONPATH"] = os.pathsep.join(paths)
         return self.interpreter(cuda), env
 
-    def submission(self, script, arguments, *, cuda=False, walltime=None, cpus=None):
-        """Build a request for one node, with one GPU when selected by the fitter."""
-        if active_scheduler():
-            raise RuntimeError("Run directly inside an existing allocation")
-        if self.scheduler == "local":
-            raise RuntimeError("Set SCHEDULER to pbs or slurm in the configuration to submit")
+    def request(self, *, cuda=False, walltime=None, cpus=None):
+        """Resolve the same effective limits for the scheduler and the run receipt."""
         prefix = "GPU" if cuda else "CPU"
         if cpus is None:
             # Older study profiles may still request eight or more CPUs.
@@ -114,11 +110,20 @@ class Config:
         elif type(cpus) is not int or cpus < 1:
             raise ValueError("The explicit CPU request must be a positive integer")
         memory = self.get(f"{prefix}_MEMORY", "16G" if cuda else "8G")
-        queue = self.get(f"{prefix}_QUEUE")
         walltime = walltime or self.get(f"{prefix}_WALLTIME", "00:40:00")
-        gpu_type = self.get("GPU_TYPE") if cuda else ""
         if not cpus or not re.fullmatch(r"\d+(?:[KMGT](?:B)?)?", memory, re.IGNORECASE):
             raise ValueError(f"Invalid {prefix}_CPUS or {prefix}_MEMORY")
+        return cpus, memory, walltime
+
+    def submission(self, script, arguments, *, cuda=False, walltime=None, cpus=None):
+        """Build a request for one node, with one GPU when selected by the fitter."""
+        if active_scheduler():
+            raise RuntimeError("Run directly inside an existing allocation")
+        if self.scheduler == "local":
+            raise RuntimeError("Set SCHEDULER to pbs or slurm in the configuration to submit")
+        cpus, memory, walltime = self.request(cuda=cuda, walltime=walltime, cpus=cpus)
+        queue = self.get("GPU_QUEUE" if cuda else "CPU_QUEUE")
+        gpu_type = self.get("GPU_TYPE") if cuda else ""
         if gpu_type and not re.fullmatch(r"[a-zA-Z0-9_.-]+", gpu_type):
             raise ValueError("Invalid GPU_TYPE")
         if cuda and self.get("GPU_COUNT", "1") != "1":

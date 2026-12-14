@@ -8,6 +8,8 @@ import subprocess
 import sys
 
 from rtn.runtime import configure_native_environment
+from rtn.accounting import _memory_mib, _seconds
+from rtn.tracking import job_record, save_job
 
 if __name__ == "__main__":
     configure_native_environment()
@@ -41,17 +43,38 @@ def submit(method, walltime, arguments, *, config=None, cpus=None):
     config = Config.load() if config is None else config
     gpu = METHODS[method].requires_cuda
     script = Path(__file__).with_name("jobs") / "analyzer.sh"
-    command = config.submission(script, [str(ROOT), str(config.file), "cuda" if gpu else "cpu", *arguments],
+    if config.scheduler == "local":
+        raise RuntimeError("Select PBS or Slurm before submission")
+    stage = "replay" if "--replay" in arguments else "fit-refine" if "--prepared" in arguments else "analyze"
+    cpus, memory, walltime = config.request(cuda=gpu, walltime=walltime, cpus=cpus)
+    record = job_record(config, stage, "Include interpreter startup and input verification.",
+                        method=method, cpus=cpus, gpus=int(gpu), ram_mib=_memory_mib(memory, default_unit="m"))
+    if re.fullmatch(r"\d+:[0-5]\d:[0-5]\d", walltime):
+        record["reserved_s"] = _seconds(walltime)
+    if "--sensor" in arguments:
+        record["camera"] = arguments[arguments.index("--sensor") + 1]
+    ids = [record["experiment_id"], record["run_id"]]
+    command = config.submission(script, [str(ROOT), str(config.file), *ids, "cuda" if gpu else "cpu", *arguments],
                                 cuda=gpu, walltime=walltime, cpus=cpus)
     # Both schedulers default their output files to the submission directory.
     logs = config.path("RESULTS_ROOT") / "scheduler-logs"
     logs.mkdir(mode=0o700, parents=True, exist_ok=True)
-    result = subprocess.run(command, cwd=logs, check=True, text=True, capture_output=True)
+    save_job(config, record, None)
+    try:
+        result = subprocess.run(command, cwd=logs, check=True, text=True, capture_output=True)
+    except (OSError, subprocess.SubprocessError):
+        record.update(status="failed", end_reason="submission-error")
+        save_job(config, record, None)
+        raise
     job = re.match(r"\s*(\d+)(?:[.;]|\s*$)", result.stdout)
     if job is not None:
+        save_job(config, record, job[1])
         print(f"Submitted {config.scheduler} job", job[1])
     else:
+        record.update(status="unknown", end_reason="missing-job-number")
+        save_job(config, record, None)
         print(f"The {config.scheduler} scheduler accepted the job, but the job ID was unavailable")
+    print("Experiment", ids[0], "job UUID", ids[1])
 
 
 def main():
@@ -90,7 +113,13 @@ def main():
         parser.error("Supply a fresh output directory")
     if not args.source.exists():
         parser.error("The input is unavailable")
-    method = read_json(args.replay / "run.json")["recipe"]["method"] if args.replay else args.method or "cpu"
+    if args.replay:
+        saved = read_json(args.replay / "run.json")
+        method = saved["recipe"]["method"]
+        if saved.get("experiment_id"):
+            os.environ.setdefault("RTN_EXPERIMENT_ID", saved["experiment_id"])
+    else:
+        method = args.method or "cpu"
     if args.submit:
         arguments = [str(args.source), str(args.output)]
         if args.replay:
