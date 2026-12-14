@@ -6,11 +6,40 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
+import numpy as np
+
 from scripts.benchmark_blocks import check_input, gpu_summary
-from scripts.benchmark_screening import ordered_paths
+from scripts.benchmark_screening import compare_arrays, ordered_paths
+from scripts.compare_block_labels import decisions
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_roundoff_never_excuses_changed_masks_histograms_or_large_score_errors(self):
+        with TemporaryDirectory() as work:
+            new, old = (Path(work) / name for name in ("new", "old"))
+            for dest in (new, old):
+                dest.mkdir()
+                for name in ("hist.npz", "all_hist.npz"):
+                    np.savez(dest / name, counts=[1, 2, 3])
+                np.savez(dest / "screen.npz", ad=[1.0], candidate_mask=[False])
+            np.savez(new / "screen.npz", ad=[1.0 + 2e-13], candidate_mask=[False])
+            report = compare_arrays(new, old, 999)
+            self.assertEqual(report["screen.npz"]["differences"]["ad"]["n"], 1)
+            for score, mask in ((1.0, True), (1.001, False)):
+                np.savez(new / "screen.npz", ad=[score], candidate_mask=[mask])
+                with self.assertRaises(ValueError):
+                    compare_arrays(new, old, 999)
+            np.savez(new / "screen.npz", ad=[1.0], candidate_mask=[False])
+            np.savez(new / "hist.npz", counts=[0, 3, 3])
+            with self.assertRaises(ValueError):
+                compare_arrays(new, old, 999)
+
+    def test_cross_site_family_and_binary_decisions(self):
+        change = decisions(np.array([1, 3, 5]), np.array([3, 5, 5]))
+        self.assertEqual(change, {"pixels": 3, "changed_family": 2, "changed_binary": 1})
+        with self.assertRaises(ValueError):
+            decisions(np.array([1, 0]), np.array([1, 3]))
+
     def test_require_exact_roi_and_prepared_data(self):
         with TemporaryDirectory() as work:
             folder = Path(work) / "prepared/c4"
