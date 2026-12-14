@@ -1,10 +1,12 @@
 """Keep allocation handles private. Only validated, public records leave the spool."""
 
 from contextlib import contextmanager
+from collections import defaultdict
 import fcntl
 import os
 from pathlib import Path
 import re
+import sys
 
 from .accounting import read_job
 from .processing import FINAL, SITES, read, revision, utc, uuid7, valid_id, validate_row, write
@@ -128,12 +130,19 @@ def track(stage, note, *, gpu=False, output=None, previous=None, config=None, **
             write(path, [row])
 
     save()
+    if scheduler:
+        print("RTN experiment", row["experiment_id"], "job", row["job_id"], "run", row["run_id"],
+              "commit", row.get("commit", "unknown"), file=sys.stderr, flush=True)
     if indexed:
         uid = row["run_id"]
         link(config, uid, "receipt", path)
         link(config, row["experiment_id"], uid, by_id(config, uid))
         if "job_id" in row:
             link(config, row["job_id"], uid, by_id(config, uid))
+            for role in ("stdout", "stderr"):
+                shared = by_id(config, row["job_id"]) / role
+                if shared.is_symlink():
+                    link(config, uid, role, shared)
         if output is not None:
             link(config, uid, "results", output)
     usage = ProcessUsage(gpu=gpu)
@@ -170,10 +179,12 @@ def collect(config):
                 save_job(config, row, number)
         jobs[row["run_id"]] = row
     rows = list(jobs.values())
+    grouped = defaultdict(list)
     for path in sorted(directory.glob("*.run")):
         row, = read(path)
         if "job_id" in row:
             job = jobs[row["job_id"]]
+            grouped[row["job_id"]].append(row)
             if job["status"] in FINAL and row["status"] == "running":
                 if job["status"] == "completed":
                     row.update(status="unknown", end_reason="missing-final-receipt")
@@ -186,7 +197,7 @@ def collect(config):
                 row["cpu_pct"] = round(100 * row["avg_cpus"] / row["cpus"], 4)
         rows.append(row)
     for uid, job in jobs.items():
-        children = [r for r in rows if r.get("job_id") == uid]
+        children = grouped[uid]
         commits = {(r.get("commit"), r.get("source_dirty")) for r in children}
         if len(commits) == 1:
             commit, dirty = commits.pop()
