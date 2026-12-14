@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from platform import python_version
+import subprocess
 from time import perf_counter
 
 from .compare_data import digest, read_json, save_json
@@ -27,6 +28,24 @@ def _sources():
             for package in ("codes/modular", "rtn") for path in sorted((root / package).glob("*.py"))}
 
 
+def _revision():
+    """Keep the replay checkout identifiable without logging local paths or remotes."""
+    root = Path(__file__).resolve().parents[2]
+    if not (root / ".git").exists():
+        return None
+
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=root, check=True, capture_output=True,
+                              timeout=5).stdout.strip()
+
+    try:
+        commit = git("rev-parse", "--verify", "HEAD").decode("ascii")
+        changed = git("status", "--porcelain", "--", "codes/modular", "rtn")
+        return {"commit": commit, "source_changes": bool(changed)}
+    except (OSError, UnicodeError, subprocess.SubprocessError):
+        return None
+
+
 def _utc():
     return datetime.now(timezone.utc).isoformat()
 
@@ -43,7 +62,8 @@ class RunLogger:
         out.mkdir(mode=0o700, parents=True, exist_ok=False)
         start = perf_counter()
         data = {"schema": 1, "started_utc": _utc(), "status": "running", "recipe": recipe,
-                "versions": _environment(), "source_sha256": _sources(), "stages": {}, "artifacts": {}}
+                "versions": _environment(), "revision": _revision(), "source_sha256": _sources(),
+                "stages": {}, "artifacts": {}}
         log = _Record(out, data, self.progress)
         log.save()
         try:

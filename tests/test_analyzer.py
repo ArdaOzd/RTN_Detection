@@ -68,7 +68,14 @@ class AnalyzerTests(unittest.TestCase):
         for path in result.output.rglob("*.json"):
             self.assertNotIn(str(self.root), path.read_text())
             self.assertNotIn(self.raw.name, path.read_text())
-        replay = RTNAnalyzer.replay(result.output, self.raw, self.root / "second")
+        if saved["revision"] is not None:
+            self.assertRegex(saved["revision"]["commit"], r"^[0-9a-f]{40,64}$")
+            self.assertIsInstance(saved["revision"]["source_changes"], bool)
+        # A fresh checkout only needs the compact receipt and original ordered source.
+        receipt = self.root / "receipt"
+        receipt.mkdir()
+        (receipt / "run.json").write_bytes((result.output / "run.json").read_bytes())
+        replay = RTNAnalyzer.replay(receipt, self.raw, self.root / "second")
         self.assertTrue(RunLogger.verify(replay.output)["replay_verified"])
         self.assertEqual(digest(result.final / "fits.npz"), digest(replay.final / "fits.npz"))
         with self.assertRaises(FileExistsError):
