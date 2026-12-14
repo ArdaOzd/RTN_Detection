@@ -2,6 +2,7 @@
 *
 !/.gitignore
 !/README.md
+!/processing.jsonl
 !/singular/
 !/modular/
 !/modular/analyzer-20261214/

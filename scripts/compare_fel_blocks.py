@@ -12,6 +12,7 @@ import numpy as np
 
 from codes.modular.compare_data import PAPER_TILES, digest, read_json, save_json
 from codes.modular.run_logger import RunLogger
+from rtn.processing import public_ids
 from codes.modular.solver_metrics import (
     ARTIFACT_ERRORS, CAMERAS, FAMILIES, METHODS, compare_runs, error_message,
     load_prepared, score_summary, scores_by_family, verify_decisions, verify_identity,
@@ -175,6 +176,7 @@ def summarize_run(directory, method, camera, prepared_dir, prepared):
         require(status in ("complete", "running", "failed"), "unexpected run status")
         result.update(
             status=status,
+            **public_ids(record),
             **numeric_fields(record, ("wall_seconds",)),
             stages={name: {"status": record["stages"][name]["status"],
                            **numeric_fields(record["stages"][name], ("seconds",))}

@@ -28,6 +28,8 @@ python -m codes.singular.verify_results --report runs/paper-report/report.html
 
 ## Retain a new study
 
+Use the [processing guide](../docs/processing.md) from the first submission. Keep experiment, job and run UUIDs and the as-run commit with each result, log and report. Merge sanitized receipts into [processing.jsonl](processing.jsonl) and include it in the study commit.
+
 1. Use a clean, committed source revision. Freeze input order with a private manifest using relative names. Keep the original frames or verified lossless stack, the exact manifest bytes and any reused preparation on durable storage. Keep custom classifier and selector source with the experiment.
 2. Run the [analyzer](../codes/modular/analyzer.md) into a fresh `RESULTS_ROOT` subdirectory. Save the environment versions and retain the whole directory outside Git. Call `RunLogger.verify(out)` before archiving. Include `prepared=source` for reused inputs.
 3. For each published run, copy the verified `run.json` into `results/modular/<study>/<run>/`. Review it for private fields, especially custom settings. Add a short replay command, input identifier and source revision. List only these reviewed files in [the allowlist](.gitignore). Keep existing study checksums frozen. Preserve full outputs when replay is stochastic or depends on unavailable hardware.

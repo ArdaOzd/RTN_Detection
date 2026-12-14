@@ -11,9 +11,21 @@ import numpy as np
 from scripts.benchmark_blocks import check_input, gpu_summary
 from scripts.benchmark_screening import compare_arrays, ordered_paths
 from scripts.compare_block_labels import decisions
+from scripts.report_block_benchmark import collect, render
+from rtn.processing import LEDGER
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_existing_report_reproduces_and_linked_copy_has_all_ids(self):
+        source = LEDGER.parent / "modular/fel-blocks-20261214"
+        self.assertEqual(render(collect(source)), (source / "report.html").read_text())
+        rows = collect(source, historical_ids=True)
+        self.assertEqual(len({r["run_id"] for r in rows}), 12)
+        report = render(rows)
+        for row in rows:
+            for key in ("run_id", "job_id", "experiment_id"):
+                self.assertIn(row[key], report)
+
     def test_roundoff_never_excuses_changed_masks_histograms_or_large_score_errors(self):
         with TemporaryDirectory() as work:
             new, old = (Path(work) / name for name in ("new", "old"))

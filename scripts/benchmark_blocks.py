@@ -11,7 +11,9 @@ import sys
 import time
 
 from codes.modular.cluster import Config, allocation
+from rtn.processing import public_ids, read, validate_row, write
 from rtn.runtime import configure_native_environment
+from rtn.tracking import link, spool
 
 BLOCKS = {"c4": (999, 0, 14432), "c5": (10000, 256, 14526)}
 METHODS = ("cpu", "trf", "lm", "varpro", "adam", "fused")
@@ -72,7 +74,8 @@ def measure(source, folder, method, workers):
     try:
         start = time.perf_counter()
         with subprocess.Popen([sys.executable, "-m", "codes.modular.main", str(source), str(out),
-                               "--prepared", "--method", method]) as process:
+                               "--prepared", "--method", method],
+                              env=dict(os.environ, RTN_EXTERNAL_GPU_MONITOR="1")) as process:
             _, status, usage = os.wait4(process.pid, 0)
             process.returncode = os.waitstatus_to_exitcode(status)
         elapsed = time.perf_counter() - start
@@ -84,6 +87,27 @@ def measure(source, folder, method, workers):
             "cpu_seconds": usage.ru_utime + usage.ru_stime, "max_rss_kib": usage.ru_maxrss}
     if monitor is not None:
         data["gpu"] = gpu_summary(samples)
+    if (out / "processing.jsonl").is_file():
+        record, = read(out / "processing.jsonl")
+        # wait4 includes interpreter startup and shutdown. Keep one process row.
+        record.update(elapsed_s=elapsed, cpu_s=data["cpu_seconds"], avg_cpus=data["cpu_seconds"] / elapsed,
+                      exit_code=data["exit_code"])
+        if monitor is not None:
+            gpu = data["gpu"]
+            with samples.open() as stream:
+                total = float(next(csv.reader(stream))[5])
+            record.update(gpu_model=gpu["model"], gpu_avg_pct=gpu["mean_pct"], gpu_peak_pct=gpu["peak_pct"],
+                          gpu_sample_ms=250, peak_vram_mib=gpu["peak_memory_mib"], vram_mib=total)
+            if gpu["peak_pct"] > 0:
+                record["gpus_used"] = 1
+        validate_row(record)
+        config = Config.load()
+        data.update(public_ids(record))
+        write(out / "processing.jsonl", [record])
+        write(spool(config) / (record["run_id"] + ".run"), [record])
+        link(config, record["run_id"], "timing", timing)
+        if monitor is not None:
+            link(config, record["run_id"], "gpu", samples)
     timing.write_text(json.dumps(data, indent=2) + "\n")
     if process.returncode:
         raise RuntimeError("Analyzer failed")

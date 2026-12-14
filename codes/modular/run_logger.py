@@ -6,8 +6,10 @@ from datetime import datetime, timezone
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from platform import python_version
-import subprocess
 from time import perf_counter
+
+from rtn.processing import public_ids
+from rtn.tracking import track
 
 from .compare_data import digest, read_json, save_json
 
@@ -28,26 +30,33 @@ def _sources():
             for package in ("codes/modular", "rtn") for path in sorted((root / package).glob("*.py"))}
 
 
-def _revision():
-    """Keep the replay checkout identifiable without logging local paths or remotes."""
-    root = Path(__file__).resolve().parents[2]
-    if not (root / ".git").exists():
-        return None
-
-    def git(*args):
-        return subprocess.run(["git", *args], cwd=root, check=True, capture_output=True,
-                              timeout=5).stdout.strip()
-
-    try:
-        commit = git("rev-parse", "--verify", "HEAD").decode("ascii")
-        changed = git("status", "--porcelain", "--", "codes/modular", "rtn")
-        return {"commit": commit, "source_changes": bool(changed)}
-    except (OSError, UnicodeError, subprocess.SubprocessError):
-        return None
-
-
 def _utc():
     return datetime.now(timezone.utc).isoformat()
+
+
+def _measurements(row, data):
+    stages = data["stages"]
+    resources = stages.get("resources", {})
+    if "workers" in resources:
+        budget = resources["workers"]
+        row.update(workers=budget if resources["device"] == "cpu" and budget > 1 else budget - 1,
+                   threads_per_worker=1)
+    source = data.get("input", {})
+    if source.get("sensor") in ("c4", "c5"):
+        row["camera"] = source["sensor"]
+    if source.get("shape"):
+        frames, height, width = source["shape"]
+        row.update(frames=frames, blocks=1, pixels=height * width,
+                   images_read=frames if stages.get("ingest", {}).get("kind") == "fits" else 0)
+    for name, field in (("ingest", "input_s"), ("screen", "prepare_s"), ("fit", "fit_s"), ("refine", "refine_s")):
+        stage = stages.get(name, {})
+        if "seconds" in stage:
+            row[field] = stage["seconds"]
+    if "candidates" in stages.get("fit", {}):
+        row["candidates"] = stages["fit"]["candidates"]
+    for name, stage in stages.items():
+        if stage["status"] == "failed":
+            row["end_reason"] = name.replace("_", "-") + "-failed"
 
 
 @dataclass(frozen=True)
@@ -57,25 +66,37 @@ class RunLogger:
     progress: bool = True
 
     @contextmanager
-    def start(self, out, recipe):
+    def start(self, out, recipe, *, previous=None):
         out = Path(out)
         out.mkdir(mode=0o700, parents=True, exist_ok=False)
-        start = perf_counter()
-        data = {"schema": 1, "started_utc": _utc(), "status": "running", "recipe": recipe,
-                "versions": _environment(), "revision": _revision(), "source_sha256": _sources(),
-                "stages": {}, "artifacts": {}}
-        log = _Record(out, data, self.progress)
-        log.save()
-        try:
-            yield log
-        except BaseException as error:
-            data.update(status="failed", error_type=type(error).__name__)
-            raise
-        else:
-            data["status"] = "complete"
-        finally:
-            data.update(finished_utc=_utc(), wall_seconds=perf_counter() - start)
+        prepared = recipe["reuse_prepared"]
+        stage = "replay" if previous else "fit-refine" if prepared else "analyze"
+        workload = "Prepared histograms" if prepared else "Raw stack and screening"
+        with track(stage, "Match camera and candidate count before scaling the fit time.",
+                   method=recipe["method"], workload=workload, output=out, previous=previous,
+                   gpu=recipe["method"] != "cpu") as row:
+            ids = public_ids(row)
+            revision = ({"commit": row["commit"], "source_changes": row["source_dirty"]}
+                        if "commit" in row else None)
+            if self.progress:
+                print("Experiment", row["experiment_id"], "run", row["run_id"], flush=True)
+            start = perf_counter()
+            data = {"schema": 1, **ids, "started_utc": _utc(), "status": "running", "recipe": recipe,
+                    "versions": _environment(), "revision": revision, "source_sha256": _sources(),
+                    "stages": {}, "artifacts": {}}
+            log = _Record(out, data, self.progress)
             log.save()
+            try:
+                yield log
+            except BaseException as error:
+                data.update(status="failed", error_type=type(error).__name__)
+                raise
+            else:
+                data["status"] = "complete"
+            finally:
+                data.update(finished_utc=_utc(), wall_seconds=perf_counter() - start)
+                log.save()
+                _measurements(row, data)
 
     @staticmethod
     def verify(out, *, prepared=None):

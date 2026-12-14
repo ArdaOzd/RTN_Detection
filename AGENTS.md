@@ -25,9 +25,18 @@ Run every heavy task inside a scheduler allocation on the system doing the work.
 
 **Reserve at most six logical CPUs per job or array task unless the user explicitly requests more for that run.** This includes host CPUs for GPU jobs. Request fewer when sufficient. Check the effective request before submission, including settings inherited from old profiles. Do not split work across jobs to bypass the limit.
 
-1. **Size each job.** Use prior measurements or a small scheduled pilot to request enough wall time, CPUs, RAM, scratch space and any GPUs needed. Allow for setup, I/O, saving results and a reasonable margin. Avoid asking for queue maxima by default.
+1. **Size each job.** For estimates read **only the latest 5–10 physical lines** of [the processing ledger](results/processing.jsonl). Use `python3 -m scripts.processing_stats stats fel fit-refine --last 10` with the actual site and stage. Check workload, hardware, commit, concurrency, failures and timeouts. If there is no comparable measurement, run a small scheduled pilot. Budget for setup, I/O, saving results and a reasonable margin.
 2. **Leave capacity for others.** Before submitting or scaling up, check live limits, contention and all of the user's running and queued jobs on that system. Include interactive sessions and array tasks across queues. Check each job and the combined peak demand of jobs that could overlap. Throttle arrays, stagger jobs or reduce concurrency to avoid monopolizing CPUs, memory, GPUs or shared I/O. On FEL, reserve the sole GPU only for stages that need it and avoid tying it up with back-to-back jobs.
 3. **Stay within the grant.** Cap workers and nested library threads to the allocation. Monitor elapsed time, memory and CPU/GPU utilization, release idle resources promptly and adjust subsequent requests using those measurements.
+
+### Processing ledger and provenance
+
+Follow the [processing guide](docs/processing.md) on **every server** for every experiment, allocation, array task, attempt, replay and verification, including failed, cancelled and timed-out work.
+
+- Before submission, mint one UUIDv7 with `python3 -m scripts.processing_stats id` and set `RTN_EXPERIMENT_ID` to that value for the whole experiment on all sites. Give each job and process its own fresh UUIDv7. Use automatic analyzer tracking or register and wrap other workloads as described in the guide.
+- Run committed code. Record the **actual execution checkout's full Git SHA** and source changes at startup. Check for drift from submission. Keep exact source evidence for dirty runs. Never infer a revision from a later checkout or an identical result.
+- Carry the IDs through scheduler logs, manifests, receipts, output directories, plots, CSV exports and reports. Use `processing_stats link` for additional artifacts. Use `lookup` for an exact UUID. The tail limit is for sizing only.
+- Collect final scheduler accounting promptly on the execution host. Review the public export, merge it into [results/processing.jsonl](results/processing.jsonl), validate and commit it with the study. Keep one current line per experiment, job and run. Preserve earlier UUIDs. Include workload counts, status, reason, usage, limits and a brief sizing note. Count reservations once per job. Never commit private indexes, scheduler handles, raw logs or host paths.
 
 ### Resource reporting
 
