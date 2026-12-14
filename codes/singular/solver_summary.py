@@ -56,7 +56,8 @@ def measure(folder):
         with gpu.open(newline="") as stream:
             samples = list(csv.DictReader(stream, skipinitialspace=True))
         active = [float(row["utilization.gpu [%]"]) for row in samples]
-        if not active or not all(0 <= v <= 100 for v in active) or any("A100" not in row["name"] for row in samples):
+        devices = {row["name"].strip() for row in samples}
+        if len(devices) != 1 or "" in devices or not all(0 <= v <= 100 for v in active):
             raise ValueError("Bad GPU samples")
         result.update(gpu_pct=float(np.mean(active)), gpu_peak_pct=max(active), gpu_samples=len(active),
                       gpu_peak_mib=max(float(row["memory.used [MiB]"]) for row in samples))

@@ -1,4 +1,4 @@
-"""Small regression checks for paired metrics and Slurm telemetry."""
+"""Small regression checks for paired metrics and GPU telemetry."""
 
 import tempfile
 import unittest
@@ -52,3 +52,9 @@ class SolverSummaryTests(unittest.TestCase):
             self.assertEqual(result["cpu_pct"], 50)
             self.assertEqual(result["gpu_pct"], 40)
             self.assertEqual(result["gpu_peak_mib"], 532)
+            telemetry = folder / "nvidia-smi.csv"
+            telemetry.write_text(telemetry.read_text().replace("A100", "RTX 4090"))
+            self.assertEqual(measure(folder)["gpu_pct"], 40)
+            telemetry.write_text(telemetry.read_text().replace("RTX 4090", "A100", 1))
+            with self.assertRaises(ValueError):
+                measure(folder)

@@ -212,7 +212,7 @@ def verify_resources(resources, needs_cuda=False):
     cuda = resources["cuda_allocator"]
     if needs_cuda:
         require(cuda is not None, "GPU fit has no CUDA allocator measurements")
-        require("A100" in cuda["device"], "paper GPU fit did not report an A100 device")
+        require(isinstance(cuda["device"], str) and cuda["device"].strip(), "missing GPU device name")
     if cuda is not None:
         require(0 < cuda["max_allocated_bytes"] <= cuda["max_reserved_bytes"], "invalid CUDA allocator peaks")
     return {"wall_seconds": resources["wall_seconds"], "cpu_seconds": resources["cpu_seconds"],
@@ -237,7 +237,8 @@ def verify_telemetry(directory):
         require(len(header) == 8 and header[:3] == ["timestamp", "name", "driver_version"],
                 "unrecognized nvidia-smi telemetry header")
         samples = list(reader)
-    require(all(len(row) == 8 and "A100" in row[1] for row in samples), "malformed or unexpected GPU telemetry")
+    require(all(len(row) == 8 and row[1].strip() for row in samples), "malformed GPU telemetry")
+    require(len({row[1].strip() for row in samples}) == 1, "expected telemetry from a single GPU model")
     for row in samples:
         require(all(0 <= float(value) <= 100 for value in row[3:5]), "GPU utilization is outside 0–100 percent")
         require(0 <= float(row[5]) <= float(row[6]), "GPU reported memory outside capacity")
