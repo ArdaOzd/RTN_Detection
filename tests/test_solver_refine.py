@@ -50,7 +50,7 @@ class SolverRefineTests(unittest.TestCase):
             save_json(baseline / "metadata.json", {**metadata, "execution": {}})
             with patch("codes.modular.refine.allocation", return_value=2):
                 result = refine(prepared, baseline, policy, study)
-                with self.assertRaisesRegex(ValueError, "Slurm CPU grant"):
+                with self.assertRaisesRegex(ValueError, "scheduler CPU grant"):
                     refine(prepared, baseline, policy, root / "oversubscribed", workers=3)
             self.assertEqual(result["workers"], 2)
             self.assertEqual(result["refinement_scope"], "all")

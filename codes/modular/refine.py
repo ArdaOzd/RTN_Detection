@@ -20,6 +20,7 @@ import numpy as np
 from .common_fit import PARAMETER_NAMES, build_case, holdout_sse, score_fit
 from .compare import REVIEW_FLAGS, _review_fit, _select, _worker_setup, output_lock, padded_histograms
 from .compare_data import digest, read_json, relative, save_json, save_npz
+from .cluster import Config, cpu_capacity
 from .nested_selector import NESTED_FLAGS
 from .polish_dev import _fit
 from .residual_selector import RESIDUAL_FLAGS
@@ -350,6 +351,8 @@ def _solver_options(meta):
 def refine(prepared, baseline, policy_path, out, *, scope=None, workers=None, batch_size=None, max_rows=None,
            record_paths=True):
     """Run R2 with a policy file or a configured RefitSelection."""
+    site = Config.load()
+    scheduler = site.require_allocation()
     with output_lock(out), Resources() as usage:
         base, meta = _read_fit(prepared, baseline)
         if meta.get("refinement_round") is not None:
@@ -357,6 +360,8 @@ def refine(prepared, baseline, policy_path, out, *, scope=None, workers=None, ba
         study = "execution" in meta
         backend = meta["backend"]
         gpu_study = study and backend != "cpu"
+        if backend != "cpu":
+            site.require_allocation(cuda=True)
         if study and backend not in SOURCES:
             raise ValueError("Unknown solver-study backend")
         scope = ("all" if study else "development") if scope is None else scope
@@ -367,14 +372,14 @@ def refine(prepared, baseline, policy_path, out, *, scope=None, workers=None, ba
         if study:
             grant = allocation()
             workers = (min(grant, 4) if gpu_study else grant) if workers is None else workers
-            if workers > grant:
-                raise ValueError("Worker count exceeds the Slurm CPU grant")
-        elif workers is None:
-            workers = 1
+        else:
+            grant = allocation() if scheduler else cpu_capacity()
+            workers = 1 if workers is None else workers
+        if workers > grant:
+            limit = "scheduler CPU grant" if study or scheduler else "effective CPU capacity"
+            raise ValueError(f"Worker count exceeds the {limit}")
         if workers < 1 or (backend != "cpu" and not study and workers != 1):
             raise ValueError("Use a positive CPU budget or one GPU coordinator")
-        if hasattr(os, "sched_getaffinity") and workers > len(os.sched_getaffinity(0)):
-            raise ValueError("Worker count exceeds the allocated CPU affinity")
         batch_size = meta["batch_size"] if batch_size is None else batch_size
         if batch_size < 1:
             raise ValueError("Use a positive batch size")

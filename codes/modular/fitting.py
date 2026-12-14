@@ -1,13 +1,13 @@
 """Stage-level fitting interface. The solvers still operate on whole batches."""
 
 from dataclasses import asdict, dataclass, fields
-import os
 from pathlib import Path
 from typing import ClassVar
 
 from rtn.runtime import spawn_environment
 
 from . import compare, compare_data
+from .cluster import Config, active_scheduler
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -31,12 +31,8 @@ class Fitter:
     def resources(self):
         from .solver_study import allocation
 
-        if os.environ.get("SLURM_JOB_ID"):
-            workers = allocation()
-        elif self.requires_cuda:
-            raise RuntimeError("The GPU fitter needs a single-task GPU allocation. Submit with --submit.")
-        else:
-            workers = 1  # Serial CPU is also usable for small interactive experiments.
+        scheduler = Config.load().require_allocation(cuda=self.requires_cuda)
+        workers = allocation() if scheduler else 1
         if self.requires_cuda:
             import torch
 
@@ -58,7 +54,7 @@ class Fitter:
                 fit_split=self.fit_split, pixel_split=self.pixel_split, review=self.review,
                 candidate_limit=self.candidate_limit, backend_options=self.options(),
                 record_paths=Path(prepared) == out.parent / "prepared",
-                execution=ParallelFits() if os.environ.get("SLURM_JOB_ID") else None,
+                execution=ParallelFits() if active_scheduler() else None,
             )
 
     def refine(self, prepared, baseline, out, selection):

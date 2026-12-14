@@ -13,6 +13,7 @@ from astropy.io import fits
 
 from codes.modular.analyzer import Preparation, RTNAnalyzer
 from codes.modular.anderson_darling import DitheredAD
+from codes.modular.cluster import Config
 from codes.modular.compare_data import digest, read_json
 from codes.modular.cpu_fit import CPUTrustRegion
 from codes.modular.images import ImageReader
@@ -105,13 +106,17 @@ class AnalyzerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "original fitter"):
             alternate.fitter.refine(result.prepared, result.initial, self.root / "bad", analyzer.selection)
 
-    def test_empty_screen_on_serial_and_slurm(self):
+    def test_empty_screen_on_serial_and_schedulers(self):
         analyzer = replace(self.analyzer, classifier=RangeScreen(1000))
-        for slurm in (False, True):
-            environment = {"SLURM_JOB_ID": "1", "SLURM_CPUS_PER_TASK": "1"} if slurm else {}
+        environments = {
+            "local": {},
+            "slurm": {"SLURM_JOB_ID": "1", "SLURM_CPUS_PER_TASK": "1"},
+            "pbs": {"PBS_JOBID": "1", "PBS_NCPUS": "1"},
+        }
+        for scheduler, environment in environments.items():
             with (patch.dict(os.environ, environment, clear=True),
-                  patch("codes.modular.solver_study.allocation", return_value=1)):
-                result = analyzer.run(self.raw, self.root / str(slurm), sensor="c4")
+                  patch("codes.modular.cluster.CONFIG_FILE", self.root / "no-config")):
+                result = analyzer.run(self.raw, self.root / scheduler, sensor="c4")
                 self.assertIsNone(result.refined)
                 with np.load(result.final / "fits.npz") as archive:
                     self.assertEqual(archive["g5_params"].shape, (0, 8))
@@ -162,11 +167,28 @@ class AnalyzerTests(unittest.TestCase):
             fitter = build_analyzer(name).fitter
             self.assertTrue(callable(fitter.fit) and callable(fitter.refine))
             self.assertEqual(fitter.requires_cuda, name != "cpu")
-            with patch.dict(os.environ, {}, clear=True), patch("codes.modular.main.subprocess.run") as sbatch:
-                sbatch.return_value.stdout = "42"
-                submit(name, "00:20:00", ["input", "result", "--method", name])
-                args = sbatch.call_args.args[0]
-                self.assertEqual("--gres=gpu:a100:1" in args, name != "cpu")
+            with (patch.dict(os.environ, {}, clear=True),
+                  patch("codes.modular.cluster.CONFIG_FILE", self.root / "no-config"),
+                  patch("codes.modular.main.subprocess.run") as launch):
+                settings = {"CPU_QUEUE": "cpu-queue", "GPU_QUEUE": "gpu-queue", "GPU_TYPE": "gpu-model"}
+                arguments = ["input with spaces", "result", "--method", name]
+                for scheduler, job_id in (("slurm", "42;cluster"), ("pbs", "42.batch")):
+                    launch.return_value.stdout = job_id
+                    config = Config(self.root / ".config", {**settings, "SCHEDULER": scheduler})
+                    submit(name, "00:20:00", arguments, config=config)
+                    args = launch.call_args.args[0]
+                    device = "cpu" if name == "cpu" else "cuda"
+                    self.assertEqual(args[-5:], [device, *arguments])
+                    if scheduler == "slurm":
+                        self.assertEqual(args[0], "sbatch")
+                        self.assertIn(f"--partition={'cpu' if name == 'cpu' else 'gpu'}-queue", args)
+                        self.assertEqual("--gres=gpu:gpu-model:1" in args, name != "cpu")
+                    else:
+                        self.assertEqual(args[0], "qsub")
+                        self.assertIn(f"{'cpu' if name == 'cpu' else 'gpu'}-queue", args)
+                        self.assertIn("walltime=00:20:00", args)
+                        self.assertIn("select=1:ncpus=8:mem=8gb" if name == "cpu" else
+                                      "select=1:ncpus=4:mem=16gb:ngpus=1:gpu_type=gpu-model", args)
                 if name != "cpu":
                     with self.assertRaisesRegex(RuntimeError, "allocation"):
                         fitter.resources()

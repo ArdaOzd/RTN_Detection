@@ -1,0 +1,36 @@
+# Copy to .config and edit for this checkout. Lines are literal KEY=value
+# assignments. Quote values containing whitespace or #. Paths are absolute
+# or relative to the repository root. Environment and shell expressions are
+# read as literal text.
+
+SCHEDULER=local
+# PYTHON=.venv/bin/python
+# GPU_PYTHON=.venv/bin/python
+# GPU_PYTHONHOME=runtime/py311
+# GPU_SITE_PACKAGES=.venv/lib/python3.11/site-packages
+
+# Relative CLI inputs and outputs use these roots when set.
+# DATA_ROOT=data
+RESULTS_ROOT=runs
+# REFERENCE=data/frozen-reference
+
+# For OpenPBS set SCHEDULER=pbs and uncomment the local queue names.
+# PBS_BIN=/opt/pbs/bin
+# CPU_QUEUE=cpuq
+# GPU_QUEUE=workq
+
+# For Slurm set SCHEDULER=slurm and uncomment the local partition names.
+# SLURM_BIN=/opt/slurm/bin
+# CPU_QUEUE=cpu
+# GPU_QUEUE=gpu
+# GPU_TYPE=a100
+
+# GPU_TYPE is optional. On PBS use it only if the site exposes a gpu_type
+# chunk resource. The modular fitter uses one visible, allocated GPU.
+# GPU_COUNT=1
+CPU_CPUS=8
+CPU_MEMORY=8G
+CPU_WALLTIME=00:40:00
+GPU_CPUS=4
+GPU_MEMORY=16G
+GPU_WALLTIME=00:40:00

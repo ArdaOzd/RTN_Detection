@@ -1,8 +1,9 @@
-"""Launch a modular RTN analysis from Python or a single Phoebe job."""
+"""Launch a modular RTN analysis locally or in a Slurm or OpenPBS allocation."""
 
 import argparse
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -13,6 +14,7 @@ if __name__ == "__main__":
 
 from .analyzer import Preparation, RTNAnalyzer
 from .anderson_darling import DitheredAD
+from .cluster import ROOT, Config
 from .compare_data import read_json
 from .images import ImageReader
 from .run_logger import RunLogger
@@ -34,32 +36,44 @@ def build_analyzer(method="cpu", *, candidate_limit=None):
     )
 
 
-def submit(method, walltime, arguments):
-    """The fitter selects the partition, host CPU budget, GPU and interpreter."""
-    if os.environ.get("SLURM_JOB_ID"):
-        raise RuntimeError("Run directly inside an existing allocation")
+def submit(method, walltime, arguments, *, config=None):
+    """Request the resource profile dictated by the fitter."""
+    config = Config.load() if config is None else config
     gpu = METHODS[method].requires_cuda
-    resources = (["-p", "gpu", "-c", "4", "--gres=gpu:a100:1", "--mem=16G"]
-                 if gpu else ["-p", "cpu", "-c", "8", "--mem=8G"])
     script = Path(__file__).with_name("jobs") / "analyzer.sh"
-    result = subprocess.run(["sbatch", "--parsable", "--ntasks=1", "--time", walltime, *resources,
-                             str(script), "cuda" if gpu else "cpu", *arguments],
-                            check=True, text=True, capture_output=True)
-    print("Submitted Slurm job", int(result.stdout.strip().split(";")[0]))
+    command = config.submission(script, [str(ROOT), str(config.file), "cuda" if gpu else "cpu", *arguments],
+                                cuda=gpu, walltime=walltime)
+    result = subprocess.run(command, cwd=ROOT, check=True, text=True, capture_output=True)
+    job = re.match(r"\s*(\d+)(?:[.;]|\s*$)", result.stdout)
+    if job is not None:
+        print(f"Submitted {config.scheduler} job", job[1])
+    else:
+        print(f"The {config.scheduler} scheduler accepted the job, but the job ID was unavailable")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path, help="Paper input directory, raw NPY or ordered FITS manifest")
-    parser.add_argument("output", type=Path, help="Fresh run directory")
+    parser.add_argument("source", type=Path, help="Paper input directory, raw NPY or FITS manifest, relative to DATA_ROOT if set")
+    parser.add_argument("output", type=Path, help="Fresh run directory, relative to RESULTS_ROOT (default: runs)")
     parser.add_argument("--sensor", choices=("c4", "c5"))
     parser.add_argument("--method", choices=METHODS)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--prepared", action="store_true", help="Reuse a prepared directory without rescreening")
     mode.add_argument("--replay", type=Path, help="Read the recipe and verify outputs against a previous run")
-    parser.add_argument("--submit", action="store_true", help="Submit the appropriate single-task job on Phoebe")
-    parser.add_argument("--time", default="00:40:00", help="Requested Slurm walltime")
+    parser.add_argument("--config", type=Path, help="Override the project .config file")
+    parser.add_argument("--submit", action="store_true", help="Submit a job to the configured scheduler")
+    parser.add_argument("--time", help="Override the configured walltime for submission")
     args = parser.parse_args()
+    try:
+        config = Config.load(args.config)
+    except ValueError as error:
+        parser.error(str(error))
+    if args.config:
+        os.environ["RTN_CONFIG"] = str(config.file)
+    args.source = config.location("DATA_ROOT", args.source)
+    args.output = config.location("RESULTS_ROOT", args.output)
+    if args.replay:
+        args.replay = config.location("RESULTS_ROOT", args.replay)
     if args.replay and (args.sensor or args.method):
         parser.error("Replay takes the sensor and method from the recorded recipe")
     if args.prepared and args.sensor:
@@ -72,9 +86,21 @@ def main():
         parser.error("The input is unavailable")
     method = read_json(args.replay / "run.json")["recipe"]["method"] if args.replay else args.method or "cpu"
     if args.submit:
-        resolved = method if args.replay else build_analyzer(method).fitter.method
-        submit(resolved, args.time, [arg for arg in sys.argv[1:] if arg != "--submit"])
+        arguments = [str(args.source), str(args.output)]
+        if args.replay:
+            arguments.extend(("--replay", str(args.replay)))
+        else:
+            arguments.extend(("--method", method))
+            if args.prepared:
+                arguments.append("--prepared")
+            else:
+                arguments.extend(("--sensor", args.sensor))
+        submit(method, args.time, arguments, config=config)
         return
+    try:
+        config.require_allocation(cuda=METHODS[method].requires_cuda)
+    except RuntimeError as error:
+        parser.error(str(error))
     if args.replay:
         result = RTNAnalyzer.replay(args.replay, args.source, args.output)
     else:

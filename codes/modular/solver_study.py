@@ -7,7 +7,7 @@ import time
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from pathlib import Path
 
-from rtn.runtime import _quota_limits, configure_native_environment
+from rtn.runtime import configure_native_environment
 
 if __name__ == "__main__":
     configure_native_environment()
@@ -16,6 +16,7 @@ import numpy as np
 import scipy
 
 from . import compare, compare_data
+from .cluster import Config, active_scheduler, allocation
 from .common_fit import PARAMETER_NAMES, build_case, holdout_sse, score_fit
 from .cpu_fit import CPUTrustRegion
 from .gpu_adaptive import AdaptiveAdam
@@ -36,17 +37,6 @@ SOURCES = {
     "lm": ("gpu_lm.py", "gpu_varpro.py"),
     "varpro": ("gpu_lm.py", "gpu_varpro.py"),
 }
-
-
-def allocation():
-    """Bound the process pool by the actual single-task grant and OS limits."""
-    if not os.environ.get("SLURM_JOB_ID") or int(os.environ.get("SLURM_NTASKS", 1)) != 1:
-        raise RuntimeError("Run inside a single-task Slurm job")
-    grant = int(os.environ["SLURM_CPUS_PER_TASK"])
-    cpus = min(grant, len(os.sched_getaffinity(0)), *_quota_limits())
-    if cpus < 1:
-        raise ValueError("No CPU available")
-    return cpus
 
 
 def batches(lengths, cap, *, adaptive):
@@ -101,13 +91,13 @@ class ParallelFits:
 
     @staticmethod
     def sources(backend):
-        return ("solver_study.py", "fitting.py", *SOURCES[backend])
+        return ("solver_study.py", "fitting.py", "cluster.py", *SOURCES[backend])
 
     def fit_all(self, hist, chosen, medians, lengths, families, config, usage):
         method = config["backend"]
         cpu = method == "cpu"
         workers = config["workers"]
-        pool_size = workers if cpu else workers - 1
+        pool_size = workers if cpu and workers > 1 else workers - 1
         groups = list(batches(lengths, config["batch_size"], adaptive=not cpu))
         if not groups:
             # Produce correctly shaped empty fit arrays without spawning workers.
@@ -119,12 +109,15 @@ class ParallelFits:
         groups.reverse()
         padded = sum(len(rows) * int(max(lengths[rows])) for rows in groups)
         self.stats = {
-            "slurm_cpus": int(os.environ["SLURM_CPUS_PER_TASK"]),
+            "scheduler": active_scheduler(),
+            "worker_budget": workers,
             "pool_size": pool_size,
             "batches_per_family": len(groups),
             "padding_fraction": padded / int(lengths.sum()) - 1,
             "numpy": np.__version__, "scipy": scipy.__version__, "families": {},
         }
+        if self.stats["scheduler"] == "slurm" and os.environ.get("SLURM_CPUS_PER_TASK"):
+            self.stats["slurm_cpus"] = int(os.environ["SLURM_CPUS_PER_TASK"])
         if not cpu:
             import torch
             if torch.cuda.device_count() != 1:
@@ -195,6 +188,7 @@ class ParallelFits:
 
 
 def run(reference, out, camera, method, cohort, batch_size=None):
+    Config.load().require_allocation(cuda=METHODS[method].requires_cuda, scheduled=True)
     workers = allocation()
     control = cohort == "controls"
     heldout = cohort == "heldout"
@@ -215,13 +209,19 @@ def run(reference, out, camera, method, cohort, batch_size=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--reference", type=Path, required=True)
+    parser.add_argument("--reference", type=Path, help="Override the configured frozen reference directory")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--camera", choices=("c4", "c5"), required=True)
     parser.add_argument("--method", choices=SOURCES, required=True)
     parser.add_argument("--cohort", choices=("full", "heldout", "controls"), required=True)
     parser.add_argument("--batch-size", type=int)
-    result = run(**vars(parser.parse_args()))
+    args = parser.parse_args()
+    config = Config.load()
+    args.reference = args.reference or config.path("REFERENCE")
+    if args.reference is None:
+        parser.error("Set REFERENCE in the configuration or pass --reference")
+    args.out = config.location("RESULTS_ROOT", args.out)
+    result = run(**vars(args))
     print(result["class_counts"]["final"], flush=True)
 
 
