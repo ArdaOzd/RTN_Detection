@@ -1,0 +1,174 @@
+"""Exercise the actual analyzer, including logs, archive readback and replay."""
+
+from dataclasses import dataclass, replace
+import json
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+import numpy as np
+from astropy.io import fits
+
+from NEW_CODES.analyzer import Preparation, RTNAnalyzer
+from NEW_CODES.anderson_darling import DitheredAD
+from NEW_CODES.compare_data import digest, read_json
+from NEW_CODES.cpu_fit import CPUTrustRegion
+from NEW_CODES.images import ImageReader
+from NEW_CODES.main import build_analyzer, submit
+from NEW_CODES.run_logger import RunLogger
+from NEW_CODES.selection import RefitSelection, ResidualSelector
+from NEW_CODES.solver_study import METHODS
+
+
+@dataclass(frozen=True)
+class RangeScreen:
+    name = "range"
+    threshold: float = 10
+
+    def start(self, n_frames):
+        return self
+
+    def classify(self, traces, valid):
+        score = np.ptp(traces, axis=1)
+        return score, valid & (score > self.threshold)
+
+    def metadata(self):
+        return {"threshold": self.threshold}
+
+
+class AnalyzerTests(unittest.TestCase):
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.raw = self.root / "source.npy"
+        stack = np.random.default_rng(42).normal(200, 4, (200, 2, 3)).round()
+        stack[::3] += 30
+        np.save(self.raw, stack)
+        self.analyzer = RTNAnalyzer(
+            fitter=CPUTrustRegion(max_nfev=12), logger=RunLogger(progress=False),
+            classifier=DitheredAD(dither_seed=23), preparation=Preparation(block_pixels=2),
+        )
+
+    def test_round_trip_rejects_input_drift_and_tampering(self):
+        result = self.analyzer.run(self.raw, self.root / "first", sensor="c4")
+        saved = RunLogger.verify(result.output)
+        self.assertEqual(saved["input"]["raw_sha256"], digest(self.raw))
+        self.assertEqual(saved["stages"]["fit"]["candidates"], 6)
+        self.assertEqual(saved["stages"]["refine"]["status"], "complete")
+        self.assertEqual(saved["recipe"]["classifier_settings"]["dither_seed"], 23)
+        self.assertEqual(saved["recipe"]["fitter"]["max_nfev"], 12)
+        self.assertIn("NEW_CODES/cpu_fit.py", saved["source_sha256"])
+        self.assertIsNotNone(result.refined)
+        self.assertEqual(saved["artifacts"]["policy.json"],
+                         read_json(result.final / "metadata.json")["refinement_policy_sha256"])
+        for path in result.output.rglob("*.json"):
+            self.assertNotIn(str(self.root), path.read_text())
+            self.assertNotIn(self.raw.name, path.read_text())
+        replay = RTNAnalyzer.replay(result.output, self.raw, self.root / "second")
+        self.assertTrue(RunLogger.verify(replay.output)["replay_verified"])
+        self.assertEqual(digest(result.final / "fits.npz"), digest(replay.final / "fits.npz"))
+        with self.assertRaises(FileExistsError):
+            self.analyzer.run(self.raw, result.output, sensor="c4")
+        np.save(self.raw, np.load(self.raw)[::-1].copy())
+        with self.assertRaisesRegex(ValueError, "Replay input"):
+            RTNAnalyzer.replay(result.output, self.raw, self.root / "drift")
+        self.assertFalse((self.root / "drift/initial").exists())
+        (result.final / "trials.npz").write_bytes(b"damaged")
+        with self.assertRaisesRegex(ValueError, "artifact"):
+            RunLogger.verify(result.output)
+
+    def test_custom_screen_selection_and_prepared_reuse(self):
+        analyzer = replace(self.analyzer, classifier=RangeScreen(threshold=20),
+                           selection=RefitSelection(selectors=(ResidualSelector(projection_margin=0),)))
+        result = analyzer.run(self.raw, self.root / "custom", sensor="c5")
+        meta = read_json(result.final / "metadata.json")
+        self.assertEqual(set(meta["refinement_diagnostics"]["3"]), {"residual"})
+        with self.assertRaisesRegex(ValueError, "classifier type"):
+            RTNAnalyzer.replay(result.output, self.raw, self.root / "missing")
+        replay = RTNAnalyzer.replay(result.output, self.raw, self.root / "replay",
+                                    classifier_types=(RangeScreen,))
+        self.assertTrue(RunLogger.verify(replay.output)["replay_verified"])
+        alternate = replace(self.analyzer, fitter=CPUTrustRegion(components=1))
+        with patch("NEW_CODES.analyzer.prepare", side_effect=AssertionError):
+            refit = alternate.run_prepared(result.prepared, self.root / "reuse")
+            self.assertIsNone(refit.refined)
+            self.assertEqual(refit.final, refit.initial)
+            self.assertNotIn("classifier", RunLogger.verify(refit.output)["recipe"])
+            RTNAnalyzer.replay(refit.output, result.prepared, self.root / "reuse_again")
+            RunLogger.verify(refit.output, prepared=result.prepared)
+            (result.prepared / "hist.npz").write_bytes(b"damaged")
+            with self.assertRaisesRegex(ValueError, "reused preparation"):
+                RunLogger.verify(refit.output, prepared=result.prepared)
+        with self.assertRaisesRegex(ValueError, "original fitter"):
+            alternate.fitter.refine(result.prepared, result.initial, self.root / "bad", analyzer.selection)
+
+    def test_empty_screen_on_serial_and_slurm(self):
+        analyzer = replace(self.analyzer, classifier=RangeScreen(1000))
+        for slurm in (False, True):
+            environment = {"SLURM_JOB_ID": "1", "SLURM_CPUS_PER_TASK": "1"} if slurm else {}
+            with (patch.dict(os.environ, environment, clear=True),
+                  patch("NEW_CODES.solver_study.allocation", return_value=1)):
+                result = analyzer.run(self.raw, self.root / str(slurm), sensor="c4")
+                self.assertIsNone(result.refined)
+                with np.load(result.final / "fits.npz") as archive:
+                    self.assertEqual(archive["g5_params"].shape, (0, 8))
+                self.assertEqual(RunLogger.verify(result.output)["stages"]["refine"]["status"], "skipped")
+
+    def test_fits_manifest_order_origin_and_single_centering(self):
+        manifest = self.root / "ordered.json"
+        files = []
+        for i in (0, 3, 5, 1, 7, 2):
+            name = f"frame{i}.fits"
+            fits.PrimaryHDU(np.arange(20, dtype=np.int16).reshape(4, 5) + i).writeto(self.root / name)
+            files.append(name)
+        manifest.write_text(json.dumps([files]))
+        reader = ImageReader(roi=(1, 3, 2, 5))
+        with TemporaryDirectory() as scratch:
+            stack = reader.read(manifest, "c4", Path(scratch))
+            np.testing.assert_array_equal(np.load(stack.raw)[:, 0, 0], [7, 10, 12, 8, 14, 9])
+        analyzer = replace(self.analyzer, reader=reader, fitter=CPUTrustRegion(components=1))
+        result = analyzer.run(manifest, self.root / "fits", sensor="c4")
+        self.assertEqual(RunLogger.verify(result.output)["input"]["source_sha256"], digest(manifest))
+        self.assertEqual(read_json(result.prepared / "metadata.json")["origin"], [1, 2])
+        with np.load(result.prepared / "screen.npz") as screen:
+            self.assertEqual(screen["median"][0, 0], 9.5)
+        manifest.write_text(json.dumps([files, files]))
+        with self.assertRaisesRegex(ValueError, "one FITS acquisition"):
+            analyzer.run(manifest, self.root / "groups", sensor="c4")
+
+    def test_failed_stage_only_records_exception_type(self):
+        with self.assertRaises(FileNotFoundError):
+            self.analyzer.run(self.root / "missing.npy", self.root / "failed", sensor="c4")
+        log = read_json(self.root / "failed/run.json")
+        self.assertEqual(log["status"], "failed")
+        self.assertEqual(log["stages"]["ingest"]["status"], "failed")
+        self.assertEqual(log["error_type"], "FileNotFoundError")
+        self.assertNotIn("missing.npy", json.dumps(log))
+        self.assertFalse((self.root / "failed/initial").exists())
+
+    def test_unseeded_randomness_cannot_silently_break_replay(self):
+        with self.assertRaisesRegex(ValueError, "seed"):
+            Preparation(split_seed=None)
+        with self.assertRaisesRegex(ValueError, "seed"):
+            replace(self.analyzer, classifier=DitheredAD(dither_seed=None)).run(
+                self.raw, self.root / "random", sensor="c4")
+
+    def test_every_method_has_its_own_module_and_auto_allocation(self):
+        self.assertEqual(len({method.__module__ for method in METHODS.values()}), len(METHODS))
+        for name in ("cpu", "trf", "lm", "varpro", "adam", "fused"):
+            fitter = build_analyzer(name).fitter
+            self.assertTrue(callable(fitter.fit) and callable(fitter.refine))
+            self.assertEqual(fitter.requires_cuda, name != "cpu")
+            with patch.dict(os.environ, {}, clear=True), patch("NEW_CODES.main.subprocess.run") as sbatch:
+                sbatch.return_value.stdout = "42"
+                submit(name, "00:20:00", ["input", "result", "--method", name])
+                args = sbatch.call_args.args[0]
+                self.assertEqual("--gres=gpu:a100:1" in args, name != "cpu")
+                if name != "cpu":
+                    with self.assertRaisesRegex(RuntimeError, "allocation"):
+                        fitter.resources()
+                else:
+                    self.assertEqual(fitter.resources()["device"], "cpu")
