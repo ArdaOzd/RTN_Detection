@@ -36,6 +36,8 @@ For example, with a private ordered FITS manifest called `c4.json` under `DATA_R
 
 Omit `--submit` inside an existing grant or for a small local CPU check with `SCHEDULER=local`. The [main script](codes/modular/main.py) also accepts a frame-first NPY stack, a paper tile or a prepared directory. Use [the analyzer guide](codes/modular/analyzer.md) for composition, plots and GPU runs.
 
+For FEL pixel traces, see [first-block sequence arrays](docs/sequence-stacks.md). Each `*_1q1b.npy` holds the top-left 256 × 256 block with frames on the last axis. The guide covers memory mapping and conversion to the analyzer's frame-first layout.
+
 ## Evidence and development
 
 The [processing ledger](results/processing.jsonl) links experiments, reservations and individual run timings across FEL and Phoebe. Follow the [UUID and accounting guide](docs/processing.md) to estimate a job from the latest 5–10 lines, find a result or record a new experiment.
