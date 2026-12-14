@@ -191,13 +191,14 @@ class AnalyzerTests(unittest.TestCase):
                     self.assertEqual(args[-5:], [device, *arguments])
                     if scheduler == "slurm":
                         self.assertEqual(args[0], "sbatch")
+                        self.assertIn(f"--cpus-per-task={6 if name == 'cpu' else 4}", args)
                         self.assertIn(f"--partition={'cpu' if name == 'cpu' else 'gpu'}-queue", args)
                         self.assertEqual("--gres=gpu:gpu-model:1" in args, name != "cpu")
                     else:
                         self.assertEqual(args[0], "qsub")
                         self.assertIn(f"{'cpu' if name == 'cpu' else 'gpu'}-queue", args)
                         self.assertIn("walltime=00:20:00", args)
-                        self.assertIn("select=1:ncpus=8:mem=8gb" if name == "cpu" else
+                        self.assertIn("select=1:ncpus=6:mem=8gb" if name == "cpu" else
                                       "select=1:ncpus=4:mem=16gb:ngpus=1:gpu_type=gpu-model", args)
                 if name != "cpu":
                     with self.assertRaisesRegex(RuntimeError, "allocation"):
