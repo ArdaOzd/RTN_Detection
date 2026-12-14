@@ -43,7 +43,10 @@ def submit(method, walltime, arguments, *, config=None):
     script = Path(__file__).with_name("jobs") / "analyzer.sh"
     command = config.submission(script, [str(ROOT), str(config.file), "cuda" if gpu else "cpu", *arguments],
                                 cuda=gpu, walltime=walltime)
-    result = subprocess.run(command, cwd=ROOT, check=True, text=True, capture_output=True)
+    # Both schedulers default their output files to the submission directory.
+    logs = config.path("RESULTS_ROOT") / "scheduler-logs"
+    logs.mkdir(mode=0o700, parents=True, exist_ok=True)
+    result = subprocess.run(command, cwd=logs, check=True, text=True, capture_output=True)
     job = re.match(r"\s*(\d+)(?:[.;]|\s*$)", result.stdout)
     if job is not None:
         print(f"Submitted {config.scheduler} job", job[1])

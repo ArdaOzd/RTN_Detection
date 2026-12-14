@@ -177,12 +177,15 @@ class AnalyzerTests(unittest.TestCase):
             with (patch.dict(os.environ, {}, clear=True),
                   patch("codes.modular.cluster.CONFIG_FILE", self.root / "no-config"),
                   patch("codes.modular.main.subprocess.run") as launch):
-                settings = {"CPU_QUEUE": "cpu-queue", "GPU_QUEUE": "gpu-queue", "GPU_TYPE": "gpu-model"}
+                settings = {"CPU_QUEUE": "cpu-queue", "GPU_QUEUE": "gpu-queue", "GPU_TYPE": "gpu-model",
+                            "RESULTS_ROOT": str(self.root / "output")}
                 arguments = ["input with spaces", "result", "--method", name]
                 for scheduler, job_id in (("slurm", "42;cluster"), ("pbs", "42.batch")):
                     launch.return_value.stdout = job_id
                     config = Config(self.root / ".config", {**settings, "SCHEDULER": scheduler})
                     submit(name, "00:20:00", arguments, config=config)
+                    self.assertEqual(launch.call_args.kwargs["cwd"], self.root / "output/scheduler-logs")
+                    self.assertTrue(launch.call_args.kwargs["cwd"].is_dir())
                     args = launch.call_args.args[0]
                     device = "cpu" if name == "cpu" else "cuda"
                     self.assertEqual(args[-5:], [device, *arguments])
