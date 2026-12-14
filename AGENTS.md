@@ -27,6 +27,15 @@ Run every heavy task inside a scheduler allocation on the system doing the work.
 2. **Leave capacity for others.** Before submitting or scaling up, check live limits, contention and all of the user's running and queued jobs on that system. Include interactive sessions and array tasks across queues. Check each job and the combined peak demand of jobs that could overlap. Throttle arrays, stagger jobs or reduce concurrency to avoid monopolizing CPUs, memory, GPUs or shared I/O. On FEL, reserve the sole GPU only for stages that need it and avoid tying it up with back-to-back jobs.
 3. **Stay within the grant.** Cap workers and nested library threads to the allocation. Monitor elapsed time, memory and CPU/GPU utilization, release idle resources promptly and adjust subsequent requests using those measurements.
 
+### Resource reporting
+
+Always include resource statistics in progress updates about runs and in the final report for each benchmark, analysis or scheduled workload. Summarize them in chat even when a detailed report is linked.
+
+- Give the process and worker counts, native threads per worker, peak observed threads if available, reserved logical CPUs, CPU time, average CPUs used and utilization as a percentage of the grant. Distinguish a configured limit from an observed count.
+- Give GPUs requested and used, model, mean and peak utilization, reserved RAM and peak usage, and available or reserved VRAM and peak usage. Identify the memory metric and sampling interval. For CPU-only jobs mark GPU metrics as inapplicable.
+- Report the requested walltime limit and actual elapsed walltime per job or stage and in total. Separate solver time from setup, input, verification, replay and failed attempts. Identify overlap, queue time and end-to-end elapsed time where available. Keep CPU-hours and GPU-hours separate from walltime.
+- Retain sanitized scheduler accounting and process measurements with the study. Mark missing figures as unavailable. Never substitute a request or a limit for measured usage.
+
 ### Shared compute capacity
 
 The [2026-12-14 inventory and queue limits](MEMORY.md#hosts-and-schedulers) describe shared capacity. Recheck availability and account limits before sizing a job.
