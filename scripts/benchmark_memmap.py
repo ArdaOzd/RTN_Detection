@@ -16,7 +16,7 @@ from rtn.runtime import configure_native_environment
 if __name__ == "__main__":
     configure_native_environment()
 
-from codes.modular.cluster import Config, DEFAULT_CPU_LIMIT, allocation
+from codes.modular.cluster import Config, allocation
 from codes.modular.compare_data import prepare, read_json, save_json
 from codes.modular.images import ImageReader
 from rtn.processing import public_ids
@@ -106,11 +106,14 @@ def main(argv=None):
     parser.add_argument("output", type=Path, help="Fresh directory under RESULTS_ROOT")
     parser.add_argument("--sensor", choices=("c4", "c5"), required=True)
     parser.add_argument("--origin", nargs=2, type=int, metavar=("Y", "X"))
-    parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument("--workers", type=int, help="Defaults to the effective CPU grant")
     args = parser.parse_args(argv)
     config = Config.load()
     config.require_allocation(scheduled=True)
-    if not 1 <= args.workers <= min(DEFAULT_CPU_LIMIT, allocation()):
+    grant = allocation()
+    if args.workers is None:
+        args.workers = grant
+    if not 1 <= args.workers <= grant:
         raise ValueError("Worker count outside the available CPU budget")
     root = config.path("RESULTS_ROOT")
     destination = config.location("RESULTS_ROOT", args.output).resolve()

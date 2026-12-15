@@ -396,7 +396,7 @@ def refine(prepared, baseline, policy_path, out, *, scope=None, workers=None, ba
             raise ValueError("A positive sampling limit can apply only to development")
         if study:
             grant = allocation()
-            workers = (min(grant, 4) if gpu_study else grant) if workers is None else workers
+            workers = grant if workers is None else workers
         else:
             grant = allocation() if scheduler else cpu_capacity()
             workers = 1 if workers is None else workers
@@ -522,7 +522,7 @@ def main():
     parser.add_argument("--scope", choices=("all", "development", "heldout"),
                         help="defaults to all for solver-study runs and development for legacy runs")
     parser.add_argument("--workers", type=int,
-                        help="solver-study defaults to the full CPU grant or up to 4 with a GPU")
+                        help="solver-study defaults to the effective host CPU grant")
     parser.add_argument("--batch-size", type=int)
     parser.add_argument("--max-rows", type=int, help="sample a smaller development-only run")
     args = parser.parse_args()

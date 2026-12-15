@@ -22,7 +22,7 @@ if __name__ == "__main__":
     configure_native_environment()
 
 from .archive_cache import reuse_prepared
-from .cluster import Config, DEFAULT_CPU_LIMIT, allocation, limit_allocation
+from .cluster import Config, allocation, limit_allocation
 from .compare_data import save_json
 from .main import build_analyzer
 from .solver_study import METHODS
@@ -181,7 +181,7 @@ def main(argv=None):
 
     # Keep one fit pool size throughout, including the final acquisition.
     screen_cpus = int(any(item.sensor for item in items))
-    fit_cpus = min(allocation(), DEFAULT_CPU_LIMIT) - screen_cpus
+    fit_cpus = allocation() - screen_cpus
     if fit_cpus < 1:
         raise ValueError("Overlapping screening requires at least two allocated CPUs")
     report = dict(schema=1, status="running", method=args.method, commit=_require_revision(),

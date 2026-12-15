@@ -84,6 +84,8 @@ The family cap `components=5` fits 1G, 3G and 5G. Set it to 3 for 1G and 3G, or 
 
 ## Reuse work across acquisitions
 
+The submission defaults limit requests. Once a job starts, the analyzer, pipeline, mapped benchmark and solver-study refinement size their work from the effective CPU grant, including OS restrictions. For a smaller comparison set `--workers` on the mapped benchmark or standalone refinement. The mixed pipeline sets that option explicitly for the one screening CPU.
+
 For a single acquisition, keep using `main`. The analyzer splits seeded, built-in dithered AD screening into contiguous pixel ranges within the CPU grant. Each range starts at the same position in the PCG64 stream as in the serial pass. Custom classifiers and unseeded screens stay serial. Direct calls to `compare_data.prepare` default to one worker.
 
 The initial fit and refinement share spawned workers. The pool starts all workers together so refinement can use them after a long GPU solve. Native thread limits apply in every worker. For a CUDA fit with at least three host CPUs and multiple batches, one thread can prepare the next batch while the current one runs. Set `RTN_GPU_LOOKAHEAD=0` to disable this overlap. Batch boundaries, ordering, solver settings and selection rules stay fixed.

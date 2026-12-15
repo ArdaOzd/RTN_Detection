@@ -111,6 +111,16 @@ class MemmapBenchmarkTests(unittest.TestCase):
         with patch.object(benchmark_memmap, "prepare", replace_input), self.assertRaisesRegex(ValueError, "changed"):
             benchmark_memmap.measure(self.source, "c4", self.root / "output", workers=3)
 
+    def test_default_tracks_the_grant_without_launching_extra_processes(self):
+        config = Config(self.root / "configuration", {"RESULTS_ROOT": str(self.root)})
+        with (patch.object(Config, "load", return_value=config),
+              patch.object(Config, "require_allocation"),
+              patch.object(benchmark_memmap, "allocation", return_value=8),
+              patch.object(benchmark_memmap, "track", side_effect=RuntimeError("stop")) as start):
+            with self.assertRaisesRegex(RuntimeError, "stop"):
+                benchmark_memmap.main([str(self.source), "auto", "--sensor", "c4"])
+            self.assertEqual(start.call_args.kwargs["workers"], 8)
+
     def test_cli_writes_linked_path_free_receipts_and_respects_the_grant(self):
         config = Config(self.root / "config", {"SCHEDULER": "pbs", "RESULTS_ROOT": str(self.root)})
         commit = "a" * 40

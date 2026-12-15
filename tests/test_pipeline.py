@@ -110,6 +110,13 @@ class PipelineTests(unittest.TestCase):
               patch.object(pipeline, "_screen", partial(_screen_fixture, barrier))):
             return pipeline.main([*self.base, *args])
 
+    def test_granted_slots_are_not_recapped_at_the_submission_default(self):
+        with patch.object(pipeline, "allocation", return_value=8), \
+                patch.object(pipeline, "_schedule") as schedule, patch.object(pipeline, "_phases"):
+            report = self.run_sequence("--mapped", "c4", self.raw.name)
+        self.assertEqual((report["fit_cpus"], report["screen_cpus"]), (7, 1))
+        self.assertEqual(schedule.call_args.args[-1], 7)
+
     def test_overlap_same_archives_and_linked_disjoint_receipts(self):
         # A serial implementation would deadlock at this barrier and time out.
         barrier = multiprocessing.get_context("spawn").Barrier(2, timeout=30)
