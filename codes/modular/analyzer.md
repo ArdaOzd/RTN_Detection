@@ -82,6 +82,25 @@ The family cap `components=5` fits 1G, 3G and 5G. Set it to 3 for 1G and 3G, or 
 - **FITS.** Pass an ordered JSON manifest such as `[["a.fits", "b.fits", "c.fits"]]`. Relative names resolve against the manifest. Use one acquisition per run to avoid mixing unrelated centering baselines. [ImageReader](images.py) reuses the camera geometry, physical FITS values, registered crops and C4 gain planes in [rtn.data](../../rtn/data.py). Default ROI is the paper tile. A custom `roi=(top, bottom, left, right)` uses zero-based, half-open active coordinates. Decode needs approximately `8 × frames × rows × columns` bytes of temporary disk.
 - **Already prepared.** Call `analyzer.run_prepared(prepared, out)` for a new solver or selector comparison. This uses the saved screen and histograms as supplied. Changing the classifier or clipping requires a fresh raw run. Sharing a preparation avoids using GPU walltime for CPU-only screening.
 
+## Reuse work across acquisitions
+
+For a single acquisition, keep using `main`. The analyzer splits seeded, built-in dithered AD screening into contiguous pixel ranges within the CPU grant. Each range starts at the same position in the PCG64 stream as in the serial pass. Custom classifiers and unseeded screens stay serial. Direct calls to `compare_data.prepare` default to one worker.
+
+The initial fit and refinement share spawned workers. The pool starts all workers together so refinement can use them after a long GPU solve. Native thread limits apply in every worker. For a CUDA fit with at least three host CPUs and multiple batches, one thread can prepare the next batch while the current one runs. Set `RTN_GPU_LOOKAHEAD=0` to disable this overlap. Batch boundaries, ordering, solver settings and selection rules stay fixed.
+
+Decoded screen and histogram arrays have a shared 128 MiB cache for at most four archives. Every reuse checks the file hash and returns read-only views. The refinement stage still writes its checkpoints. It retains up to 64 MiB of fresh arrays per chunk group for assembly and reads older or larger checkpoints from disk.
+
+For several acquisitions with the same fitter, [the pipeline](pipeline.py) keeps the fit process, workers and cache alive. Begin with a prepared directory. Append further `--prepared DIR` or `--mapped SENSOR SOURCE` entries in acquisition order. Use this example inside a registered, single-GPU scheduler job with the [tracking environment](../../docs/processing.md) and a clean, pinned checkout.
+
+```bash
+python3 -m codes.modular.cluster exec --allocated cuda codes.modular.pipeline \
+  paired-trf --method trf --prepared prepared/c4 --prepared prepared/c5
+```
+
+For CPU fittings use `exec --allocated cpu` with `--method cpu`. A mapped entry reserves one host CPU throughout the pipeline and needs at least two allocated CPUs. Its separate process screens one acquisition ahead with CUDA hidden. The supervisor passes paths and waits for both active stages before advancing. When preparation takes longer than fitting, preparing the inputs in a CPU job first avoids holding an idle GPU.
+
+Each numbered subdirectory contains a `fit` run and, for mapped inputs, a `screen` run. `pipeline.json` records stage receipts, CPU shares and elapsed time. The CUDA trace includes waits between acquisitions. The individual stage times can overlap. Use the outer elapsed time for throughput comparisons.
+
 ## Classifiers, selection and plots
 
 Screening consumes clipped, median-centered traces. [DitheredAD](anderson_darling.py) adds uniform dither for the normality test only. Its PCG64 stream starts afresh for each tile in row-column-frame order, independent of block size. The threshold is a percentage significance level, so 1.0 means 1%. The histogram retains undithered samples. To replace the screen, implement [Classifier](compare_data.py) with a name and a `start(n_frames)` method. Its tile state gets one read-only pixel-by-frame block at a time, returns a score and boolean decision per pixel, and reports JSON settings via `metadata()`. [Example alternative](../../tests/test_classifier.py)
