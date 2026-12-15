@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import shutil
+import sys
 from concurrent.futures import FIRST_COMPLETED, wait
 from dataclasses import replace
 from pathlib import Path
@@ -383,6 +384,9 @@ def refine(prepared, baseline, policy_path, out, *, scope=None, workers=None, ba
         gpu_study = study and backend != "cpu"
         if backend != "cpu":
             site.require_allocation(cuda=True)
+            torch = sys.modules.get("torch")
+            if torch is not None and torch.cuda.is_initialized():
+                torch.cuda.reset_peak_memory_stats()
         if study and backend not in SOURCES:
             raise ValueError("Unknown solver-study backend")
         scope = ("all" if study else "development") if scope is None else scope

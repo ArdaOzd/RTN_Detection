@@ -74,6 +74,18 @@ def _screen_fixture(barrier, item):
 
 
 class PipelineTests(unittest.TestCase):
+    def test_device_trace_covers_idle_intervals_and_closes_on_failure(self):
+        report = {}
+        with patch("scripts.benchmark_blocks.monitor_gpu") as monitor:
+            with self.assertRaises(RuntimeError), pipeline._trace_device(self.root, True, report):
+                samples = monitor.call_args.args[0]
+                samples.write_text("GPU, 560, 0, 0, 50, 1000, 25\nGPU, 560, 100, 8, 200, 1000, 100\n")
+                raise RuntimeError("interrupted")
+            monitor.return_value.terminate.assert_called_once()
+            monitor.return_value.wait.assert_called_once()
+        self.assertEqual(report["gpu"]["mean_pct"], 50)
+        self.assertEqual(report["gpu"]["sample_ms"], 250)
+
     def setUp(self):
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)

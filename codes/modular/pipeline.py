@@ -6,6 +6,7 @@ As in main, input paths use DATA_ROOT and the fresh output uses RESULTS_ROOT.
 """
 
 import argparse
+from contextlib import contextmanager
 from dataclasses import dataclass
 import multiprocessing
 import os
@@ -26,6 +27,24 @@ from .compare_data import save_json
 from .main import build_analyzer
 from .solver_study import METHODS
 from .worker_pool import reuse_fit_pool
+
+
+@contextmanager
+def _trace_device(output, enabled, report):
+    """Cover startup, waits between acquisitions and shutdown, including idle samples."""
+    if not enabled:
+        yield
+        return
+    from scripts.benchmark_blocks import gpu_summary, monitor_gpu
+    trace = output / "gpu.csv"
+    monitor = monitor_gpu(trace)
+    try:
+        yield
+    finally:
+        monitor.terminate()
+        monitor.wait(timeout=10)
+        if trace.stat().st_size:
+            report["gpu"] = {**gpu_summary(trace), "sample_ms": 250}
 
 
 @dataclass(frozen=True)
@@ -174,7 +193,8 @@ def main(argv=None):
     save_json(path, report)
     start = perf_counter()
     try:
-        _schedule(items, args.method, fit_cpus)
+        with _trace_device(output, METHODS[args.method].requires_cuda, report):
+            _schedule(items, args.method, fit_cpus)
         report["status"] = "complete"
     except BaseException:
         report["status"] = "failed"
