@@ -1,6 +1,8 @@
 """Read site settings and launch modular jobs without running configuration as code."""
 
 import argparse
+from contextlib import contextmanager
+from contextvars import ContextVar
 import json
 import os
 from pathlib import Path
@@ -15,6 +17,7 @@ from rtn.runtime import NATIVE_LIMITS, _positive, _quota_limits, _scheduler_limi
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG_FILE = ROOT / ".config"
 DEFAULT_CPU_LIMIT = 6
+_budget = ContextVar("analysis_cpu_budget", default=None)
 PATH_KEYS = {"DATA_ROOT", "RESULTS_ROOT", "REFERENCE", "GPU_PYTHONHOME", "GPU_SITE_PACKAGES",
              "PBS_BIN", "SLURM_BIN"}
 
@@ -210,6 +213,18 @@ def cpu_capacity(*limits):
     return available
 
 
+@contextmanager
+def limit_allocation(count):
+    """Reserve part of this grant for a concurrent stage in a separate process."""
+    if type(count) is not int or count < 1 or count > allocation():
+        raise ValueError("Invalid CPU share of the current allocation")
+    token = _budget.set(count)
+    try:
+        yield
+    finally:
+        _budget.reset(token)
+
+
 def allocation():
     """Return a conservative local CPU budget from the scheduler and OS grants."""
     scheduler = active_scheduler()
@@ -218,7 +233,8 @@ def allocation():
     if scheduler == "slurm" and os.environ.get("SLURM_NTASKS", "1") != "1":
         raise RuntimeError("Run inside a single-task Slurm job")
     grants = tuple(_scheduler_limits())
-    return cpu_capacity(*(grants or (1,)))
+    available = cpu_capacity(*(grants or (1,)))
+    return min(available, _budget.get() or available)
 
 
 def main():
@@ -259,7 +275,8 @@ def main():
         command = [args.module, *args.arguments]
         # The analyzer and both benchmark arms create their own process receipts.
         if (args.allocated and args.module.startswith(("codes.modular.", "codes.singular."))
-                and args.module not in ("codes.modular.main", "codes.modular.jobs.benchmark_analyzer",
+                and args.module not in ("codes.modular.main", "codes.modular.pipeline",
+                                        "codes.modular.jobs.benchmark_analyzer",
                                         "codes.modular.cluster")):
             command = ["rtn.stage_runner", args.device, *command]
         if cuda and active_scheduler() == "pbs":

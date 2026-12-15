@@ -13,6 +13,21 @@ from codes.modular import cluster
 
 
 class ClusterTests(unittest.TestCase):
+    def test_sibling_stage_budget_never_expands_a_grant_and_restores_on_error(self):
+        with (patch.dict(os.environ, {"PBS_JOBID": "1"}, clear=True),
+              patch.object(cluster, "_scheduler_limits", return_value=(4,)),
+              patch.object(cluster, "cpu_capacity", side_effect=lambda *limits: min(limits))):
+            with self.assertRaises(RuntimeError), cluster.limit_allocation(3):
+                self.assertEqual(cluster.allocation(), 3)
+                for bad in (4, 0, True):
+                    with self.assertRaises(ValueError), cluster.limit_allocation(bad):
+                        pass
+                with cluster.limit_allocation(1):
+                    self.assertEqual(cluster.allocation(), 1)
+                self.assertEqual(cluster.allocation(), 3)
+                raise RuntimeError
+            self.assertEqual(cluster.allocation(), 4)
+
     def setUp(self):
         project = TemporaryDirectory()
         self.addCleanup(project.cleanup)
