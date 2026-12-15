@@ -3,20 +3,19 @@
 import argparse
 import hashlib
 import json
-import multiprocessing
-import os
 import shutil
-from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+from concurrent.futures import FIRST_COMPLETED, wait
 from dataclasses import replace
 from pathlib import Path
 
-from rtn.runtime import configure_native_environment, spawn_environment
+from rtn.runtime import configure_native_environment
 
 if __name__ == "__main__":
     configure_native_environment()
 
 import numpy as np
 
+from .archive_cache import read_prepared
 from .common_fit import PARAMETER_NAMES, build_case, holdout_sse, score_fit
 from .compare import REVIEW_FLAGS, _review_fit, _select, _worker_setup, output_lock, padded_histograms
 from .compare_data import digest, read_json, relative, save_json, save_npz
@@ -28,10 +27,12 @@ from .science import _read_archive, _read_fit
 from .selection import TRIAL_KIND, RefitSelection, encode_policy, legacy_selector, read_policy
 from .solver_study import SOURCES, _defer, allocation, batches, solve_gpu
 from .stage_resources import Resources
+from .worker_pool import fit_pool
 
 
 REVIEW_MASK = {"none": 0, "identifiable": 3, "paper": 15}
 ABSOLUTE_TOLERANCE = RELATIVE_TOLERANCE = 1e-8
+_CHUNK_CACHE_BYTES = 64 * 1024**2
 
 
 def _scan(case, rows, payload, selector):
@@ -90,6 +91,8 @@ def _run_chunks(groups, out, schedule, pool, workers, label, *, scanned):
     out.mkdir(parents=True, exist_ok=True)
     jobs = iter(enumerate(groups))
     pending = {}
+    fresh = {}
+    remaining = _CHUNK_CACHE_BYTES
     finished = 0
 
     def path(job):
@@ -100,6 +103,25 @@ def _run_chunks(groups, out, schedule, pool, workers, label, *, scanned):
         finished += 1
         if finished == len(groups) or finished % 20 == 0:
             print(f"{label}: {finished}/{len(groups)} chunks", flush=True)
+
+    def validate(block, rows):
+        chunk_rows = block["scan_rows"] if scanned else block["rows"]
+        if not np.array_equal(chunk_rows, rows) or (scanned and not np.isin(block["rows"], rows).all()):
+            raise ValueError("A refinement checkpoint does not match its saved batch")
+
+    def checkpoint(job, block):
+        nonlocal remaining
+        arrays = {key: np.asarray(values) for key, values in block.items()}
+        if any(values.dtype.hasobject for values in arrays.values()):
+            raise ValueError("Refinement checkpoints cannot contain object arrays")
+        validate(arrays, groups[job])
+        save_npz(path(job), arrays, compressed=False)
+        size = sum(values.nbytes for values in arrays.values())
+        if size <= remaining:
+            # Snapshot reused selector buffers and avoid retaining large backing arrays through views.
+            fresh[job] = {key: values.copy(order="A") for key, values in arrays.items()}
+            remaining -= size
+        record()
 
     while True:
         while pool is None or len(pending) < 2 * workers:
@@ -112,30 +134,29 @@ def _run_chunks(groups, out, schedule, pool, workers, label, *, scanned):
             else:
                 function, args = schedule(rows)
                 if pool is None:
-                    save_npz(path(job), function(*args), compressed=False)
-                    record()
+                    checkpoint(job, function(*args))
                 else:
-                    with spawn_environment():
-                        pending[pool.submit(function, *args)] = job
+                    pending[pool.submit(function, *args)] = job
         if not pending:
             break
         ready, _ = wait(pending, return_when=FIRST_COMPLETED)
         for future in ready:
             job = pending.pop(future)
-            save_npz(path(job), future.result(), compressed=False)
-            record()
+            checkpoint(job, future.result())
 
+    # File member order follows the original batch order, even when workers finish out of order.
     blocks = {}
     for job, rows in enumerate(groups):
-        block = _read_archive(out, path(job).name)
-        chunk_rows = block["scan_rows"] if scanned else block["rows"]
-        if not np.array_equal(chunk_rows, rows) or (scanned and not np.isin(block["rows"], rows).all()):
-            raise ValueError("A refinement checkpoint does not match its saved batch")
+        block = fresh.pop(job, None)
+        if block is None:
+            block = _read_archive(out, path(job).name)
+            validate(block, rows)
         for key, values in block.items():
             blocks.setdefault(key, []).append(values)
     if not blocks:
         return {"rows": np.empty(0, dtype=np.int64)}
     combined = {key: np.concatenate(parts) for key, parts in blocks.items()}
+    blocks.clear()
     row_order = np.argsort(combined["rows"])
     scan_order = np.argsort(combined["scan_rows"]) if scanned else None
     return {key: values[scan_order if key.startswith("scan_") else row_order] for key, values in combined.items()}
@@ -250,35 +271,35 @@ def _apply(base, hist, medians, groups, selectors, trial_kinds, config, baseline
     workers = config["workers"]
     cpu = baseline_meta["backend"] == "cpu"
     cpu_study = cpu and "execution" in baseline_meta
-    pool = None
+    pool_size = 0
+    if selectors and groups:
+        if workers > 1:
+            pool_size = workers if cpu_study else workers - 1
+        elif cpu:
+            _worker_setup()
     archived, diagnostics = {}, {}
     try:
-        if selectors and groups and workers > 1:
-            pool = ProcessPoolExecutor(max_workers=workers if cpu_study else workers - 1, initializer=_worker_setup,
-                                       mp_context=multiprocessing.get_context("spawn"))
-        elif selectors and groups and cpu:
-            _worker_setup()
-        anchors = base["g1_params"]
-        anchor_kind = np.zeros(len(anchors), dtype=np.uint8)
-        for family in (3, 5):
-            if family not in baseline_meta["fit_families"]:
-                continue
-            trials = {}
-            for selector in selectors:
-                if family not in selector.families:
+        with fit_pool(pool_size) as pool:
+            anchors = base["g1_params"]
+            anchor_kind = np.zeros(len(anchors), dtype=np.uint8)
+            for family in (3, 5):
+                if family not in baseline_meta["fit_families"]:
                     continue
-                kind = selector.name
-                trial = _run_selector(base, hist, medians, groups, anchors, anchor_kind, family, selector,
-                                      baseline_meta, checkpoint / f"g{family}_{kind}", pool, workers,
-                                      config["batch_size"])
-                trials[kind] = trial
-                archived.update({f"g{family}_{kind}_{key}": values for key, values in trial.items()})
-                usage.mark(f"g{family}_{kind}")
-            anchors, diagnostics[str(family)] = _merge_trials(result, family, trials, trial_kinds)
-            anchor_kind = result[f"r2_g{family}_objective_kind"]
+                trials = {}
+                for selector in selectors:
+                    if family not in selector.families:
+                        continue
+                    kind = selector.name
+                    trial = _run_selector(base, hist, medians, groups, anchors, anchor_kind, family, selector,
+                                          baseline_meta, checkpoint / f"g{family}_{kind}", pool, workers,
+                                          config["batch_size"])
+                    trials[kind] = trial
+                    archived.update({f"g{family}_{kind}_{key}": values for key, values in trial.items()})
+                    usage.mark(f"g{family}_{kind}")
+                anchors, diagnostics[str(family)] = _merge_trials(result, family, trials, trial_kinds)
+                anchor_kind = result[f"r2_g{family}_objective_kind"]
     finally:
-        if pool is not None:
-            pool.shutdown(cancel_futures=True)
+        if pool_size:
             usage.mark("cpu_worker_accounting")
     return result, archived, diagnostics
 
@@ -401,8 +422,8 @@ def refine(prepared, baseline, policy_path, out, *, scope=None, workers=None, ba
                          **{selector.name: selector.trigger_flags for selector in selectors}}
         meta["backend_options"] = _solver_options(meta)
         source_names = (
-            "refine.py", "compare.py", "compare_data.py", "stage_resources.py", "common_fit.py",
-            "polish_dev.py", "seed_dev.py", "science.py", "cpu_fit.py", "gpu_fit.py",
+            "refine.py", "compare.py", "compare_data.py", "archive_cache.py", "stage_resources.py",
+            "worker_pool.py", "common_fit.py", "polish_dev.py", "seed_dev.py", "science.py", "cpu_fit.py", "gpu_fit.py",
             "selection.py", "nested_selector.py", "residual_selector.py", "selector_math.py",
         )
         if study:
@@ -436,11 +457,7 @@ def refine(prepared, baseline, policy_path, out, *, scope=None, workers=None, ba
             save_json(config_path, config)
 
         source = read_json(prepared / "metadata.json")
-        for filename in ("hist.npz", "screen.npz"):
-            if digest(prepared / filename) != source["artifact_sha256"][filename]:
-                raise ValueError("Shared inputs do not match their recorded digests")
-        screen = _read_archive(prepared, "screen.npz")
-        hist = _read_archive(prepared, "hist.npz")
+        screen, hist = read_prepared(prepared, source, error="Shared inputs do not match their recorded digests")
         ids = base["candidate_index"]
         if any(not np.array_equal(base[key], screen[key][ids]) for key in ("coords", "sensor_coords", "split")):
             raise ValueError("Baseline candidates differ from their shared preparation")

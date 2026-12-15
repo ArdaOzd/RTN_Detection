@@ -18,6 +18,7 @@ if __name__ == "__main__":
 import numpy as np
 
 from . import compare_data
+from .archive_cache import read_prepared
 from .common_fit import PARAMETER_NAMES, holdout_sse
 from .stage_resources import Resources
 
@@ -253,7 +254,8 @@ def fit(prepared, backend, components, out, *, fit_split="all", pixel_split="all
     if execution is not None:
         sources = execution.sources(backend)
     source_hashes = {name: compare_data.digest(module_dir / name) for name in
-                     ("compare.py", "compare_data.py", "stage_resources.py", "common_fit.py", *sources)}
+                     ("compare.py", "compare_data.py", "archive_cache.py", "stage_resources.py",
+                      "common_fit.py", *sources)}
     config = {
         "backend": backend,
         "sensor": source["sensor"],
@@ -287,19 +289,13 @@ def fit(prepared, backend, components, out, *, fit_split="all", pixel_split="all
         compare_data.save_json(progress_path, config)
 
     with Resources() as usage:
-        for name in ("screen.npz", "hist.npz"):
-            if compare_data.digest(prepared / name) != source["artifact_sha256"][name]:
-                raise ValueError("Prepared data does not match its saved digest")
-        with np.load(prepared / "screen.npz", allow_pickle=False) as archive:
-            screen = {key: archive[key] for key in ("coords", "sensor_coords", "split", "centered_median")}
+        screen, hist = read_prepared(prepared, source)
         chosen = np.arange(len(screen["coords"]), dtype=np.int64)
         if pixel_split != "all":
             chosen = chosen[screen["split"] == int(pixel_split == "heldout")]
         if candidate_limit is not None and len(chosen) > candidate_limit:
             rng = np.random.Generator(np.random.PCG64(314159))
             chosen = np.sort(rng.choice(chosen, size=candidate_limit, replace=False))
-        with np.load(prepared / "hist.npz", allow_pickle=False) as archive:
-            hist = {key: archive[key] for key in archive.files}
         lengths = np.diff(hist["offsets"])[chosen]
         by_width = np.argsort(lengths, kind="stable")
         chunks = [by_width[i:i + batch_size] for i in range(0, len(by_width), batch_size)]

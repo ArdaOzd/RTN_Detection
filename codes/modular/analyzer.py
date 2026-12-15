@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .anderson_darling import DitheredAD
+from .archive_cache import reuse_prepared
 from .compare_data import Classifier, digest, prepare, read_json
 from .cpu_fit import CPUTrustRegion
 from .fitting import Fitter
@@ -12,6 +13,7 @@ from .images import ImageReader
 from .run_logger import RunLogger
 from .selection import RefitSelection
 from .visualization import RTNVisualizer
+from .worker_pool import reuse_fit_pool
 
 
 @dataclass(frozen=True)
@@ -71,7 +73,7 @@ class RTNAnalyzer:
                           classifier_settings=asdict(self.classifier) if is_dataclass(self.classifier) else {})
         return recipe
 
-    def _prepare(self, source, out, sensor, log):
+    def _prepare(self, source, out, sensor, log, workers):
         with TemporaryDirectory(dir=out, prefix=".ingest-") as scratch:
             with log.stage("ingest") as stage:
                 stack = self.reader.read(source, sensor, Path(scratch))
@@ -82,17 +84,20 @@ class RTNAnalyzer:
                 meta = prepare(stack.raw, sensor, out / "prepared", classifier=self.classifier,
                                allow_nonpaper=stack.kind != "paper", frame_manifest=stack.manifest,
                                source_metadata=stack.tile, origin_yx=stack.origin, record_paths=False,
-                               raw_layout=stack.layout,
+                               raw_layout=stack.layout, workers=workers,
                                **asdict(self.preparation))
                 stage.update(candidates=meta["candidate_count"], classifier=meta["classifier"],
+                             workers=meta.get("workers", 1),
                              component_seconds=meta["component_wall_seconds"])
                 log.archive("prepared", meta)
         return meta
 
     def _run(self, source, out, sensor, *, reuse, expected=None):
-        with self.logger.start(out, self._recipe(sensor, reuse), previous=expected) as log:
+        with (self.logger.start(out, self._recipe(sensor, reuse), previous=expected) as log,
+              reuse_prepared(), reuse_fit_pool()):
             with log.stage("resources") as stage:
-                stage.update(self.fitter.resources())
+                plan = self.fitter.resources()
+                stage.update(plan)
             prepared = source if reuse else out / "prepared"
             if reuse:
                 with log.stage("reuse_prepared") as stage:
@@ -100,7 +105,7 @@ class RTNAnalyzer:
                     stage.update(sensor=meta["sensor"], candidates=meta["candidate_count"])
                     log.data["recipe"]["sensor"] = meta["sensor"]
             else:
-                meta = self._prepare(source, out, sensor, log)
+                meta = self._prepare(source, out, sensor, log, plan["workers"])
             identity = {key: meta.get(key) for key in (
                 "sensor", "shape", "origin", "raw_sha256", "ordered_frame_manifest_sha256",
                 "source_metadata_sha256", "artifact_sha256",
