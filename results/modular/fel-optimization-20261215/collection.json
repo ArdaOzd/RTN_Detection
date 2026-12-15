@@ -1,0 +1,21 @@
+{
+  "commit": "17f1517afbf070f4887994ed90b7cb9c177f1f2e",
+  "conversion_run": "01a27669-04d6-74ec-82a9-5ca04b9dc69b",
+  "counts": {
+    "c4": {
+      "blocks": 3242,
+      "bytes": 26348901632,
+      "created": 3232,
+      "frames": 201023
+    },
+    "c5": {
+      "blocks": 7,
+      "bytes": 1815872384,
+      "created": 4,
+      "frames": 13854
+    }
+  },
+  "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+  "job_id": "01a27a2a-5ece-72b9-96d8-028c35f5f310",
+  "run_id": "01a27a2a-60ca-79cb-b23a-73abc620e5ce"
+}

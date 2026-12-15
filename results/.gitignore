@@ -55,3 +55,22 @@
 !/modular/fel-blocks-20261214/c[45]/adam/gpu.csv
 !/modular/fel-blocks-20261214/resources.md
 !/modular/fel-blocks-20261214/pbs.csv
+
+# Paired numerical checks and resource receipts.
+!/modular/fel-optimization-20261215/
+!/modular/fel-optimization-20261215/README.md
+!/modular/fel-optimization-20261215/audit-pilot.json
+!/modular/fel-optimization-20261215/audit.json
+!/modular/fel-optimization-20261215/checksums.sha256
+!/modular/fel-optimization-20261215/collection.json
+!/modular/fel-optimization-20261215/comparison.json
+!/modular/fel-optimization-20261215/gpu.json
+!/modular/fel-optimization-20261215/inputs.json
+!/modular/fel-optimization-20261215/interrupted.json
+!/modular/fel-optimization-20261215/jobs.csv
+!/modular/fel-optimization-20261215/pipeline.json
+!/modular/fel-optimization-20261215/profiles.json
+!/modular/fel-optimization-20261215/resources.md
+!/modular/fel-optimization-20261215/runs.csv
+!/modular/fel-optimization-20261215/scale-audit.json
+!/modular/fel-optimization-20261215/summary.csv

@@ -1,0 +1,21 @@
+{
+  "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+  "job_id": "01a27a09-c245-7f93-ad41-7ce7e682f272",
+  "receipt_status": "failed",
+  "run_id": "01a27a0b-3cc2-7c68-a6de-367462358373",
+  "sha256": {
+    "adam.gpu.csv": "5f9dd9173126461f3114d4dca8f4cef84e1aed765834cc95b26fb52588d2c7b7",
+    "adam/policy.json": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+    "adam/processing.jsonl": "50f1fab7118426ea7b35a8314d993127c55c62bfd69c899f0836039fdad977a6",
+    "adam/run.json": "aa94fb6eb38ed0face8d3772bfc15341efc0b827f1d6ae57a924c6d1499f2112",
+    "cpu.timing.json": "7b10a094fc7f42d325fe53721bc94326e84ed0119455f9b20af233030399e0d8",
+    "fused.gpu.csv": "b25abeab4ec3f5027b88b494ff807bf2ed83c71928b7588d0407befad47fcaaf",
+    "fused.timing.json": "6a77d521fe3fc0aa053d2d7652663f7967caa0878ecbae83c15d426896a00e94",
+    "lm.gpu.csv": "c9095c379dab2f12bbeba86c020160c25646d25b921d09706cd853c6776e4e21",
+    "lm.timing.json": "071b599ef9da8487f2b1e31afae032dd3ddad8fd1671201f43406e6942bd1d2e",
+    "trf.gpu.csv": "90abeada12194a5270d5f9aa79a753a9d15b4e9c4776fec4121e23c51b9cbd7d",
+    "trf.timing.json": "2f748a4ed53b5c9a19ab538a9b13d4040d43e448de4e252a30d902a18cbffe7c",
+    "varpro.gpu.csv": "ce07c996a77e60725439cc228e6dcaac75308f44e931314f5fd54b6406793518",
+    "varpro.timing.json": "3c19c78cdb5a6bacdd37e21e152aa9077bfa60da0b0008192632df9c7d4456d7"
+  }
+}

@@ -1,0 +1,2650 @@
+{
+  "cameras": {
+    "c4": {
+      "methods": {
+        "adam": {
+          "after": {
+            "commit": "17f1517afbf070f4887994ed90b7cb9c177f1f2e",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a14-7d22-7937-b518-f187549f0318",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 1.182086967529873,
+              "cpu_pct": 29.552174188246827,
+              "cpu_s": 30.607177,
+              "cpus": 4,
+              "elapsed_s": 25.89249170385301,
+              "fit_s": 21.29666688852012,
+              "gpu_avg_pct": 46.99029126213592,
+              "gpu_model": "NVIDIA GeForce RTX 4090",
+              "gpu_peak_pct": 97.0,
+              "gpu_sample_ms": 250,
+              "gpu_samples": 103,
+              "gpus_used": 1,
+              "initial": {
+                "cpu_seconds": 23.630615423000002,
+                "process_tree_mean_pss_bytes": 1423118543.6953337,
+                "process_tree_peak_processes": 5,
+                "process_tree_peak_pss_bytes": 1501765632,
+                "process_tree_peak_rss_bytes": 1650569216,
+                "process_tree_peak_threads": 15,
+                "process_tree_pss_sampled_seconds": 21.29437307268381,
+                "process_tree_sample_count": 22,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 21.29459124058485
+              },
+              "peak_ram_mib": 1585.4140625,
+              "peak_threads": 15,
+              "peak_vram_mib": 586.0,
+              "processes": 5,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 3.544818814843893,
+              "refined": {
+                "cpu_seconds": 5.806767700000002,
+                "process_tree_mean_pss_bytes": 1496331412.3910842,
+                "process_tree_peak_processes": 5,
+                "process_tree_peak_pss_bytes": 1510633472,
+                "process_tree_peak_rss_bytes": 1661014016,
+                "process_tree_peak_threads": 14,
+                "process_tree_pss_sampled_seconds": 3.513306889683008,
+                "process_tree_sample_count": 4,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 3.5135416574776173
+              },
+              "threads_per_worker": 1,
+              "vram_mib": 24564.0,
+              "workers": 3
+            },
+            "run_id": "01a27a14-fc78-7410-9072-92978f22f5f8",
+            "source_dirty": false,
+            "source_manifest_sha256": "fb888a4a3ba9ce5bf47b9aff7073a1946f0df7a242225ade5f335d58fc9b9176",
+            "trials": {
+              "3": {
+                "accepted": 135,
+                "attempts_verified": 231,
+                "objective_improved": 135,
+                "triggered": 175
+              },
+              "5": {
+                "accepted": 313,
+                "attempts_verified": 315,
+                "objective_improved": 315,
+                "triggered": 315
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "archives": {
+            "initial": {
+              "arrays": 85,
+              "bytes": {
+                "after": 11708181,
+                "before": 11708181
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "811490a0599f76d08541deb138c6dd5d9322e86d8945b8d2f2567a66090659f8",
+                "before": "811490a0599f76d08541deb138c6dd5d9322e86d8945b8d2f2567a66090659f8",
+                "historical": "811490a0599f76d08541deb138c6dd5d9322e86d8945b8d2f2567a66090659f8"
+              }
+            },
+            "refined": {
+              "arrays": 98,
+              "bytes": {
+                "after": 11944986,
+                "before": 11944986
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "64ed8d7dd8fc7e2fc164b8a642723c50ce6d1e61439277cc8093c72fcb9681ae",
+                "before": "64ed8d7dd8fc7e2fc164b8a642723c50ce6d1e61439277cc8093c72fcb9681ae",
+                "historical": "64ed8d7dd8fc7e2fc164b8a642723c50ce6d1e61439277cc8093c72fcb9681ae"
+              }
+            },
+            "trials": {
+              "arrays": 101,
+              "bytes": {
+                "after": 981883,
+                "before": 981883
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "46cf5173f23e26bbeee6bcc0b8eff33330571d33c3ab3e8d4b2b9784af1aae47",
+                "before": "46cf5173f23e26bbeee6bcc0b8eff33330571d33c3ab3e8d4b2b9784af1aae47",
+                "historical": "46cf5173f23e26bbeee6bcc0b8eff33330571d33c3ab3e8d4b2b9784af1aae47"
+              }
+            }
+          },
+          "before": {
+            "commit": "0849264a6784b19b8b31eeb7aa5806877302e6f8",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a02-4666-739f-94c5-7c1c9372d03d",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 1.1891922379693995,
+              "cpu_pct": 29.72980594923499,
+              "cpu_s": 31.596028999999998,
+              "cpus": 4,
+              "elapsed_s": 26.5693199057132,
+              "fit_s": 21.89126460067928,
+              "gpu_avg_pct": 46.149532710280376,
+              "gpu_model": "NVIDIA GeForce RTX 4090",
+              "gpu_peak_pct": 96.0,
+              "gpu_sample_ms": 250,
+              "gpu_samples": 107,
+              "gpus_used": 1,
+              "initial": {
+                "cpu_seconds": 23.984664,
+                "process_tree_peak_pss_bytes": 1362034688,
+                "process_tree_peak_rss_bytes": 1420881920,
+                "process_tree_sample_count": 22,
+                "wall_seconds": 21.88922055065632
+              },
+              "peak_ram_mib": 1560.04296875,
+              "peak_threads": 14,
+              "peak_vram_mib": 586.0,
+              "processes": 5,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 3.690817292779684,
+              "refined": {
+                "cpu_seconds": 6.622147999999999,
+                "process_tree_peak_pss_bytes": 1491251200,
+                "process_tree_peak_rss_bytes": 1635823616,
+                "process_tree_sample_count": 4,
+                "wall_seconds": 3.6846275478601456
+              },
+              "threads_per_worker": 1,
+              "vram_mib": 24564.0,
+              "workers": 3
+            },
+            "run_id": "01a27a02-cd4b-78dc-8072-0117c9b1ff97",
+            "source_dirty": false,
+            "source_manifest_sha256": "09cc640835cb1b24615f942dd6994d7e848bbb86027c0d8ba409f779ebcf3ab4",
+            "trials": {
+              "3": {
+                "accepted": 135,
+                "attempts_verified": 231,
+                "objective_improved": 135,
+                "triggered": 175
+              },
+              "5": {
+                "accepted": 313,
+                "attempts_verified": 315,
+                "objective_improved": 315,
+                "triggered": 315
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "errors": [],
+          "initial": {
+            "binary_changed": 0,
+            "candidates": 14432,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          },
+          "refined": {
+            "binary_changed": 0,
+            "candidates": 14432,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          }
+        },
+        "cpu": {
+          "after": {
+            "commit": "17f1517afbf070f4887994ed90b7cb9c177f1f2e",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a19-20a0-7545-9f4a-a1fbe9da304b",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 5.899630108318046,
+              "cpu_pct": 98.32716847196744,
+              "cpu_s": 387.045949,
+              "cpus": 6,
+              "elapsed_s": 65.60512132011354,
+              "fit_s": 64.03479415550828,
+              "initial": {
+                "cpu_seconds": 380.966909699,
+                "process_tree_mean_pss_bytes": 483288373.3230636,
+                "process_tree_peak_processes": 8,
+                "process_tree_peak_pss_bytes": 500474880,
+                "process_tree_peak_rss_bytes": 782438400,
+                "process_tree_peak_threads": 12,
+                "process_tree_pss_sampled_seconds": 64.03317401744425,
+                "process_tree_sample_count": 65,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 64.03331311233342
+              },
+              "peak_ram_mib": 783.55078125,
+              "peak_threads": 12,
+              "processes": 8,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 1.2417234517633915,
+              "refined": {
+                "cpu_seconds": 5.282233683000015,
+                "process_tree_mean_pss_bytes": 498977376.0843827,
+                "process_tree_peak_processes": 8,
+                "process_tree_peak_pss_bytes": 533962752,
+                "process_tree_peak_rss_bytes": 822153216,
+                "process_tree_peak_threads": 12,
+                "process_tree_pss_sampled_seconds": 1.2360520958900452,
+                "process_tree_sample_count": 2,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 1.2363138031214476
+              },
+              "threads_per_worker": 1,
+              "workers": 6
+            },
+            "run_id": "01a27a19-231a-7940-87ff-430e2a5cf468",
+            "source_dirty": false,
+            "source_manifest_sha256": "fb888a4a3ba9ce5bf47b9aff7073a1946f0df7a242225ade5f335d58fc9b9176",
+            "trials": {
+              "3": {
+                "accepted": 6,
+                "attempts_verified": 74,
+                "objective_improved": 6,
+                "triggered": 73
+              },
+              "5": {
+                "accepted": 51,
+                "attempts_verified": 53,
+                "objective_improved": 53,
+                "triggered": 53
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "archives": {
+            "initial": {
+              "arrays": 79,
+              "bytes": {
+                "after": 12319507,
+                "before": 12319507
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "f64db538a368c7ec2212ff00eeba97fa1ab696e8fba19324e9fd30e85996c301",
+                "before": "f64db538a368c7ec2212ff00eeba97fa1ab696e8fba19324e9fd30e85996c301",
+                "historical": "f64db538a368c7ec2212ff00eeba97fa1ab696e8fba19324e9fd30e85996c301"
+              }
+            },
+            "refined": {
+              "arrays": 92,
+              "bytes": {
+                "after": 12545774,
+                "before": 12545774
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "5b7bcfdeaeb32071c495ddfbff865a898d5d946ee4a26f57bf5f52294643a275",
+                "before": "5b7bcfdeaeb32071c495ddfbff865a898d5d946ee4a26f57bf5f52294643a275",
+                "historical": "5b7bcfdeaeb32071c495ddfbff865a898d5d946ee4a26f57bf5f52294643a275"
+              }
+            },
+            "trials": {
+              "arrays": 95,
+              "bytes": {
+                "after": 792593,
+                "before": 792593
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "10f42ede9e5986e7d79259252d4b9c6d6a6a97e33157999d403ed5bea5b05d16",
+                "before": "10f42ede9e5986e7d79259252d4b9c6d6a6a97e33157999d403ed5bea5b05d16",
+                "historical": "10f42ede9e5986e7d79259252d4b9c6d6a6a97e33157999d403ed5bea5b05d16"
+              }
+            }
+          },
+          "before": {
+            "commit": "0849264a6784b19b8b31eeb7aa5806877302e6f8",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a01-2fdb-74f0-80de-b73f6ef9c512",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 5.88195131164156,
+              "cpu_pct": 98.03252186069267,
+              "cpu_s": 385.05373599999996,
+              "cpus": 6,
+              "elapsed_s": 65.46360477991402,
+              "fit_s": 63.45671007782221,
+              "initial": {
+                "cpu_seconds": 377.016228,
+                "process_tree_peak_pss_bytes": 495886336,
+                "process_tree_peak_rss_bytes": 765186048,
+                "process_tree_sample_count": 64,
+                "wall_seconds": 63.45507000759244
+              },
+              "peak_ram_mib": 761.5703125,
+              "peak_threads": 12,
+              "processes": 8,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 1.7514978349208832,
+              "refined": {
+                "cpu_seconds": 7.783147999999983,
+                "process_tree_peak_pss_bytes": 530386944,
+                "process_tree_peak_rss_bytes": 815017984,
+                "process_tree_sample_count": 2,
+                "wall_seconds": 1.7464033588767052
+              },
+              "threads_per_worker": 1,
+              "workers": 6
+            },
+            "run_id": "01a27a01-3269-7105-9d2a-1b634914835d",
+            "source_dirty": false,
+            "source_manifest_sha256": "09cc640835cb1b24615f942dd6994d7e848bbb86027c0d8ba409f779ebcf3ab4",
+            "trials": {
+              "3": {
+                "accepted": 6,
+                "attempts_verified": 74,
+                "objective_improved": 6,
+                "triggered": 73
+              },
+              "5": {
+                "accepted": 51,
+                "attempts_verified": 53,
+                "objective_improved": 53,
+                "triggered": 53
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "errors": [],
+          "initial": {
+            "binary_changed": 0,
+            "candidates": 14432,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          },
+          "refined": {
+            "binary_changed": 0,
+            "candidates": 14432,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          }
+        },
+        "fused": {
+          "after": {
+            "commit": "17f1517afbf070f4887994ed90b7cb9c177f1f2e",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a14-7d22-7937-b518-f187549f0318",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 1.5537642692985882,
+              "cpu_pct": 38.84410673246471,
+              "cpu_s": 12.061339,
+              "cpus": 4,
+              "elapsed_s": 7.762656947597861,
+              "fit_s": 5.21107910759747,
+              "gpu_avg_pct": 52.41935483870968,
+              "gpu_model": "NVIDIA GeForce RTX 4090",
+              "gpu_peak_pct": 100.0,
+              "gpu_sample_ms": 250,
+              "gpu_samples": 31,
+              "gpus_used": 1,
+              "initial": {
+                "cpu_seconds": 7.192847752,
+                "process_tree_mean_pss_bytes": 837579679.0098513,
+                "process_tree_peak_processes": 5,
+                "process_tree_peak_pss_bytes": 925518848,
+                "process_tree_peak_rss_bytes": 1074733056,
+                "process_tree_peak_threads": 14,
+                "process_tree_pss_sampled_seconds": 5.208925342187285,
+                "process_tree_sample_count": 6,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 5.209141965955496
+              },
+              "peak_ram_mib": 1039.88671875,
+              "peak_threads": 14,
+              "peak_vram_mib": 404.0,
+              "processes": 5,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 1.5989059545099735,
+              "refined": {
+                "cpu_seconds": 3.7956868509999993,
+                "process_tree_mean_pss_bytes": 917385445.7749794,
+                "process_tree_peak_processes": 5,
+                "process_tree_peak_pss_bytes": 936940544,
+                "process_tree_peak_rss_bytes": 1086554112,
+                "process_tree_peak_threads": 13,
+                "process_tree_pss_sampled_seconds": 1.5503696762025356,
+                "process_tree_sample_count": 2,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 1.5505937933921814
+              },
+              "threads_per_worker": 1,
+              "vram_mib": 24564.0,
+              "workers": 3
+            },
+            "run_id": "01a27a14-de13-7f05-9622-2707b6f471c9",
+            "source_dirty": false,
+            "source_manifest_sha256": "fb888a4a3ba9ce5bf47b9aff7073a1946f0df7a242225ade5f335d58fc9b9176",
+            "trials": {
+              "3": {
+                "accepted": 122,
+                "attempts_verified": 231,
+                "objective_improved": 122,
+                "triggered": 175
+              },
+              "5": {
+                "accepted": 311,
+                "attempts_verified": 313,
+                "objective_improved": 313,
+                "triggered": 313
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "archives": {
+            "initial": {
+              "arrays": 85,
+              "bytes": {
+                "after": 12390386,
+                "before": 12390386
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "fac5b1e0572bbb29b5601a550f30fd738bfba5545ec1bfb4e0fb7739f39ca000",
+                "before": "fac5b1e0572bbb29b5601a550f30fd738bfba5545ec1bfb4e0fb7739f39ca000",
+                "historical": "fac5b1e0572bbb29b5601a550f30fd738bfba5545ec1bfb4e0fb7739f39ca000"
+              }
+            },
+            "refined": {
+              "arrays": 98,
+              "bytes": {
+                "after": 12625687,
+                "before": 12625687
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "59f9fc3323bdd3539f00ae170d0ac50a2468dc6ed57bec861dcd591b484dc8df",
+                "before": "59f9fc3323bdd3539f00ae170d0ac50a2468dc6ed57bec861dcd591b484dc8df",
+                "historical": "59f9fc3323bdd3539f00ae170d0ac50a2468dc6ed57bec861dcd591b484dc8df"
+              }
+            },
+            "trials": {
+              "arrays": 101,
+              "bytes": {
+                "after": 997799,
+                "before": 997799
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "fc75796de0bb2c67e4574bc49f128d247c8f895d1d373407c3dbf3f370057b9b",
+                "before": "fc75796de0bb2c67e4574bc49f128d247c8f895d1d373407c3dbf3f370057b9b",
+                "historical": "fc75796de0bb2c67e4574bc49f128d247c8f895d1d373407c3dbf3f370057b9b"
+              }
+            }
+          },
+          "before": {
+            "commit": "0849264a6784b19b8b31eeb7aa5806877302e6f8",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a02-4666-739f-94c5-7c1c9372d03d",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 1.6185774260689412,
+              "cpu_pct": 40.464435651723534,
+              "cpu_s": 13.091776,
+              "cpus": 4,
+              "elapsed_s": 8.088445933535695,
+              "fit_s": 5.238486088812351,
+              "gpu_avg_pct": 50.54545454545455,
+              "gpu_model": "NVIDIA GeForce RTX 4090",
+              "gpu_peak_pct": 100.0,
+              "gpu_sample_ms": 250,
+              "gpu_samples": 33,
+              "gpus_used": 1,
+              "initial": {
+                "cpu_seconds": 7.353894,
+                "process_tree_peak_pss_bytes": 911862784,
+                "process_tree_peak_rss_bytes": 1060106240,
+                "process_tree_sample_count": 6,
+                "wall_seconds": 5.236571658402681
+              },
+              "peak_ram_mib": 1011.609375,
+              "peak_threads": 13,
+              "peak_vram_mib": 404.0,
+              "processes": 5,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 1.9617196153849363,
+              "refined": {
+                "cpu_seconds": 4.860158999999998,
+                "process_tree_peak_pss_bytes": 915363840,
+                "process_tree_peak_rss_bytes": 1059737600,
+                "process_tree_sample_count": 2,
+                "wall_seconds": 1.9563192948698997
+              },
+              "threads_per_worker": 1,
+              "vram_mib": 24564.0,
+              "workers": 3
+            },
+            "run_id": "01a27a02-acd0-79c2-bb16-0bbfe475ea58",
+            "source_dirty": false,
+            "source_manifest_sha256": "09cc640835cb1b24615f942dd6994d7e848bbb86027c0d8ba409f779ebcf3ab4",
+            "trials": {
+              "3": {
+                "accepted": 122,
+                "attempts_verified": 231,
+                "objective_improved": 122,
+                "triggered": 175
+              },
+              "5": {
+                "accepted": 311,
+                "attempts_verified": 313,
+                "objective_improved": 313,
+                "triggered": 313
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "errors": [],
+          "initial": {
+            "binary_changed": 0,
+            "candidates": 14432,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          },
+          "refined": {
+            "binary_changed": 0,
+            "candidates": 14432,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          }
+        },
+        "lm": {
+          "after": {
+            "commit": "17f1517afbf070f4887994ed90b7cb9c177f1f2e",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a14-7d22-7937-b518-f187549f0318",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 1.5780978030846387,
+              "cpu_pct": 39.45244507711597,
+              "cpu_s": 12.412198,
+              "cpus": 4,
+              "elapsed_s": 7.865290716290474,
+              "fit_s": 5.010951852425933,
+              "gpu_avg_pct": 33.75,
+              "gpu_model": "NVIDIA GeForce RTX 4090",
+              "gpu_peak_pct": 79.0,
+              "gpu_sample_ms": 250,
+              "gpu_samples": 32,
+              "gpus_used": 1,
+              "initial": {
+                "cpu_seconds": 7.211396676,
+                "process_tree_mean_pss_bytes": 1165387624.3349197,
+                "process_tree_peak_processes": 5,
+                "process_tree_peak_pss_bytes": 1370844160,
+                "process_tree_peak_rss_bytes": 1519636480,
+                "process_tree_peak_threads": 14,
+                "process_tree_pss_sampled_seconds": 5.002765197306871,
+                "process_tree_sample_count": 5,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 5.002980448305607
+              },
+              "peak_ram_mib": 1461.04296875,
+              "peak_threads": 14,
+              "peak_vram_mib": 896.0,
+              "processes": 5,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 1.894796309992671,
+              "refined": {
+                "cpu_seconds": 4.138133558999999,
+                "process_tree_mean_pss_bytes": 1367457405.1083207,
+                "process_tree_peak_processes": 5,
+                "process_tree_peak_pss_bytes": 1381239808,
+                "process_tree_peak_rss_bytes": 1530662912,
+                "process_tree_peak_threads": 13,
+                "process_tree_pss_sampled_seconds": 1.8687864430248737,
+                "process_tree_sample_count": 2,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 1.8690056707710028
+              },
+              "threads_per_worker": 1,
+              "vram_mib": 24564.0,
+              "workers": 3
+            },
+            "run_id": "01a27a14-9553-7e62-a933-358352981940",
+            "source_dirty": false,
+            "source_manifest_sha256": "fb888a4a3ba9ce5bf47b9aff7073a1946f0df7a242225ade5f335d58fc9b9176",
+            "trials": {
+              "3": {
+                "accepted": 8,
+                "attempts_verified": 79,
+                "objective_improved": 8,
+                "triggered": 78
+              },
+              "5": {
+                "accepted": 16,
+                "attempts_verified": 18,
+                "objective_improved": 18,
+                "triggered": 18
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "archives": {
+            "initial": {
+              "arrays": 79,
+              "bytes": {
+                "after": 12232767,
+                "before": 12232767
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "200325bbce46bf57f682a3d5e9ce3becda9bc68417b1860c5dfffddea58b2f12",
+                "before": "200325bbce46bf57f682a3d5e9ce3becda9bc68417b1860c5dfffddea58b2f12",
+                "historical": "200325bbce46bf57f682a3d5e9ce3becda9bc68417b1860c5dfffddea58b2f12"
+              }
+            },
+            "refined": {
+              "arrays": 92,
+              "bytes": {
+                "after": 12454881,
+                "before": 12454881
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "771dc0d7f8832b98a145d088e998fbe3dbaae15409e40e0282ac7341188f7459",
+                "before": "771dc0d7f8832b98a145d088e998fbe3dbaae15409e40e0282ac7341188f7459",
+                "historical": "771dc0d7f8832b98a145d088e998fbe3dbaae15409e40e0282ac7341188f7459"
+              }
+            },
+            "trials": {
+              "arrays": 95,
+              "bytes": {
+                "after": 773619,
+                "before": 773619
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "f6949ee60bf0f501d2b59298ae7b2b1d654ee039f703890993e1da4728d0316a",
+                "before": "f6949ee60bf0f501d2b59298ae7b2b1d654ee039f703890993e1da4728d0316a",
+                "historical": "f6949ee60bf0f501d2b59298ae7b2b1d654ee039f703890993e1da4728d0316a"
+              }
+            }
+          },
+          "before": {
+            "commit": "0849264a6784b19b8b31eeb7aa5806877302e6f8",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a02-4666-739f-94c5-7c1c9372d03d",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 1.6626598656323175,
+              "cpu_pct": 41.56649664080794,
+              "cpu_s": 13.571142,
+              "cpus": 4,
+              "elapsed_s": 8.162308046594262,
+              "fit_s": 5.022243434563279,
+              "gpu_avg_pct": 39.06060606060606,
+              "gpu_model": "NVIDIA GeForce RTX 4090",
+              "gpu_peak_pct": 87.0,
+              "gpu_sample_ms": 250,
+              "gpu_samples": 33,
+              "gpus_used": 1,
+              "initial": {
+                "cpu_seconds": 7.51304,
+                "process_tree_peak_pss_bytes": 1366112256,
+                "process_tree_peak_rss_bytes": 1514299392,
+                "process_tree_sample_count": 5,
+                "wall_seconds": 5.020125053822994
+              },
+              "peak_ram_mib": 1445.16796875,
+              "peak_threads": 13,
+              "peak_vram_mib": 896.0,
+              "processes": 5,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 2.252405123785138,
+              "refined": {
+                "cpu_seconds": 5.169297,
+                "process_tree_peak_pss_bytes": 1354192896,
+                "process_tree_peak_rss_bytes": 1497227264,
+                "process_tree_sample_count": 3,
+                "wall_seconds": 2.2469513323158026
+              },
+              "threads_per_worker": 1,
+              "vram_mib": 24564.0,
+              "workers": 3
+            },
+            "run_id": "01a27a02-6141-77ed-b8ab-2f7dcb129bfa",
+            "source_dirty": false,
+            "source_manifest_sha256": "09cc640835cb1b24615f942dd6994d7e848bbb86027c0d8ba409f779ebcf3ab4",
+            "trials": {
+              "3": {
+                "accepted": 8,
+                "attempts_verified": 79,
+                "objective_improved": 8,
+                "triggered": 78
+              },
+              "5": {
+                "accepted": 16,
+                "attempts_verified": 18,
+                "objective_improved": 18,
+                "triggered": 18
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "errors": [],
+          "initial": {
+            "binary_changed": 0,
+            "candidates": 14432,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          },
+          "refined": {
+            "binary_changed": 0,
+            "candidates": 14432,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          }
+        },
+        "trf": {
+          "after": {
+            "commit": "17f1517afbf070f4887994ed90b7cb9c177f1f2e",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a14-7d22-7937-b518-f187549f0318",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 1.7893679027809495,
+              "cpu_pct": 44.73419756952374,
+              "cpu_s": 9.857649,
+              "cpus": 4,
+              "elapsed_s": 5.50901186093688,
+              "fit_s": 3.015387736260891,
+              "gpu_avg_pct": 12.818181818181818,
+              "gpu_model": "NVIDIA GeForce RTX 4090",
+              "gpu_peak_pct": 93.0,
+              "gpu_sample_ms": 250,
+              "gpu_samples": 22,
+              "gpus_used": 1,
+              "initial": {
+                "cpu_seconds": 4.996257891000001,
+                "process_tree_mean_pss_bytes": 733743970.0114858,
+                "process_tree_peak_processes": 5,
+                "process_tree_peak_pss_bytes": 1008303104,
+                "process_tree_peak_rss_bytes": 1156829184,
+                "process_tree_peak_threads": 14,
+                "process_tree_pss_sampled_seconds": 3.0133137609809637,
+                "process_tree_sample_count": 4,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 3.0136053673923016
+              },
+              "peak_ram_mib": 1115.6328125,
+              "peak_threads": 14,
+              "peak_vram_mib": 404.0,
+              "processes": 5,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 1.5444089006632566,
+              "refined": {
+                "cpu_seconds": 3.7845378740000006,
+                "process_tree_mean_pss_bytes": 1010183664.4835261,
+                "process_tree_peak_processes": 5,
+                "process_tree_peak_pss_bytes": 1016637440,
+                "process_tree_peak_rss_bytes": 1165402112,
+                "process_tree_peak_threads": 13,
+                "process_tree_pss_sampled_seconds": 1.5023576710373163,
+                "process_tree_sample_count": 2,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 1.5025759283453226
+              },
+              "threads_per_worker": 1,
+              "vram_mib": 24564.0,
+              "workers": 3
+            },
+            "run_id": "01a27a14-7fb2-779c-9d71-34b6c3207437",
+            "source_dirty": false,
+            "source_manifest_sha256": "fb888a4a3ba9ce5bf47b9aff7073a1946f0df7a242225ade5f335d58fc9b9176",
+            "trials": {
+              "3": {
+                "accepted": 6,
+                "attempts_verified": 74,
+                "objective_improved": 6,
+                "triggered": 73
+              },
+              "5": {
+                "accepted": 51,
+                "attempts_verified": 53,
+                "objective_improved": 53,
+                "triggered": 53
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "archives": {
+            "initial": {
+              "arrays": 79,
+              "bytes": {
+                "after": 12319846,
+                "before": 12319846
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "18d115fc4ccf5cb83730a340589cc21031043689052edb5d6ebf1468c585d330",
+                "before": "18d115fc4ccf5cb83730a340589cc21031043689052edb5d6ebf1468c585d330",
+                "historical": "18d115fc4ccf5cb83730a340589cc21031043689052edb5d6ebf1468c585d330"
+              }
+            },
+            "refined": {
+              "arrays": 92,
+              "bytes": {
+                "after": 12546149,
+                "before": 12546149
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "ffbbef9f72bbd3998f5f59585152820864d05056895abf7d2711662926c2e94f",
+                "before": "ffbbef9f72bbd3998f5f59585152820864d05056895abf7d2711662926c2e94f",
+                "historical": "ffbbef9f72bbd3998f5f59585152820864d05056895abf7d2711662926c2e94f"
+              }
+            },
+            "trials": {
+              "arrays": 95,
+              "bytes": {
+                "after": 792598,
+                "before": 792598
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "a1e69d59efdfb6ddabd04e0f52f4487af86b8b34e9810d772085a02489df13c8",
+                "before": "a1e69d59efdfb6ddabd04e0f52f4487af86b8b34e9810d772085a02489df13c8",
+                "historical": "a1e69d59efdfb6ddabd04e0f52f4487af86b8b34e9810d772085a02489df13c8"
+              }
+            }
+          },
+          "before": {
+            "commit": "0849264a6784b19b8b31eeb7aa5806877302e6f8",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a02-4666-739f-94c5-7c1c9372d03d",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 1.8620115548258656,
+              "cpu_pct": 46.55028887064664,
+              "cpu_s": 10.938964,
+              "cpus": 4,
+              "elapsed_s": 5.874809945002198,
+              "fit_s": 3.076606122776866,
+              "gpu_avg_pct": 4.75,
+              "gpu_model": "NVIDIA GeForce RTX 4090",
+              "gpu_peak_pct": 50.0,
+              "gpu_sample_ms": 250,
+              "gpu_samples": 24,
+              "gpus_used": 1,
+              "initial": {
+                "cpu_seconds": 5.283128,
+                "process_tree_peak_pss_bytes": 961748992,
+                "process_tree_peak_rss_bytes": 1108779008,
+                "process_tree_sample_count": 4,
+                "wall_seconds": 3.074874648824334
+              },
+              "peak_ram_mib": 1098.21484375,
+              "peak_threads": 13,
+              "peak_vram_mib": 404.0,
+              "processes": 5,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 1.8825618829578161,
+              "refined": {
+                "cpu_seconds": 4.777212999999999,
+                "process_tree_peak_pss_bytes": 983501824,
+                "process_tree_peak_rss_bytes": 1128431616,
+                "process_tree_sample_count": 2,
+                "wall_seconds": 1.877160757780075
+              },
+              "threads_per_worker": 1,
+              "vram_mib": 24564.0,
+              "workers": 3
+            },
+            "run_id": "01a27a02-499f-747b-b0a8-ed258b78baf4",
+            "source_dirty": false,
+            "source_manifest_sha256": "09cc640835cb1b24615f942dd6994d7e848bbb86027c0d8ba409f779ebcf3ab4",
+            "trials": {
+              "3": {
+                "accepted": 6,
+                "attempts_verified": 74,
+                "objective_improved": 6,
+                "triggered": 73
+              },
+              "5": {
+                "accepted": 51,
+                "attempts_verified": 53,
+                "objective_improved": 53,
+                "triggered": 53
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "errors": [],
+          "initial": {
+            "binary_changed": 0,
+            "candidates": 14432,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          },
+          "refined": {
+            "binary_changed": 0,
+            "candidates": 14432,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          }
+        },
+        "varpro": {
+          "after": {
+            "commit": "17f1517afbf070f4887994ed90b7cb9c177f1f2e",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a14-7d22-7937-b518-f187549f0318",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 1.432847702586006,
+              "cpu_pct": 35.82119256465015,
+              "cpu_s": 15.096528000000001,
+              "cpus": 4,
+              "elapsed_s": 10.536031130701303,
+              "fit_s": 7.407419912517071,
+              "gpu_avg_pct": 46.54761904761905,
+              "gpu_model": "NVIDIA GeForce RTX 4090",
+              "gpu_peak_pct": 89.0,
+              "gpu_sample_ms": 250,
+              "gpu_samples": 42,
+              "gpus_used": 1,
+              "initial": {
+                "cpu_seconds": 9.589289392,
+                "process_tree_mean_pss_bytes": 1290203021.2484822,
+                "process_tree_peak_processes": 5,
+                "process_tree_peak_pss_bytes": 1443168256,
+                "process_tree_peak_rss_bytes": 1588789248,
+                "process_tree_peak_threads": 14,
+                "process_tree_pss_sampled_seconds": 7.405139122158289,
+                "process_tree_sample_count": 8,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 7.405381064862013
+              },
+              "peak_ram_mib": 1529.828125,
+              "peak_threads": 14,
+              "peak_vram_mib": 1076.0,
+              "processes": 5,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 2.174220647662878,
+              "refined": {
+                "cpu_seconds": 4.420199925,
+                "process_tree_mean_pss_bytes": 1444112912.8058643,
+                "process_tree_peak_processes": 5,
+                "process_tree_peak_pss_bytes": 1467910144,
+                "process_tree_peak_rss_bytes": 1613516800,
+                "process_tree_peak_threads": 13,
+                "process_tree_pss_sampled_seconds": 2.138797724619508,
+                "process_tree_sample_count": 3,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 2.1390226911753416
+              },
+              "threads_per_worker": 1,
+              "vram_mib": 24564.0,
+              "workers": 3
+            },
+            "run_id": "01a27a14-b4bd-7cb4-b99c-2abf103aba87",
+            "source_dirty": false,
+            "source_manifest_sha256": "fb888a4a3ba9ce5bf47b9aff7073a1946f0df7a242225ade5f335d58fc9b9176",
+            "trials": {
+              "3": {
+                "accepted": 5,
+                "attempts_verified": 79,
+                "objective_improved": 5,
+                "triggered": 78
+              },
+              "5": {
+                "accepted": 94,
+                "attempts_verified": 95,
+                "objective_improved": 95,
+                "triggered": 95
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "archives": {
+            "initial": {
+              "arrays": 79,
+              "bytes": {
+                "after": 12207384,
+                "before": 12207384
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "c76659b47c767eeec21c7365f2fabbebd258e6a8e121c8dd2701e705cf941682",
+                "before": "c76659b47c767eeec21c7365f2fabbebd258e6a8e121c8dd2701e705cf941682",
+                "historical": "c76659b47c767eeec21c7365f2fabbebd258e6a8e121c8dd2701e705cf941682"
+              }
+            },
+            "refined": {
+              "arrays": 92,
+              "bytes": {
+                "after": 12455860,
+                "before": 12455860
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "e453c9b84e0b592e9c6183954de9be634ef9ba4af7946bb7b1bf4a2caee68c25",
+                "before": "e453c9b84e0b592e9c6183954de9be634ef9ba4af7946bb7b1bf4a2caee68c25",
+                "historical": "e453c9b84e0b592e9c6183954de9be634ef9ba4af7946bb7b1bf4a2caee68c25"
+              }
+            },
+            "trials": {
+              "arrays": 95,
+              "bytes": {
+                "after": 816517,
+                "before": 816517
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "1408ecbeaae0b3b6d1631593f876026e70477247e3fabe6d1319a62858864cbc",
+                "before": "1408ecbeaae0b3b6d1631593f876026e70477247e3fabe6d1319a62858864cbc",
+                "historical": "1408ecbeaae0b3b6d1631593f876026e70477247e3fabe6d1319a62858864cbc"
+              }
+            }
+          },
+          "before": {
+            "commit": "0849264a6784b19b8b31eeb7aa5806877302e6f8",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a02-4666-739f-94c5-7c1c9372d03d",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 1.5163291394539664,
+              "cpu_pct": 37.90822848634916,
+              "cpu_s": 16.419202,
+              "cpus": 4,
+              "elapsed_s": 10.828257251530886,
+              "fit_s": 7.393433628603816,
+              "gpu_avg_pct": 45.02272727272727,
+              "gpu_model": "NVIDIA GeForce RTX 4090",
+              "gpu_peak_pct": 100.0,
+              "gpu_sample_ms": 250,
+              "gpu_samples": 44,
+              "gpus_used": 1,
+              "initial": {
+                "cpu_seconds": 10.092349,
+                "process_tree_peak_pss_bytes": 1415022592,
+                "process_tree_peak_rss_bytes": 1563721728,
+                "process_tree_sample_count": 8,
+                "wall_seconds": 7.391341248527169
+              },
+              "peak_ram_mib": 1498.171875,
+              "peak_threads": 13,
+              "peak_vram_mib": 1076.0,
+              "processes": 5,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 2.5328321177512407,
+              "refined": {
+                "cpu_seconds": 5.434787999999999,
+                "process_tree_peak_pss_bytes": 1411132416,
+                "process_tree_peak_rss_bytes": 1556205568,
+                "process_tree_sample_count": 3,
+                "wall_seconds": 2.5274335835129023
+              },
+              "threads_per_worker": 1,
+              "vram_mib": 24564.0,
+              "workers": 3
+            },
+            "run_id": "01a27a02-81a1-76ef-9093-2ea4cc3e31ca",
+            "source_dirty": false,
+            "source_manifest_sha256": "09cc640835cb1b24615f942dd6994d7e848bbb86027c0d8ba409f779ebcf3ab4",
+            "trials": {
+              "3": {
+                "accepted": 5,
+                "attempts_verified": 79,
+                "objective_improved": 5,
+                "triggered": 78
+              },
+              "5": {
+                "accepted": 94,
+                "attempts_verified": 95,
+                "objective_improved": 95,
+                "triggered": 95
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "errors": [],
+          "initial": {
+            "binary_changed": 0,
+            "candidates": 14432,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          },
+          "refined": {
+            "binary_changed": 0,
+            "candidates": 14432,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          }
+        }
+      },
+      "prepared": {
+        "artifact_sha256": {
+          "all_hist.npz": "e7394e5fd4fa751b9b36bdaa16821fd51ca5c16783cd8b87c11e337fd62e9439",
+          "hist.npz": "7bdf1a41f758472daae8ec3f07829e4abd972f86549dd8911492c129020cfffe",
+          "screen.npz": "8804848353c10bd455fd8c19c11537b1301a63a675394cf2acddbc969eebaa4a"
+        },
+        "candidate_count": 14432,
+        "ordered_frame_manifest_sha256": "7d1a44a2519ab176fed42e21413e96404a962a3894a8efcddc0d7c7eb8c9201e",
+        "origin": [
+          0,
+          0
+        ],
+        "prepared_metadata_sha256": "19f9e97bef92b3ee222f069f24a8ddcabf9ec4ca7d35836ccd0f88a4cda56488",
+        "raw_sha256": "aa45e8d7598a91992b212d676ba09a005f999860abdfec3f4b871931549ee450",
+        "shape": [
+          999,
+          256,
+          256
+        ],
+        "source_metadata_sha256": "b13dc5a968cfa8ff3b5ae88223e1a479ad7d12c7072accf7756994b2b8db26a2"
+      }
+    },
+    "c5": {
+      "methods": {
+        "adam": {
+          "after": {
+            "commit": "17f1517afbf070f4887994ed90b7cb9c177f1f2e",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a14-7d22-7937-b518-f187549f0318",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 1.1647786294740214,
+              "cpu_pct": 29.119465736850533,
+              "cpu_s": 40.029382,
+              "cpus": 4,
+              "elapsed_s": 34.36651479266584,
+              "fit_s": 27.43792271055281,
+              "gpu_avg_pct": 46.405797101449274,
+              "gpu_model": "NVIDIA GeForce RTX 4090",
+              "gpu_peak_pct": 98.0,
+              "gpu_sample_ms": 250,
+              "gpu_samples": 138,
+              "gpus_used": 1,
+              "initial": {
+                "cpu_seconds": 30.026697517,
+                "process_tree_mean_pss_bytes": 1450371674.4303632,
+                "process_tree_peak_processes": 5,
+                "process_tree_peak_pss_bytes": 1527223296,
+                "process_tree_peak_rss_bytes": 1670946816,
+                "process_tree_peak_threads": 15,
+                "process_tree_pss_sampled_seconds": 27.435830982401967,
+                "process_tree_sample_count": 28,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 27.435998491942883
+              },
+              "peak_ram_mib": 1661.453125,
+              "peak_threads": 15,
+              "peak_vram_mib": 614.0,
+              "processes": 5,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 5.8754905723035336,
+              "refined": {
+                "cpu_seconds": 8.810996217000003,
+                "process_tree_mean_pss_bytes": 1573072360.3906844,
+                "process_tree_peak_processes": 5,
+                "process_tree_peak_pss_bytes": 1596602368,
+                "process_tree_peak_rss_bytes": 1742159872,
+                "process_tree_peak_threads": 14,
+                "process_tree_pss_sampled_seconds": 5.8314502108842134,
+                "process_tree_sample_count": 6,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 5.831684838980436
+              },
+              "threads_per_worker": 1,
+              "vram_mib": 24564.0,
+              "workers": 3
+            },
+            "run_id": "01a27a15-f640-7525-85c7-6aa2239f46a9",
+            "source_dirty": false,
+            "source_manifest_sha256": "fb888a4a3ba9ce5bf47b9aff7073a1946f0df7a242225ade5f335d58fc9b9176",
+            "trials": {
+              "3": {
+                "accepted": 1675,
+                "attempts_verified": 2875,
+                "objective_improved": 1675,
+                "triggered": 1737
+              },
+              "5": {
+                "accepted": 4291,
+                "attempts_verified": 4319,
+                "objective_improved": 4319,
+                "triggered": 4319
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "archives": {
+            "initial": {
+              "arrays": 85,
+              "bytes": {
+                "after": 10168705,
+                "before": 10168705
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "01b729b5f657a6cd9f84ded152c2540fb06f989953fc27810cd6dbe08f0c3a09",
+                "before": "01b729b5f657a6cd9f84ded152c2540fb06f989953fc27810cd6dbe08f0c3a09",
+                "historical": "01b729b5f657a6cd9f84ded152c2540fb06f989953fc27810cd6dbe08f0c3a09"
+              }
+            },
+            "refined": {
+              "arrays": 98,
+              "bytes": {
+                "after": 11207551,
+                "before": 11207551
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "3e8cae2b578dfbc28dd36160a09e68180a47d5877f7170f5cc1d0be37a9d2359",
+                "before": "3e8cae2b578dfbc28dd36160a09e68180a47d5877f7170f5cc1d0be37a9d2359",
+                "historical": "3e8cae2b578dfbc28dd36160a09e68180a47d5877f7170f5cc1d0be37a9d2359"
+              }
+            },
+            "trials": {
+              "arrays": 101,
+              "bytes": {
+                "after": 3971686,
+                "before": 3971686
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "3c49ffe3b113d072b3224964ac2e8fd206da1ea915dc310bb0f819867078a517",
+                "before": "3c49ffe3b113d072b3224964ac2e8fd206da1ea915dc310bb0f819867078a517",
+                "historical": "3c49ffe3b113d072b3224964ac2e8fd206da1ea915dc310bb0f819867078a517"
+              }
+            }
+          },
+          "before": {
+            "commit": "0849264a6784b19b8b31eeb7aa5806877302e6f8",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a02-4666-739f-94c5-7c1c9372d03d",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 1.1675379033495967,
+              "cpu_pct": 29.188447583739915,
+              "cpu_s": 39.861849,
+              "cpus": 4,
+              "elapsed_s": 34.14180292189121,
+              "fit_s": 26.970804749056697,
+              "gpu_avg_pct": 47.284671532846716,
+              "gpu_model": "NVIDIA GeForce RTX 4090",
+              "gpu_peak_pct": 97.0,
+              "gpu_sample_ms": 250,
+              "gpu_samples": 137,
+              "gpus_used": 1,
+              "initial": {
+                "cpu_seconds": 29.064585,
+                "process_tree_peak_pss_bytes": 1365152768,
+                "process_tree_peak_rss_bytes": 1424486400,
+                "process_tree_sample_count": 27,
+                "wall_seconds": 26.968740981072187
+              },
+              "peak_ram_mib": 1618.17578125,
+              "peak_threads": 14,
+              "peak_vram_mib": 614.0,
+              "processes": 5,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 6.173726432025433,
+              "refined": {
+                "cpu_seconds": 9.798899999999996,
+                "process_tree_peak_pss_bytes": 1551038464,
+                "process_tree_peak_rss_bytes": 1696780288,
+                "process_tree_sample_count": 7,
+                "wall_seconds": 6.166574472561479
+              },
+              "threads_per_worker": 1,
+              "vram_mib": 24564.0,
+              "workers": 3
+            },
+            "run_id": "01a27a03-ce5c-79a0-bab2-0dab40858a8e",
+            "source_dirty": false,
+            "source_manifest_sha256": "09cc640835cb1b24615f942dd6994d7e848bbb86027c0d8ba409f779ebcf3ab4",
+            "trials": {
+              "3": {
+                "accepted": 1675,
+                "attempts_verified": 2875,
+                "objective_improved": 1675,
+                "triggered": 1737
+              },
+              "5": {
+                "accepted": 4291,
+                "attempts_verified": 4319,
+                "objective_improved": 4319,
+                "triggered": 4319
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "errors": [],
+          "initial": {
+            "binary_changed": 0,
+            "candidates": 14526,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          },
+          "refined": {
+            "binary_changed": 0,
+            "candidates": 14526,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          }
+        },
+        "cpu": {
+          "after": {
+            "commit": "17f1517afbf070f4887994ed90b7cb9c177f1f2e",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a19-20a0-7545-9f4a-a1fbe9da304b",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 5.927028748283741,
+              "cpu_pct": 98.78381247139568,
+              "cpu_s": 1677.7564499999999,
+              "cpus": 6,
+              "elapsed_s": 283.0687214881182,
+              "fit_s": 280.81507230363786,
+              "initial": {
+                "cpu_seconds": 1668.27957971,
+                "process_tree_mean_pss_bytes": 495441038.50110716,
+                "process_tree_peak_processes": 8,
+                "process_tree_peak_pss_bytes": 499810304,
+                "process_tree_peak_rss_bytes": 778379264,
+                "process_tree_peak_threads": 12,
+                "process_tree_pss_sampled_seconds": 280.8131724782288,
+                "process_tree_sample_count": 281,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 280.8133155219257
+              },
+              "peak_ram_mib": 794.6796875,
+              "peak_threads": 12,
+              "processes": 8,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 1.926144365221262,
+              "refined": {
+                "cpu_seconds": 8.678694042000188,
+                "process_tree_mean_pss_bytes": 518249073.5711696,
+                "process_tree_peak_processes": 8,
+                "process_tree_peak_pss_bytes": 554823680,
+                "process_tree_peak_rss_bytes": 839393280,
+                "process_tree_peak_threads": 12,
+                "process_tree_pss_sampled_seconds": 1.920541051775217,
+                "process_tree_sample_count": 2,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 1.9207948371767998
+              },
+              "threads_per_worker": 1,
+              "workers": 6
+            },
+            "run_id": "01a27a1a-2364-7e7e-91f0-f5b247cb21c6",
+            "source_dirty": false,
+            "source_manifest_sha256": "fb888a4a3ba9ce5bf47b9aff7073a1946f0df7a242225ade5f335d58fc9b9176",
+            "trials": {
+              "3": {
+                "accepted": 66,
+                "attempts_verified": 287,
+                "objective_improved": 66,
+                "triggered": 235
+              },
+              "5": {
+                "accepted": 494,
+                "attempts_verified": 519,
+                "objective_improved": 519,
+                "triggered": 519
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "archives": {
+            "initial": {
+              "arrays": 79,
+              "bytes": {
+                "after": 11571243,
+                "before": 11571243
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "dc02633586e19bf71849d4b600932c9266b92e9a0a728dea1e1fdc7d06010c4f",
+                "before": "dc02633586e19bf71849d4b600932c9266b92e9a0a728dea1e1fdc7d06010c4f",
+                "historical": "dc02633586e19bf71849d4b600932c9266b92e9a0a728dea1e1fdc7d06010c4f"
+              }
+            },
+            "refined": {
+              "arrays": 92,
+              "bytes": {
+                "after": 11883650,
+                "before": 11883650
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "9402f6aeb8f5d662c1018b516e3c3b6139c1f24985455b3cbfc7edb3f36b5c72",
+                "before": "9402f6aeb8f5d662c1018b516e3c3b6139c1f24985455b3cbfc7edb3f36b5c72",
+                "historical": "9402f6aeb8f5d662c1018b516e3c3b6139c1f24985455b3cbfc7edb3f36b5c72"
+              }
+            },
+            "trials": {
+              "arrays": 95,
+              "bytes": {
+                "after": 1129081,
+                "before": 1129081
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "679fde974ba50bbcab1e196d898ac8f958968aa0c72f5fe89633440954491f57",
+                "before": "679fde974ba50bbcab1e196d898ac8f958968aa0c72f5fe89633440954491f57",
+                "historical": "679fde974ba50bbcab1e196d898ac8f958968aa0c72f5fe89633440954491f57"
+              }
+            }
+          },
+          "before": {
+            "commit": "0849264a6784b19b8b31eeb7aa5806877302e6f8",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a04-65ff-7757-a120-c3a9d426e811",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 5.9259615241457,
+              "cpu_pct": 98.76602540242833,
+              "cpu_s": 1683.7327850000001,
+              "cpus": 6,
+              "elapsed_s": 284.12820065394044,
+              "fit_s": 281.4370354358107,
+              "initial": {
+                "cpu_seconds": 1672.27967,
+                "process_tree_peak_pss_bytes": 501806080,
+                "process_tree_peak_rss_bytes": 776351744,
+                "process_tree_sample_count": 280,
+                "wall_seconds": 281.4349305424839
+              },
+              "peak_ram_mib": 791.671875,
+              "peak_threads": 12,
+              "processes": 8,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 2.4466583635658026,
+              "refined": {
+                "cpu_seconds": 11.20168700000022,
+                "process_tree_peak_pss_bytes": 552124416,
+                "process_tree_peak_rss_bytes": 833970176,
+                "process_tree_sample_count": 3,
+                "wall_seconds": 2.4415249321609735
+              },
+              "threads_per_worker": 1,
+              "workers": 6
+            },
+            "run_id": "01a27a04-687d-7505-9fcf-4fd463b46801",
+            "source_dirty": false,
+            "source_manifest_sha256": "09cc640835cb1b24615f942dd6994d7e848bbb86027c0d8ba409f779ebcf3ab4",
+            "trials": {
+              "3": {
+                "accepted": 66,
+                "attempts_verified": 287,
+                "objective_improved": 66,
+                "triggered": 235
+              },
+              "5": {
+                "accepted": 494,
+                "attempts_verified": 519,
+                "objective_improved": 519,
+                "triggered": 519
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "errors": [],
+          "initial": {
+            "binary_changed": 0,
+            "candidates": 14526,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          },
+          "refined": {
+            "binary_changed": 0,
+            "candidates": 14526,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          }
+        },
+        "fused": {
+          "after": {
+            "commit": "17f1517afbf070f4887994ed90b7cb9c177f1f2e",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a14-7d22-7937-b518-f187549f0318",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 1.542269163642802,
+              "cpu_pct": 38.55672909107005,
+              "cpu_s": 14.820071,
+              "cpus": 4,
+              "elapsed_s": 9.609263641759753,
+              "fit_s": 6.315393261611462,
+              "gpu_avg_pct": 55.743589743589745,
+              "gpu_model": "NVIDIA GeForce RTX 4090",
+              "gpu_peak_pct": 100.0,
+              "gpu_sample_ms": 250,
+              "gpu_samples": 39,
+              "gpus_used": 1,
+              "initial": {
+                "cpu_seconds": 8.517191300999999,
+                "process_tree_mean_pss_bytes": 840784903.1823939,
+                "process_tree_peak_processes": 5,
+                "process_tree_peak_pss_bytes": 929873920,
+                "process_tree_peak_rss_bytes": 1073922048,
+                "process_tree_peak_threads": 14,
+                "process_tree_pss_sampled_seconds": 6.313321880996227,
+                "process_tree_sample_count": 7,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 6.313546689227223
+              },
+              "peak_ram_mib": 1080.23046875,
+              "peak_threads": 14,
+              "peak_vram_mib": 424.0,
+              "processes": 5,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 2.348876705393195,
+              "refined": {
+                "cpu_seconds": 5.226902746999999,
+                "process_tree_mean_pss_bytes": 945027608.2630373,
+                "process_tree_peak_processes": 5,
+                "process_tree_peak_pss_bytes": 982245376,
+                "process_tree_peak_rss_bytes": 1127907328,
+                "process_tree_peak_threads": 13,
+                "process_tree_pss_sampled_seconds": 2.3252065181732178,
+                "process_tree_sample_count": 3,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 2.3254270497709513
+              },
+              "threads_per_worker": 1,
+              "vram_mib": 24564.0,
+              "workers": 3
+            },
+            "run_id": "01a27a15-d008-71c1-93df-c2d866273cb2",
+            "source_dirty": false,
+            "source_manifest_sha256": "fb888a4a3ba9ce5bf47b9aff7073a1946f0df7a242225ade5f335d58fc9b9176",
+            "trials": {
+              "3": {
+                "accepted": 1631,
+                "attempts_verified": 2853,
+                "objective_improved": 1631,
+                "triggered": 1717
+              },
+              "5": {
+                "accepted": 4284,
+                "attempts_verified": 4311,
+                "objective_improved": 4311,
+                "triggered": 4311
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "archives": {
+            "initial": {
+              "arrays": 85,
+              "bytes": {
+                "after": 11111336,
+                "before": 11111336
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "4f5f33ad532bd80542f729a9ffcf59758c9c5bb253003bf9f759d7e220205cfe",
+                "before": "4f5f33ad532bd80542f729a9ffcf59758c9c5bb253003bf9f759d7e220205cfe",
+                "historical": "4f5f33ad532bd80542f729a9ffcf59758c9c5bb253003bf9f759d7e220205cfe"
+              }
+            },
+            "refined": {
+              "arrays": 98,
+              "bytes": {
+                "after": 12029058,
+                "before": 12029058
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "bce8a28ff1df79ade6ace5f3e79e97701a2d8ae2c494deecc8bdf1d3d5f37217",
+                "before": "bce8a28ff1df79ade6ace5f3e79e97701a2d8ae2c494deecc8bdf1d3d5f37217",
+                "historical": "bce8a28ff1df79ade6ace5f3e79e97701a2d8ae2c494deecc8bdf1d3d5f37217"
+              }
+            },
+            "trials": {
+              "arrays": 101,
+              "bytes": {
+                "after": 4198095,
+                "before": 4198095
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "51c7637d3367ce41110f8acf43668d1c5a5ce5d6af15ca6b133891781ac7ce64",
+                "before": "51c7637d3367ce41110f8acf43668d1c5a5ce5d6af15ca6b133891781ac7ce64",
+                "historical": "51c7637d3367ce41110f8acf43668d1c5a5ce5d6af15ca6b133891781ac7ce64"
+              }
+            }
+          },
+          "before": {
+            "commit": "0849264a6784b19b8b31eeb7aa5806877302e6f8",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a02-4666-739f-94c5-7c1c9372d03d",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 1.5821872085154796,
+              "cpu_pct": 39.554680212886986,
+              "cpu_s": 15.731021,
+              "cpus": 4,
+              "elapsed_s": 9.942578801885247,
+              "fit_s": 6.322731042280793,
+              "gpu_avg_pct": 60.25,
+              "gpu_model": "NVIDIA GeForce RTX 4090",
+              "gpu_peak_pct": 100.0,
+              "gpu_sample_ms": 250,
+              "gpu_samples": 40,
+              "gpus_used": 1,
+              "initial": {
+                "cpu_seconds": 8.622764,
+                "process_tree_peak_pss_bytes": 917079040,
+                "process_tree_peak_rss_bytes": 1065140224,
+                "process_tree_sample_count": 7,
+                "wall_seconds": 6.320787016302347
+              },
+              "peak_ram_mib": 1075.375,
+              "peak_threads": 13,
+              "peak_vram_mib": 424.0,
+              "processes": 5,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 2.733084263280034,
+              "refined": {
+                "cpu_seconds": 6.229975000000001,
+                "process_tree_peak_pss_bytes": 961295360,
+                "process_tree_peak_rss_bytes": 1105674240,
+                "process_tree_sample_count": 3,
+                "wall_seconds": 2.727134620770812
+              },
+              "threads_per_worker": 1,
+              "vram_mib": 24564.0,
+              "workers": 3
+            },
+            "run_id": "01a27a03-a708-7289-84c2-05518418fa97",
+            "source_dirty": false,
+            "source_manifest_sha256": "09cc640835cb1b24615f942dd6994d7e848bbb86027c0d8ba409f779ebcf3ab4",
+            "trials": {
+              "3": {
+                "accepted": 1631,
+                "attempts_verified": 2853,
+                "objective_improved": 1631,
+                "triggered": 1717
+              },
+              "5": {
+                "accepted": 4284,
+                "attempts_verified": 4311,
+                "objective_improved": 4311,
+                "triggered": 4311
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "errors": [],
+          "initial": {
+            "binary_changed": 0,
+            "candidates": 14526,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          },
+          "refined": {
+            "binary_changed": 0,
+            "candidates": 14526,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          }
+        },
+        "lm": {
+          "after": {
+            "commit": "17f1517afbf070f4887994ed90b7cb9c177f1f2e",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a14-7d22-7937-b518-f187549f0318",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 1.5578406951017252,
+              "cpu_pct": 38.94601737754312,
+              "cpu_s": 14.368424000000001,
+              "cpus": 4,
+              "elapsed_s": 9.223294811323285,
+              "fit_s": 6.160937337204814,
+              "gpu_avg_pct": 46.486486486486484,
+              "gpu_model": "NVIDIA GeForce RTX 4090",
+              "gpu_peak_pct": 86.0,
+              "gpu_sample_ms": 250,
+              "gpu_samples": 37,
+              "gpus_used": 1,
+              "initial": {
+                "cpu_seconds": 8.491994395,
+                "process_tree_mean_pss_bytes": 1223818442.8028693,
+                "process_tree_peak_processes": 5,
+                "process_tree_peak_pss_bytes": 1390175232,
+                "process_tree_peak_rss_bytes": 1536253952,
+                "process_tree_peak_threads": 14,
+                "process_tree_pss_sampled_seconds": 6.158612249419093,
+                "process_tree_sample_count": 7,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 6.158897213637829
+              },
+              "peak_ram_mib": 1486.96484375,
+              "peak_threads": 14,
+              "peak_vram_mib": 996.0,
+              "processes": 5,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 2.102321183308959,
+              "refined": {
+                "cpu_seconds": 4.7864103390000015,
+                "process_tree_mean_pss_bytes": 1397361547.9883273,
+                "process_tree_peak_processes": 5,
+                "process_tree_peak_pss_bytes": 1412861952,
+                "process_tree_peak_rss_bytes": 1559195648,
+                "process_tree_peak_threads": 13,
+                "process_tree_pss_sampled_seconds": 2.0631028059870005,
+                "process_tree_sample_count": 3,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 2.063325461000204
+              },
+              "threads_per_worker": 1,
+              "vram_mib": 24564.0,
+              "workers": 3
+            },
+            "run_id": "01a27a15-79c5-72e5-bf94-89c7cb45a637",
+            "source_dirty": false,
+            "source_manifest_sha256": "fb888a4a3ba9ce5bf47b9aff7073a1946f0df7a242225ade5f335d58fc9b9176",
+            "trials": {
+              "3": {
+                "accepted": 7,
+                "attempts_verified": 181,
+                "objective_improved": 7,
+                "triggered": 174
+              },
+              "5": {
+                "accepted": 197,
+                "attempts_verified": 231,
+                "objective_improved": 231,
+                "triggered": 231
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "archives": {
+            "initial": {
+              "arrays": 79,
+              "bytes": {
+                "after": 11667990,
+                "before": 11667990
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "57f7dcfc2526dd4b7b67ffe0c7217e8cd760f79e1198a19f599a6dc000e4f07a",
+                "before": "57f7dcfc2526dd4b7b67ffe0c7217e8cd760f79e1198a19f599a6dc000e4f07a",
+                "historical": "57f7dcfc2526dd4b7b67ffe0c7217e8cd760f79e1198a19f599a6dc000e4f07a"
+              }
+            },
+            "refined": {
+              "arrays": 92,
+              "bytes": {
+                "after": 11915009,
+                "before": 11915009
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "7f8799e9afdddf7ab5b03ae3ae79de25d49dadfa20719becbf42652cc3b178ad",
+                "before": "7f8799e9afdddf7ab5b03ae3ae79de25d49dadfa20719becbf42652cc3b178ad",
+                "historical": "7f8799e9afdddf7ab5b03ae3ae79de25d49dadfa20719becbf42652cc3b178ad"
+              }
+            },
+            "trials": {
+              "arrays": 95,
+              "bytes": {
+                "after": 929176,
+                "before": 929176
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "c09556d0f6f53ad64909bfe068e1c2746c7fd8e7cebfb081b5bd24220f2719b3",
+                "before": "c09556d0f6f53ad64909bfe068e1c2746c7fd8e7cebfb081b5bd24220f2719b3",
+                "historical": "c09556d0f6f53ad64909bfe068e1c2746c7fd8e7cebfb081b5bd24220f2719b3"
+              }
+            }
+          },
+          "before": {
+            "commit": "0849264a6784b19b8b31eeb7aa5806877302e6f8",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a02-4666-739f-94c5-7c1c9372d03d",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 1.6341537840584088,
+              "cpu_pct": 40.853844601460224,
+              "cpu_s": 15.350473,
+              "cpus": 4,
+              "elapsed_s": 9.393530247732997,
+              "fit_s": 6.0733303390443325,
+              "gpu_avg_pct": 38.421052631578945,
+              "gpu_model": "NVIDIA GeForce RTX 4090",
+              "gpu_peak_pct": 84.0,
+              "gpu_sample_ms": 250,
+              "gpu_samples": 38,
+              "gpus_used": 1,
+              "initial": {
+                "cpu_seconds": 8.716483,
+                "process_tree_peak_pss_bytes": 1362352128,
+                "process_tree_peak_rss_bytes": 1510817792,
+                "process_tree_sample_count": 7,
+                "wall_seconds": 6.071182711049914
+              },
+              "peak_ram_mib": 1450.4453125,
+              "peak_threads": 13,
+              "peak_vram_mib": 996.0,
+              "processes": 5,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 2.4269862715154886,
+              "refined": {
+                "cpu_seconds": 5.739865999999999,
+                "process_tree_peak_pss_bytes": 1377644544,
+                "process_tree_peak_rss_bytes": 1522884608,
+                "process_tree_sample_count": 3,
+                "wall_seconds": 2.4215929731726646
+              },
+              "threads_per_worker": 1,
+              "vram_mib": 24564.0,
+              "workers": 3
+            },
+            "run_id": "01a27a03-4eb7-7138-a2f3-0106e899f8da",
+            "source_dirty": false,
+            "source_manifest_sha256": "09cc640835cb1b24615f942dd6994d7e848bbb86027c0d8ba409f779ebcf3ab4",
+            "trials": {
+              "3": {
+                "accepted": 7,
+                "attempts_verified": 181,
+                "objective_improved": 7,
+                "triggered": 174
+              },
+              "5": {
+                "accepted": 197,
+                "attempts_verified": 231,
+                "objective_improved": 231,
+                "triggered": 231
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "errors": [],
+          "initial": {
+            "binary_changed": 0,
+            "candidates": 14526,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          },
+          "refined": {
+            "binary_changed": 0,
+            "candidates": 14526,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          }
+        },
+        "trf": {
+          "after": {
+            "commit": "17f1517afbf070f4887994ed90b7cb9c177f1f2e",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a14-7d22-7937-b518-f187549f0318",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 1.8314010866220052,
+              "cpu_pct": 45.78502716555013,
+              "cpu_s": 10.772489,
+              "cpus": 4,
+              "elapsed_s": 5.88210254907608,
+              "fit_s": 3.134099354967475,
+              "gpu_avg_pct": 10.708333333333334,
+              "gpu_model": "NVIDIA GeForce RTX 4090",
+              "gpu_peak_pct": 74.0,
+              "gpu_sample_ms": 250,
+              "gpu_samples": 24,
+              "gpus_used": 1,
+              "initial": {
+                "cpu_seconds": 5.225341925,
+                "process_tree_mean_pss_bytes": 719512579.4342674,
+                "process_tree_peak_processes": 5,
+                "process_tree_peak_pss_bytes": 997598208,
+                "process_tree_peak_rss_bytes": 1145241600,
+                "process_tree_peak_threads": 14,
+                "process_tree_pss_sampled_seconds": 3.1320868879556656,
+                "process_tree_sample_count": 4,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 3.132309613749385
+              },
+              "peak_ram_mib": 1108.58984375,
+              "peak_threads": 14,
+              "peak_vram_mib": 424.0,
+              "processes": 5,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 1.799722058698535,
+              "refined": {
+                "cpu_seconds": 4.464173092000001,
+                "process_tree_mean_pss_bytes": 1003128923.0943455,
+                "process_tree_peak_processes": 5,
+                "process_tree_peak_pss_bytes": 1008517120,
+                "process_tree_peak_rss_bytes": 1157259264,
+                "process_tree_peak_threads": 13,
+                "process_tree_pss_sampled_seconds": 1.7719130832701921,
+                "process_tree_sample_count": 2,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 1.7721351590007544
+              },
+              "threads_per_worker": 1,
+              "vram_mib": 24564.0,
+              "workers": 3
+            },
+            "run_id": "01a27a15-621c-7029-9790-0443f97b7c94",
+            "source_dirty": false,
+            "source_manifest_sha256": "fb888a4a3ba9ce5bf47b9aff7073a1946f0df7a242225ade5f335d58fc9b9176",
+            "trials": {
+              "3": {
+                "accepted": 66,
+                "attempts_verified": 284,
+                "objective_improved": 66,
+                "triggered": 233
+              },
+              "5": {
+                "accepted": 525,
+                "attempts_verified": 550,
+                "objective_improved": 550,
+                "triggered": 550
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "archives": {
+            "initial": {
+              "arrays": 79,
+              "bytes": {
+                "after": 11491421,
+                "before": 11491421
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "539c699ba707d9f8b31b6b1f80ce34629ea590b6a3a4abc1fabac80ae57417f7",
+                "before": "539c699ba707d9f8b31b6b1f80ce34629ea590b6a3a4abc1fabac80ae57417f7",
+                "historical": "539c699ba707d9f8b31b6b1f80ce34629ea590b6a3a4abc1fabac80ae57417f7"
+              }
+            },
+            "refined": {
+              "arrays": 92,
+              "bytes": {
+                "after": 11813513,
+                "before": 11813513
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "55c626bbaa6e9947c30067fb8a5cc8290e9eb6664d69b49a57a7343c30b93d8e",
+                "before": "55c626bbaa6e9947c30067fb8a5cc8290e9eb6664d69b49a57a7343c30b93d8e",
+                "historical": "55c626bbaa6e9947c30067fb8a5cc8290e9eb6664d69b49a57a7343c30b93d8e"
+              }
+            },
+            "trials": {
+              "arrays": 95,
+              "bytes": {
+                "after": 1146517,
+                "before": 1146517
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "eaabe437881fc0cbf66604cbb2283eff38518eed91a8a77704f9f309744f818b",
+                "before": "eaabe437881fc0cbf66604cbb2283eff38518eed91a8a77704f9f309744f818b",
+                "historical": "eaabe437881fc0cbf66604cbb2283eff38518eed91a8a77704f9f309744f818b"
+              }
+            }
+          },
+          "before": {
+            "commit": "0849264a6784b19b8b31eeb7aa5806877302e6f8",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a02-4666-739f-94c5-7c1c9372d03d",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 1.8999044877574818,
+              "cpu_pct": 47.497612193937044,
+              "cpu_s": 11.782888,
+              "cpus": 4,
+              "elapsed_s": 6.201831763610244,
+              "fit_s": 3.1379322465509176,
+              "gpu_avg_pct": 15.04,
+              "gpu_model": "NVIDIA GeForce RTX 4090",
+              "gpu_peak_pct": 73.0,
+              "gpu_sample_ms": 250,
+              "gpu_samples": 25,
+              "gpus_used": 1,
+              "initial": {
+                "cpu_seconds": 5.398269999999999,
+                "process_tree_peak_pss_bytes": 972833792,
+                "process_tree_peak_rss_bytes": 1117265920,
+                "process_tree_sample_count": 4,
+                "wall_seconds": 3.136030437424779
+              },
+              "peak_ram_mib": 1094.51171875,
+              "peak_threads": 13,
+              "peak_vram_mib": 424.0,
+              "processes": 5,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 2.1863670740276575,
+              "refined": {
+                "cpu_seconds": 5.506310999999999,
+                "process_tree_peak_pss_bytes": 992431104,
+                "process_tree_peak_rss_bytes": 1136304128,
+                "process_tree_sample_count": 3,
+                "wall_seconds": 2.1809101924300194
+              },
+              "threads_per_worker": 1,
+              "vram_mib": 24564.0,
+              "workers": 3
+            },
+            "run_id": "01a27a03-35fd-7324-b0b9-0a23f6db015f",
+            "source_dirty": false,
+            "source_manifest_sha256": "09cc640835cb1b24615f942dd6994d7e848bbb86027c0d8ba409f779ebcf3ab4",
+            "trials": {
+              "3": {
+                "accepted": 66,
+                "attempts_verified": 284,
+                "objective_improved": 66,
+                "triggered": 233
+              },
+              "5": {
+                "accepted": 525,
+                "attempts_verified": 550,
+                "objective_improved": 550,
+                "triggered": 550
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "errors": [],
+          "initial": {
+            "binary_changed": 0,
+            "candidates": 14526,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          },
+          "refined": {
+            "binary_changed": 0,
+            "candidates": 14526,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          }
+        },
+        "varpro": {
+          "after": {
+            "commit": "17f1517afbf070f4887994ed90b7cb9c177f1f2e",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a14-7d22-7937-b518-f187549f0318",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 1.4103204299839396,
+              "cpu_pct": 35.25801074959849,
+              "cpu_s": 17.711979,
+              "cpus": 4,
+              "elapsed_s": 12.558833172544837,
+              "fit_s": 9.49622561596334,
+              "gpu_avg_pct": 51.90196078431372,
+              "gpu_model": "NVIDIA GeForce RTX 4090",
+              "gpu_peak_pct": 95.0,
+              "gpu_sample_ms": 250,
+              "gpu_samples": 51,
+              "gpus_used": 1,
+              "initial": {
+                "cpu_seconds": 11.822967808,
+                "process_tree_mean_pss_bytes": 1304346803.8539977,
+                "process_tree_peak_processes": 5,
+                "process_tree_peak_pss_bytes": 1436233728,
+                "process_tree_peak_rss_bytes": 1582444544,
+                "process_tree_peak_threads": 14,
+                "process_tree_pss_sampled_seconds": 9.494164125993848,
+                "process_tree_sample_count": 10,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 9.494330365210772
+              },
+              "peak_ram_mib": 1525.75390625,
+              "peak_threads": 14,
+              "peak_vram_mib": 1436.0,
+              "processes": 5,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 2.1068190094083548,
+              "refined": {
+                "cpu_seconds": 4.816317612999999,
+                "process_tree_mean_pss_bytes": 1437199058.1133997,
+                "process_tree_peak_processes": 5,
+                "process_tree_peak_pss_bytes": 1452884992,
+                "process_tree_peak_rss_bytes": 1599868928,
+                "process_tree_peak_threads": 13,
+                "process_tree_pss_sampled_seconds": 2.0656750723719597,
+                "process_tree_sample_count": 3,
+                "process_tree_sample_interval_seconds": 1.0,
+                "wall_seconds": 2.0658972449600697
+              },
+              "threads_per_worker": 1,
+              "vram_mib": 24564.0,
+              "workers": 3
+            },
+            "run_id": "01a27a15-9e18-7567-a10e-a64d83a145ea",
+            "source_dirty": false,
+            "source_manifest_sha256": "fb888a4a3ba9ce5bf47b9aff7073a1946f0df7a242225ade5f335d58fc9b9176",
+            "trials": {
+              "3": {
+                "accepted": 7,
+                "attempts_verified": 182,
+                "objective_improved": 7,
+                "triggered": 175
+              },
+              "5": {
+                "accepted": 255,
+                "attempts_verified": 295,
+                "objective_improved": 295,
+                "triggered": 295
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "archives": {
+            "initial": {
+              "arrays": 79,
+              "bytes": {
+                "after": 11398335,
+                "before": 11398335
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "eb3a21d6f9b6b8cf12123412d0d42d752bf85d5076f03cdd8a78c21e1f927895",
+                "before": "eb3a21d6f9b6b8cf12123412d0d42d752bf85d5076f03cdd8a78c21e1f927895",
+                "historical": "eb3a21d6f9b6b8cf12123412d0d42d752bf85d5076f03cdd8a78c21e1f927895"
+              }
+            },
+            "refined": {
+              "arrays": 92,
+              "bytes": {
+                "after": 11657103,
+                "before": 11657103
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "83cb98db0df19f118733f474e78799f409f03bad4b4d73a74f62ffece5dc3745",
+                "before": "83cb98db0df19f118733f474e78799f409f03bad4b4d73a74f62ffece5dc3745",
+                "historical": "83cb98db0df19f118733f474e78799f409f03bad4b4d73a74f62ffece5dc3745"
+              }
+            },
+            "trials": {
+              "arrays": 95,
+              "bytes": {
+                "after": 963546,
+                "before": 963546
+              },
+              "drift": [],
+              "exact": true,
+              "sha256": {
+                "after": "ad437c1593f0fc50aca5e07ad194cc16431655bab9492194d646c5a104b7b8be",
+                "before": "ad437c1593f0fc50aca5e07ad194cc16431655bab9492194d646c5a104b7b8be",
+                "historical": "ad437c1593f0fc50aca5e07ad194cc16431655bab9492194d646c5a104b7b8be"
+              }
+            }
+          },
+          "before": {
+            "commit": "0849264a6784b19b8b31eeb7aa5806877302e6f8",
+            "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+            "job_id": "01a27a02-4666-739f-94c5-7c1c9372d03d",
+            "policy_sha256": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+            "resources": {
+              "avg_cpus": 1.4585025832451388,
+              "cpu_pct": 36.46256458112847,
+              "cpu_s": 18.687126,
+              "cpus": 4,
+              "elapsed_s": 12.812542270869017,
+              "fit_s": 9.44456771761179,
+              "gpu_avg_pct": 48.73076923076923,
+              "gpu_model": "NVIDIA GeForce RTX 4090",
+              "gpu_peak_pct": 100.0,
+              "gpu_sample_ms": 250,
+              "gpu_samples": 52,
+              "gpus_used": 1,
+              "initial": {
+                "cpu_seconds": 12.007217,
+                "process_tree_peak_pss_bytes": 1427221504,
+                "process_tree_peak_rss_bytes": 1584177152,
+                "process_tree_sample_count": 10,
+                "wall_seconds": 9.442493963986635
+              },
+              "peak_ram_mib": 1514.8515625,
+              "peak_threads": 13,
+              "peak_vram_mib": 1436.0,
+              "processes": 5,
+              "ram_metric": "process_tree_rss_sum",
+              "ram_sample_ms": 1000,
+              "refine_s": 2.461175423115492,
+              "refined": {
+                "cpu_seconds": 5.782644999999999,
+                "process_tree_peak_pss_bytes": 1441945600,
+                "process_tree_peak_rss_bytes": 1587085312,
+                "process_tree_sample_count": 3,
+                "wall_seconds": 2.4557900596410036
+              },
+              "threads_per_worker": 1,
+              "vram_mib": 24564.0,
+              "workers": 3
+            },
+            "run_id": "01a27a03-7417-7c7a-afa6-0d3fa57446c2",
+            "source_dirty": false,
+            "source_manifest_sha256": "09cc640835cb1b24615f942dd6994d7e848bbb86027c0d8ba409f779ebcf3ab4",
+            "trials": {
+              "3": {
+                "accepted": 7,
+                "attempts_verified": 182,
+                "objective_improved": 7,
+                "triggered": 175
+              },
+              "5": {
+                "accepted": 255,
+                "attempts_verified": 295,
+                "objective_improved": 295,
+                "triggered": 295
+              }
+            },
+            "unavailable": {
+              "initial": 0,
+              "refined": 0
+            }
+          },
+          "errors": [],
+          "initial": {
+            "binary_changed": 0,
+            "candidates": 14526,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          },
+          "refined": {
+            "binary_changed": 0,
+            "candidates": 14526,
+            "changed": {
+              "bic": 0,
+              "final": 0,
+              "initial": 0
+            },
+            "selected_scores_changed": {
+              "reduced_chi2": 0,
+              "unweighted_sse": 0,
+              "weighted_sse": 0
+            },
+            "unclassified": 0
+          }
+        }
+      },
+      "prepared": {
+        "artifact_sha256": {
+          "all_hist.npz": "2556de18b97bc0be3935169b8759a9d2b98bf099dc311ed8f429622cd0e6a252",
+          "hist.npz": "82cfabb6dd03e04ff2c6fd2d8a4d79cb60d1b3736df8153f23c9c46a3c43ef8f",
+          "screen.npz": "1498d791fd6507667de33d8486df99a75acc723b462b6a3ed5d7de9b0084a24d"
+        },
+        "candidate_count": 14526,
+        "ordered_frame_manifest_sha256": "f45550e53020049f02b3eafd70e1e3d310fa92ac7de5a7580ccd722b660d43cd",
+        "origin": [
+          256,
+          256
+        ],
+        "prepared_metadata_sha256": "aafb17ccfd90c35e0a6c8da703b590dd744f0bc39c673dcb51c94e7b9385ec89",
+        "raw_sha256": "6740bf6f911f682daed1c4c9203ae5bbf291118f8f94e1b84b21f18b442c02e3",
+        "shape": [
+          10000,
+          256,
+          256
+        ],
+        "source_metadata_sha256": "f2c174d8bd26e8c0b882da5f7842fca5308fa68090c9b92ddbd0f74ff19890d2"
+      }
+    }
+  },
+  "commit": "17f1517afbf070f4887994ed90b7cb9c177f1f2e",
+  "errors": [],
+  "exact_archives": 36,
+  "expected_archives": 36,
+  "expected_pairs": 12,
+  "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+  "historical_matches": {
+    "after": 36,
+    "before": 36
+  },
+  "job_id": "01a27a20-de4a-7081-b779-4d05adf2e630",
+  "passed": true,
+  "revisions": {
+    "after": [
+      "17f1517afbf070f4887994ed90b7cb9c177f1f2e"
+    ],
+    "before": [
+      "0849264a6784b19b8b31eeb7aa5806877302e6f8"
+    ]
+  },
+  "run_id": "01a27a20-e086-7696-9d6e-f50f14556a8e",
+  "schema": 1,
+  "source_dirty": false,
+  "verified_pairs": 12
+}

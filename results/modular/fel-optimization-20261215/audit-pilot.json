@@ -1,0 +1,28 @@
+{
+  "comparisons": {
+    "c4-map": {
+      "archives": 3,
+      "arrays": 21,
+      "bitwise_equal": true,
+      "exact_archives": 3,
+      "input_equal": true,
+      "input_metadata_equal": true,
+      "manifest_sha256": "80f6dcac9dab4ef50147f0e220525d6ac86d7145229d3eb0f379f55d7a4d259e",
+      "scientific_equal": true,
+      "settings_equal": true
+    }
+  },
+  "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+  "inventories": {
+    "pilot": {
+      "arrays": 266,
+      "bytes": 25697847,
+      "files": 12,
+      "issues": 0,
+      "manifest_sha256": "5d063b5c19a3cf283db14eb7f614f82871a96a2a4c3fd978d2646f9c99fc7cd1"
+    }
+  },
+  "job_id": "01a27a1f-0790-7799-9d17-b590090ec877",
+  "passed": true,
+  "run_id": "01a27a1f-094d-79bd-aaa0-0eb0620e0466"
+}
