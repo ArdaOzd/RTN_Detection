@@ -11,6 +11,7 @@ import sys
 import time
 
 from codes.modular.cluster import Config, allocation
+from rtn.process_usage import gpu_monitor_device
 from rtn.processing import public_ids, read, validate_row, write
 from rtn.runtime import configure_native_environment
 from rtn.tracking import link, spool
@@ -35,15 +36,7 @@ def check_input(reference, camera):
 
 
 def monitor_gpu(path):
-    # Avoid attributing other users' activity to this job on multi-GPU nodes.
-    ids = os.environ.get("SLURM_STEP_GPUS") or os.environ.get("SLURM_JOB_GPUS")
-    if not ids:
-        devices = subprocess.check_output(
-            ["nvidia-smi", "--query-gpu=index", "--format=csv,noheader,nounits"], text=True
-        ).splitlines()
-        if len(devices) != 1:
-            raise RuntimeError("Cannot identify a unique allocated GPU for sampling")
-        ids = devices[0].strip()
+    ids = gpu_monitor_device()
     with path.open("x") as stream:
         return subprocess.Popen(["nvidia-smi", "--id", ids, "--loop-ms=250",
                                  "--query-gpu=" + GPU_FIELDS, "--format=csv,noheader,nounits"],

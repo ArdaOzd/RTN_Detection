@@ -134,7 +134,17 @@ def _gpu_device():
     if os.environ.get("SLURM_JOB_ID"):
         gpu = os.environ.get("SLURM_STEP_GPUS") or os.environ.get("SLURM_JOB_GPUS")
         if gpu:
-            return gpu if re.fullmatch(rf"[0-9]+|{_GPU_UUID}", gpu) else None
+            if not re.fullmatch(rf"[0-9]+|{_GPU_UUID}", gpu):
+                return None
+            # Slurm reports a node-wide ID. On a device-isolated node the
+            # management tool can renumber the sole accessible card to zero.
+            if gpu.isdigit() and (visible is not None or os.getenv("SLURM_GPUS_ON_NODE") == "1"):
+                device = _smi("--query-gpu=index")
+                if re.fullmatch(r"[0-9]+", device):
+                    return device
+                if device and gpu not in device.splitlines():
+                    return None
+            return gpu
         grant = os.environ.get("SLURM_GPUS_ON_NODE")
     elif os.environ.get("PBS_JOBID"):
         grant = os.environ.get("PBS_NGPUS")
@@ -148,6 +158,14 @@ def _gpu_device():
     if re.fullmatch(r"[0-9]+", device) and visible in (None, "0", device):
         return device
     return None
+
+
+def gpu_monitor_device():
+    """Require one identifiable GPU for a benchmark trace."""
+    device = _gpu_device()
+    if device is None:
+        raise RuntimeError("Cannot identify a unique allocated GPU for sampling")
+    return device
 
 
 def _number(value):

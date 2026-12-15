@@ -52,6 +52,10 @@ class ProcessUsageTests(unittest.TestCase):
     def test_gpu_probe_requires_a_unique_physical_device(self):
         test_cases = (
             ({"SLURM_JOB_ID": "1", "SLURM_JOB_GPUS": "3"}, None, "3"),
+            ({"SLURM_JOB_ID": "1", "SLURM_JOB_GPUS": "3", "CUDA_VISIBLE_DEVICES": "0"}, "0", "0"),
+            ({"SLURM_JOB_ID": "1", "SLURM_JOB_GPUS": "3", "SLURM_GPUS_ON_NODE": "1"}, "0", "0"),
+            ({"SLURM_JOB_ID": "1", "SLURM_JOB_GPUS": "3", "CUDA_VISIBLE_DEVICES": "0"}, "0\n3", "3"),
+            ({"SLURM_JOB_ID": "1", "SLURM_JOB_GPUS": "3", "CUDA_VISIBLE_DEVICES": "0"}, "0\n1", None),
             ({"SLURM_JOB_ID": "1", "SLURM_JOB_GPUS": "0,1"}, None, None),
             ({"PBS_JOBID": "1", "PBS_NGPUS": "1", "CUDA_VISIBLE_DEVICES": "0"}, "3", "3"),
             ({"PBS_JOBID": "1", "PBS_NGPUS": "1", "CUDA_VISIBLE_DEVICES": "0"}, "0\n1", None),
@@ -68,6 +72,11 @@ class ProcessUsageTests(unittest.TestCase):
                         probe.assert_not_called()
                     else:
                         probe.assert_called_once_with("--query-gpu=index")
+
+    def test_benchmark_rejects_an_ambiguous_gpu(self):
+        with patch.dict(os.environ, {"SLURM_JOB_ID": "1", "SLURM_JOB_GPUS": "0,1"}, clear=True):
+            with self.assertRaises(RuntimeError):
+                metrics.gpu_monitor_device()
 
     def test_gpu_sample_omits_unsupported_values_and_handles_missing_tool(self):
         with patch.object(metrics, "_smi", return_value="NVIDIA RTX 4090, [N/A], 400, 24564"):
