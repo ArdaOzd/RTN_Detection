@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -11,7 +12,10 @@ from typing import Protocol
 
 import numpy as np
 
+from rtn.runtime import single_native_thread
+
 from .anderson_darling import DEFAULT_DITHER_SEED, DitheredAD
+from .cluster import active_scheduler, allocation, cpu_capacity
 from .npy import npy_layout, open_frames
 from .stage_resources import Resources
 
@@ -111,21 +115,45 @@ def pack_histograms(left_center, counts):
     return dict(left_center=np.asarray(left_center, dtype=np.float64), offsets=offsets, counts=packed)
 
 
+def _block_ranges(n_pixels, block_pixels, workers, classifier):
+    """Partition whole blocks so each worker can use a single consecutive RNG stream."""
+    starts = range(0, n_pixels, block_pixels)
+    if workers == 1 or len(starts) == 1 or type(classifier) is not DitheredAD or classifier.dither_seed is None:
+        return [starts]
+    capacity = allocation() if active_scheduler() else cpu_capacity()
+    count = min(workers, len(starts), capacity)
+    return [starts[i * len(starts) // count:(i + 1) * len(starts) // count] for i in range(count)]
+
+
+def _run_ranges(operation, ranges):
+    """The calling thread processes the first range and shares only disjoint output slices."""
+    if len(ranges) == 1:
+        return [operation(ranges[0])]
+    with single_native_thread(), ThreadPoolExecutor(max_workers=len(ranges) - 1) as pool:
+        pending = [pool.submit(operation, part) for part in ranges[1:]]
+        first = operation(ranges[0])
+        return [first, *(future.result() for future in pending)]
+
+
 def prepare(raw, sensor, out, *, frame_manifest=None, source_metadata=None, dither_seed=DEFAULT_DITHER_SEED,
             split_seed=20261211, clip_scale="pixel", block_pixels=256, force_all=False,
             allow_nonpaper=False, classifier: Classifier | None = None, origin_yx=None, record_paths=True,
-            raw_layout="auto"):
+            raw_layout="auto", workers=1):
     """Prepare a tile and retain reconstructable traces and grids.
 
     When supplying a classifier, configure its seed on the classifier itself.
     An explicit origin identifies the tile's top-left pixel in full-sensor coordinates.
     Set record_paths=False to keep input digests without recording input locations.
+    Workers include the caller. Only seeded, built-in AD screening can split its stream.
+    Each worker holds one block at a time and reads the same read-only stack.
     """
     raw, out = Path(raw), Path(out)
     frame_manifest = Path(frame_manifest) if frame_manifest is not None else None
     source_metadata = Path(source_metadata) if source_metadata is not None else None
     if sensor not in PAPER_TILES or clip_scale not in {"pixel", "tile"} or block_pixels < 1:
         raise ValueError("Choose a supported sensor and clip scale and a positive block size")
+    if type(workers) is not int or workers < 1:
+        raise ValueError("Preparation workers must be a positive integer")
     if classifier is None:
         classifier = DitheredAD(dither_seed=dither_seed)
     elif dither_seed != DEFAULT_DITHER_SEED:
@@ -189,76 +217,90 @@ def prepare(raw, sensor, out, *, frame_manifest=None, source_metadata=None, dith
         classifier_score = stats[score_key]
         median = stats["median"]
         rms = stats["rms"]
-        times = {}
+        ranges = _block_ranges(n_pixels, block_pixels, workers, classifier)
         # A global historical C4 width requires a separate statistics pass.
         tile_width = None
         if clip_scale == "tile":
-            for start in range(0, n_pixels, block_pixels):
-                section = slice(start, start + block_pixels)
-                block = np.ascontiguousarray(traces[section], dtype=np.float64)
-                rms[section] = block.std(axis=1, ddof=1)
+            def compute_rms(starts):
+                for start in starts:
+                    section = slice(start, start + block_pixels)
+                    block = np.ascontiguousarray(traces[section], dtype=np.float64)
+                    rms[section] = block.std(axis=1, ddof=1)
+
+            _run_ranges(compute_rms, ranges)
             finite_rms = rms[np.isfinite(rms)]
             if not len(finite_rms):
                 raise ValueError("The tile contains no finite pixel variance")
             tile_width = CLIP_MULTIPLIER * np.median(finite_rms)
             usage.mark("tile_scale")
 
-        all_counts, candidate_counts, test_counts = [], [], []
-        all_left, candidate_left = [], []
+        all_left = np.empty(n_pixels, dtype=np.float64)
+        all_counts = [None] * n_pixels
+        tests = [None] * n_pixels
         screen_mask = np.zeros(n_pixels, dtype=bool)
         candidate_mask = np.zeros(n_pixels, dtype=bool)
-        for start in range(0, n_pixels, block_pixels):
-            t = perf_counter()
-            section = slice(start, start + block_pixels)
-            block = np.array(traces[section], dtype=np.float64, order="C", copy=True)
-            valid = np.isfinite(block).all(axis=1)
-            validity[section] = valid
-            median[section] = np.median(block, axis=1)
-            if tile_width is None:
-                rms[section] = block.std(axis=1, ddof=1)
-                width_adu = CLIP_MULTIPLIER * rms[section, None]
-            else:
-                width_adu = tile_width
-            block -= median[section, None]
-            outside = np.abs(block) > width_adu
-            clip_count[section] = outside.sum(axis=1)
-            block[outside] = 0.0
-            stats["centered_rms"][section] = block.std(axis=1)
-            stats["centered_median"][section] = np.median(block, axis=1)
-            times["clip_center"] = times.get("clip_center", 0.0) + perf_counter() - t
 
-            t = perf_counter()
-            block.flags.writeable = False
-            valid.flags.writeable = False
-            score, proposed = screening.classify(block, valid)
-            if np.shape(score) != valid.shape or np.shape(proposed) != valid.shape:
-                raise ValueError("The classifier must return one score and one selection per trace")
-            classifier_score[section] = np.where(valid, score, np.nan)
-            screened = valid & np.asarray(proposed, dtype=bool)
-            selected = valid if force_all else screened
-            screen_mask[section] = screened
-            candidate_mask[section] = selected
-            times[screen_component] = times.get(screen_component, 0.0) + perf_counter() - t
-
-            t = perf_counter()
-            for row, finite, candidate in zip(block, valid, selected, strict=True):
-                if finite:
-                    left, counts, test = make_histogram(row, frame_test if candidate else None)
+        def screen_and_bin(starts):
+            run = screening if starts.start == 0 else classifier.start(n_frames, first_pixel=starts.start)
+            times = {}
+            for start in starts:
+                t = perf_counter()
+                section = slice(start, start + block_pixels)
+                block = np.array(traces[section], dtype=np.float64, order="C", copy=True)
+                valid = np.isfinite(block).all(axis=1)
+                validity[section] = valid
+                median[section] = np.median(block, axis=1)
+                if tile_width is None:
+                    rms[section] = block.std(axis=1, ddof=1)
+                    width_adu = CLIP_MULTIPLIER * rms[section, None]
                 else:
-                    left, counts, test = np.nan, np.empty(0, dtype=np.uint32), None
-                all_left.append(left)
-                all_counts.append(counts)
-                if candidate:
-                    candidate_left.append(left)
-                    candidate_counts.append(counts)
-                    test_counts.append(test)
-            times["histogram"] = times.get("histogram", 0.0) + perf_counter() - t
+                    width_adu = tile_width
+                block -= median[section, None]
+                outside = np.abs(block) > width_adu
+                clip_count[section] = outside.sum(axis=1)
+                block[outside] = 0.0
+                stats["centered_rms"][section] = block.std(axis=1)
+                stats["centered_median"][section] = np.median(block, axis=1)
+                times["clip_center"] = times.get("clip_center", 0.0) + perf_counter() - t
+
+                t = perf_counter()
+                block.flags.writeable = False
+                valid.flags.writeable = False
+                score, proposed = run.classify(block, valid)
+                if np.shape(score) != valid.shape or np.shape(proposed) != valid.shape:
+                    raise ValueError("The classifier must return one score and one selection per trace")
+                classifier_score[section] = np.where(valid, score, np.nan)
+                screened = valid & np.asarray(proposed, dtype=bool)
+                selected = valid if force_all else screened
+                screen_mask[section] = screened
+                candidate_mask[section] = selected
+                times[screen_component] = times.get(screen_component, 0.0) + perf_counter() - t
+
+                t = perf_counter()
+                for pixel, row in enumerate(block, start):
+                    if validity[pixel]:
+                        holdout = frame_test if candidate_mask[pixel] else None
+                        all_left[pixel], all_counts[pixel], tests[pixel] = make_histogram(row, holdout)
+                    else:
+                        all_left[pixel] = np.nan
+                        all_counts[pixel] = np.empty(0, dtype=np.uint32)
+                times["histogram"] = times.get("histogram", 0.0) + perf_counter() - t
+            return times
+
+        worker_times = _run_ranges(screen_and_bin, ranges)
         usage.mark("screen_and_bin")
+        times = worker_times[0]
+        if len(ranges) > 1:
+            # The component intervals overlap across threads. Report their shared wall time once.
+            times = {"parallel_screen_and_bin": usage.stages["screen_and_bin"]["wall_seconds"]}
 
         coords = np.argwhere(candidate_mask.reshape(height, width)).astype(np.int32)
         pixel_rng = np.random.Generator(np.random.PCG64(split_seed))
         pixels_heldout = pixel_rng.random((height, width)) < 0.20
-        hist = pack_histograms(candidate_left, candidate_counts)
+        selected = np.flatnonzero(candidate_mask)
+        candidate_counts = [all_counts[i] for i in selected]
+        test_counts = [tests[i] for i in selected]
+        hist = pack_histograms(all_left[candidate_mask], candidate_counts)
         hist["test_counts"] = np.concatenate(test_counts) if test_counts else np.empty(0, dtype=np.uint32)
         hist["train_counts"] = hist["counts"] - hist["test_counts"]
         save_npz(out / "hist.npz", hist)
@@ -329,5 +371,9 @@ def prepare(raw, sensor, out, *, frame_manifest=None, source_metadata=None, dith
             "component_wall_seconds": times,
             "resources": usage.summary(),
         }
+        if workers > 1:
+            meta["workers"] = len(ranges)
+            meta["requested_workers"] = workers
+            meta["component_worker_seconds"] = worker_times
         save_json(metadata_path, meta)
     return meta

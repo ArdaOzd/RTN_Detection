@@ -19,20 +19,26 @@ class DitheredAD:
     dither_seed: int | None = DEFAULT_DITHER_SEED
     significance_level: float = 1.0
 
-    def start(self, n_frames: int) -> "_DitheredADRun":
+    def start(self, n_frames: int, *, first_pixel: int = 0) -> "_DitheredADRun":
+        """Start at a row-major pixel offset in the tile's dither stream."""
         if n_frames < 2:
             raise ValueError("Anderson–Darling screening requires at least two samples")
+        if first_pixel < 0:
+            raise ValueError("The first pixel must be nonnegative")
         levels = np.flatnonzero(SIGNIFICANCE_LEVELS == self.significance_level)
         if not len(levels):
             raise ValueError("Choose a normal AD significance level of 15, 10, 5, 2.5, or 1 percent")
-        return _DitheredADRun(self, int(levels[0]))
+        return _DitheredADRun(self, int(levels[0]), first_pixel * n_frames)
 
 
 class _DitheredADRun:
-    def __init__(self, config: DitheredAD, cutoff_index: int):
+    def __init__(self, config: DitheredAD, cutoff_index: int, skip: int):
         self._config = config
         self._cutoff_index = cutoff_index
         self._rng = np.random.Generator(np.random.PCG64(config.dither_seed))
+        # Each float64 uniform consumes one PCG64 output, including invalid traces.
+        if skip:
+            self._rng.bit_generator.advance(skip)
         self._critical = None
 
     def classify(self, traces: np.ndarray, valid: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
