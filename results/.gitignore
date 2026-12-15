@@ -74,3 +74,21 @@
 !/modular/fel-optimization-20261215/runs.csv
 !/modular/fel-optimization-20261215/scale-audit.json
 !/modular/fel-optimization-20261215/summary.csv
+
+# Paired numerical checks and resource receipts.
+!/modular/phoebe-optimization-20261215/
+!/modular/phoebe-optimization-20261215/README.md
+!/modular/phoebe-optimization-20261215/audit-pilot.json
+!/modular/phoebe-optimization-20261215/checksums.sha256
+!/modular/phoebe-optimization-20261215/cross-site.csv
+!/modular/phoebe-optimization-20261215/gpu.json
+!/modular/phoebe-optimization-20261215/inputs.json
+!/modular/phoebe-optimization-20261215/jobs.csv
+!/modular/phoebe-optimization-20261215/pipeline.json
+!/modular/phoebe-optimization-20261215/profiles.json
+!/modular/phoebe-optimization-20261215/replay.json
+!/modular/phoebe-optimization-20261215/resources.md
+!/modular/phoebe-optimization-20261215/runs.csv
+!/modular/phoebe-optimization-20261215/seal.json
+!/modular/phoebe-optimization-20261215/summary.csv
+!/modular/phoebe-optimization-20261215/verify.json

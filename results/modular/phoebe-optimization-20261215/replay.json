@@ -1,0 +1,148 @@
+{
+  "c4": {
+    "batch_size": 256,
+    "commit": "0849264a6784b19b8b31eeb7aa5806877302e6f8",
+    "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+    "fits_sha256": "c9047a0a33098aaf24873a5f83e5e55dac844f6a9c8e2b80955f3af858d0c5d8",
+    "job_id": "01a27a60-d285-77c8-9757-14983f498cdd",
+    "resources": {
+      "child_high_water_rss_bytes": 152707072,
+      "cpu_affinity_count": 6,
+      "cpu_seconds": 21.853998,
+      "cuda_allocator": null,
+      "own_high_water_rss_bytes": 153788416,
+      "process_tree_peak_pss_bytes": 541808640,
+      "process_tree_peak_rss_bytes": 696938496,
+      "process_tree_sample_count": 6,
+      "stages": {
+        "cpu_worker_accounting": {
+          "cpu_seconds": 20.210196,
+          "process_tree_peak_pss_bytes": null,
+          "process_tree_peak_rss_bytes": null,
+          "process_tree_sample_count": 0,
+          "wall_seconds": 0.1187426270917058
+        },
+        "g3_nested": {
+          "cpu_seconds": 0.33093300000000014,
+          "process_tree_peak_pss_bytes": 538850304,
+          "process_tree_peak_rss_bytes": 693563392,
+          "process_tree_sample_count": 1,
+          "wall_seconds": 0.6538991192355752
+        },
+        "g3_residual": {
+          "cpu_seconds": 0.2102980000000001,
+          "process_tree_peak_pss_bytes": 520219648,
+          "process_tree_peak_rss_bytes": 661921792,
+          "process_tree_sample_count": 2,
+          "wall_seconds": 2.7043382013216615
+        },
+        "g5_residual": {
+          "cpu_seconds": 0.38097499999999984,
+          "process_tree_peak_pss_bytes": 541808640,
+          "process_tree_peak_rss_bytes": 696938496,
+          "process_tree_sample_count": 2,
+          "wall_seconds": 1.5902001997455955
+        },
+        "load_shared_inputs": {
+          "cpu_seconds": 0.1507639999999999,
+          "process_tree_peak_pss_bytes": 96053248,
+          "process_tree_peak_rss_bytes": 102027264,
+          "process_tree_sample_count": 1,
+          "wall_seconds": 0.20022933650761843
+        },
+        "review_and_select": {
+          "cpu_seconds": 0.009288999999998993,
+          "process_tree_peak_pss_bytes": null,
+          "process_tree_peak_rss_bytes": null,
+          "process_tree_sample_count": 0,
+          "wall_seconds": 0.009382917545735836
+        },
+        "write_artifacts": {
+          "cpu_seconds": 0.5615069999999989,
+          "process_tree_peak_pss_bytes": null,
+          "process_tree_peak_rss_bytes": null,
+          "process_tree_sample_count": 0,
+          "wall_seconds": 0.6207824070006609
+        }
+      },
+      "wall_seconds": 5.897598118521273
+    },
+    "run_id": "01a27a60-d624-73dc-b0d3-8c8c92a5345b",
+    "source_dirty": false,
+    "trials_sha256": "baef22d321667e911447ba25da713261f02adc064ce66bb135b6caf417fc2007",
+    "workers": 6
+  },
+  "c5": {
+    "batch_size": 256,
+    "commit": "0849264a6784b19b8b31eeb7aa5806877302e6f8",
+    "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+    "fits_sha256": "d56c2d5730fda293d833d1dce624d8438592ba8e1b97434ad99c1a3ac25aed9a",
+    "job_id": "01a27a60-d285-77c8-9757-14983f498cdd",
+    "resources": {
+      "child_high_water_rss_bytes": 153735168,
+      "cpu_affinity_count": 6,
+      "cpu_seconds": 33.211774999999996,
+      "cuda_allocator": null,
+      "own_high_water_rss_bytes": 154812416,
+      "process_tree_peak_pss_bytes": 553690112,
+      "process_tree_peak_rss_bytes": 712056832,
+      "process_tree_sample_count": 9,
+      "stages": {
+        "cpu_worker_accounting": {
+          "cpu_seconds": 31.255992,
+          "process_tree_peak_pss_bytes": null,
+          "process_tree_peak_rss_bytes": null,
+          "process_tree_sample_count": 0,
+          "wall_seconds": 0.12329370621591806
+        },
+        "g3_nested": {
+          "cpu_seconds": 0.33012299999999994,
+          "process_tree_peak_pss_bytes": 550619136,
+          "process_tree_peak_rss_bytes": 709021696,
+          "process_tree_sample_count": 1,
+          "wall_seconds": 0.9244905048981309
+        },
+        "g3_residual": {
+          "cpu_seconds": 0.35070500000000004,
+          "process_tree_peak_pss_bytes": 543578112,
+          "process_tree_peak_rss_bytes": 701132800,
+          "process_tree_sample_count": 3,
+          "wall_seconds": 3.2085995050147176
+        },
+        "g5_residual": {
+          "cpu_seconds": 0.5477110000000001,
+          "process_tree_peak_pss_bytes": 553690112,
+          "process_tree_peak_rss_bytes": 712056832,
+          "process_tree_sample_count": 3,
+          "wall_seconds": 3.1476092375814915
+        },
+        "load_shared_inputs": {
+          "cpu_seconds": 0.15582799999999997,
+          "process_tree_peak_pss_bytes": 96061440,
+          "process_tree_peak_rss_bytes": 101855232,
+          "process_tree_sample_count": 1,
+          "wall_seconds": 0.20190824288874865
+        },
+        "review_and_select": {
+          "cpu_seconds": 0.00935400000000186,
+          "process_tree_peak_pss_bytes": null,
+          "process_tree_peak_rss_bytes": null,
+          "process_tree_sample_count": 0,
+          "wall_seconds": 0.009394587948918343
+        },
+        "write_artifacts": {
+          "cpu_seconds": 0.56203,
+          "process_tree_peak_pss_bytes": 137127936,
+          "process_tree_peak_rss_bytes": 150159360,
+          "process_tree_sample_count": 1,
+          "wall_seconds": 0.6264192285016179
+        }
+      },
+      "wall_seconds": 8.241738272830844
+    },
+    "run_id": "01a27a60-f335-7c58-a0bc-4bd739806fb5",
+    "source_dirty": false,
+    "trials_sha256": "8bb68c4e7d0dd1cbb665f5e4a5f73b7851ec286c2bd572c94430f6a46b7032f7",
+    "workers": 6
+  }
+}
