@@ -10,6 +10,8 @@ Git carries the portable evidence for each study. A complete reconstruction also
 | Procedural versus modular timing | [Method](../codes/modular/analyzer_performance.md), [CPU](modular/analyzer-20261214/cpu-check.json), [GPU](modular/analyzer-20261214/trf-check.json) | The original raw tiles for CPU and the frozen prepared histograms for GPU |
 | FEL camera benchmarks | [Timing and scientific checks](modular/fel-blocks-20261214/README.md), [offline comparison](modular/fel-blocks-20261214/report.html), [resource accounting](modular/fel-blocks-20261214/resources.md), [measurements](modular/fel-blocks-20261214/summary.csv) | Frozen preparations for fitting, matching input manifests and first-quadrant FITS for reading and screening |
 | FEL first-block arrays | [Conversion, checks and accounting](modular/sequence-stacks-20261214/README.md) · [Reader and replay](../docs/sequence-stacks.md) | Individual first-quadrant frames and private ordered conversion manifests |
+| FEL optimization | [Measured changes and replay](modular/fel-optimization-20261215/README.md), [reservation sweep](modular/fel-optimization-20261215/README.md#changing-the-reservation), [PBS accounting](modular/fel-optimization-20261215/resources.md) | Ordered paper tiles, original top-left stacks and conversion receipts, frozen preparations and private run inventories |
+| Phoebe verification | [Timing and numerical checks](modular/phoebe-optimization-20261215/README.md), [cross-site comparisons](modular/phoebe-optimization-20261215/cross-site.csv), [Slurm accounting](modular/phoebe-optimization-20261215/resources.md) | Original paper and solver archives, matched preparations and private inventories from both sites |
 
 ## Check a clone or restored archive
 
