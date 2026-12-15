@@ -16,54 +16,102 @@ except ImportError:
 
 _SAMPLE_MS = 1000
 _GPU_UUID = r"GPU-[0-9a-fA-F-]+"
+_PROC = Path("/proc")
 
 
-def _process_snapshot(pid, proc=Path("/proc")):
-    """Sum observed RSS and threads using only the Linux descendant tree."""
-    if not (proc / str(pid) / "task" / str(pid) / "children").is_file():
-        return None
-    pending = [(str(pid), None)]
+def _process_tree(pid, proc, read):
+    """Read each process before its descendants, including other threads' children."""
+    pending = [(pid, None)]
     seen = set()
-    rss = threads = processes = 0
-    fields = {b"PPid", b"VmRSS", b"Threads"}
     while pending:
         current, parent = pending.pop()
         if current in seen:
             continue
-        process = proc / current
+        process = proc / str(current)
         try:
-            status = (process / "status").read_bytes().splitlines()
-            values = dict(line.split(b":", 1) for line in status if line.partition(b":")[0] in fields)
-            if parent is not None and values[b"PPid"].strip() != parent.encode("ascii"):
-                continue
-            resident = int(values[b"VmRSS"].split()[0])
-            thread_count = int(values[b"Threads"])
+            ppid, value = read(process)
         except (OSError, KeyError, ValueError, IndexError):
             continue
+        if parent is not None and ppid != parent:
+            continue  # The child exited and its PID was reused.
         seen.add(current)
-        rss += resident
-        threads += thread_count
-        processes += 1
+        yield process, value
         try:
             for task in (process / "task").iterdir():
                 try:
                     children = (task / "children").read_bytes().split()
                 except OSError:
                     continue
-                pending.extend((child.decode("ascii"), current) for child in children if child.isdigit())
+                pending.extend((int(child), current) for child in children if child.isdigit())
         except OSError:
             continue
+
+
+def _memory_status(process):
+    fields = {b"PPid", b"VmRSS", b"Threads"}
+    status = (process / "status").read_bytes().splitlines()
+    values = dict(line.split(b":", 1) for line in status if line.partition(b":")[0] in fields)
+    return int(values[b"PPid"]), (int(values[b"VmRSS"].split()[0]) * 1024, int(values[b"Threads"]))
+
+
+def linux_memory(pid, proc=None):
+    """Yield the process directory and (RSS bytes, thread count) for each tree member."""
+    proc = _PROC if proc is None else proc
+    try:
+        if not (proc / str(pid) / "task" / str(pid) / "children").is_file():
+            return
+    except OSError:
+        return
+    yield from _process_tree(pid, proc, _memory_status)
+
+
+def _process_snapshot(pid, proc=None):
+    """Sum observed RSS and threads using only the Linux descendant tree."""
+    rss = threads = processes = 0
+    for _, (resident, thread_count) in linux_memory(pid, proc):
+        rss += resident
+        threads += thread_count
+        processes += 1
     if processes:
-        return rss / 1024, processes, threads
+        return rss / 2**20, processes, threads
     return None
 
 
-def _cpu_time():
+def _cpu_ticks(process):
+    # comm (field 2) can contain spaces and closing parentheses. Include the
+    # process's own waited descendants, e.g. behind a persistent forkserver.
+    fields = (process / "stat").read_bytes().rsplit(b")", 1)[1].split()
+    return int(fields[1]), sum(int(fields[i]) for i in range(11, 15))  # utime through cstime
+
+
+def _live_cpu_seconds():
+    pid = os.getpid()
+    root = _PROC / str(pid)
+    ticks = sum(ticks for path, ticks in _process_tree(pid, _PROC, _cpu_ticks) if path != root)
+    return ticks / os.sysconf("SC_CLK_TCK") if ticks else 0.0
+
+
+def _waited_seconds():
+    children = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return children.ru_utime + children.ru_stime
+
+
+def tree_cpu_seconds():
+    """Cumulative process and waited CPU, plus live descendants on Linux with procfs."""
     own = process_time()
     if resource is None:
         return own
-    children = resource.getrusage(resource.RUSAGE_CHILDREN)
-    return own + children.ru_utime + children.ru_stime
+    waited = _waited_seconds()
+    if not sys.platform.startswith("linux"):
+        return own + waited
+    # Read each parent's waited counters before its remaining children. If a
+    # root wait raced with the scan, discard that scan and retry once.
+    live = _live_cpu_seconds()
+    current = _waited_seconds()
+    if current != waited:
+        waited = current
+        live = _live_cpu_seconds()
+    return own + waited + live
 
 
 def _smi(*args):
@@ -128,8 +176,9 @@ def _gpu_snapshot(device):
 class ProcessUsage:
     """Measure elapsed time, CPU time, and best-effort resource peaks.
 
-    CPU time includes reaped children. Linux RSS sums resident memory across
-    the sampled tree, which can count shared pages more than once. Process
+    CPU includes waited children and, on Linux with procfs, live descendants
+    at both run boundaries. Linux RSS sums resident memory across the sampled
+    tree, which can count shared pages more than once. Process
     and thread peaks include any runtime helpers present when sampled. GPU
     measurements are device-wide for a single scheduler-assigned device.
     """
@@ -148,7 +197,7 @@ class ProcessUsage:
         self._busy_count = 0
         self._result = {}
         self._start = perf_counter()
-        self._cpu_start = _cpu_time()
+        self._cpu_start = tree_cpu_seconds()
         if sys.platform == "linux":
             self._sample_processes()
             thread = Thread(target=self._sample, name="rtn-resource-sampler", daemon=True)
@@ -162,7 +211,7 @@ class ProcessUsage:
 
     def __exit__(self, *_):
         elapsed = perf_counter() - self._start
-        cpu = max(0.0, _cpu_time() - self._cpu_start)
+        cpu = max(0.0, tree_cpu_seconds() - self._cpu_start)
         self._stop.set()
         if self._sampler is not None:
             self._sampler.join()

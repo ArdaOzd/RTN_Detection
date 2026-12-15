@@ -5,54 +5,50 @@ import resource
 import sys
 import threading
 import time
-from pathlib import Path
+from typing import NamedTuple
+
+from rtn.process_usage import linux_memory, tree_cpu_seconds
 
 
-def _cpu_seconds():
-    own = resource.getrusage(resource.RUSAGE_SELF)
-    children = resource.getrusage(resource.RUSAGE_CHILDREN)
-    return own.ru_utime + own.ru_stime + children.ru_utime + children.ru_stime
+_SAMPLE_SECONDS = 1.0
 
 
 def _linux_process_tree(root):
-    pending = [root]
-    seen = set()
-    rss = pss = 0
+    rss = pss = processes = threads = 0
     pss_available = True
-    while pending:
-        pid = pending.pop()
-        if pid in seen:
-            continue
-        seen.add(pid)
-        prefix = Path("/proc") / str(pid)
+    for prefix, (resident, thread_count) in linux_memory(root):
+        rss += resident
+        processes += 1
+        threads += thread_count
         try:
-            lines = (prefix / "status").read_text().splitlines()
-            rss += next(int(line.split()[1]) * 1024 for line in lines if line.startswith("VmRSS:"))
-        except (OSError, StopIteration):
-            continue
-        try:
-            lines = (prefix / "smaps_rollup").read_text().splitlines()
-            pss += next(int(line.split()[1]) * 1024 for line in lines if line.startswith("Pss:"))
-        except (OSError, StopIteration):
+            lines = (prefix / "smaps_rollup").read_bytes().splitlines()
+            pss += next(int(line.split()[1]) * 1024 for line in lines if line.startswith(b"Pss:"))
+        except (OSError, StopIteration, ValueError, IndexError):
             pss_available = False
-        for children in (prefix / "task").glob("*/children"):
-            try:
-                pending.extend(int(value) for value in children.read_text().split())
-            except OSError:
-                continue
-    return rss, pss if pss_available else None
+    if processes:
+        return rss, pss if pss_available else None, processes, threads
+    return None
+
+
+class _Sample(NamedTuple):
+    stamp: float
+    rss: int
+    pss: int | None
+    processes: int
+    threads: int
 
 
 class Resources:
     """Sample process-tree RSS and Linux PSS roughly once per second.
 
-    CPU stage usage includes exited child processes. A live worker's user/sys time
-    only appears in this accounting after it exits. CUDA metrics are allocator peaks.
+    CPU includes waited children and, on Linux with procfs, live descendants
+    at each stage boundary. Process/thread peaks include runtime helpers.
+    CUDA metrics are allocator peaks.
     """
 
     def __init__(self):
         self.started = self.last_wall = time.perf_counter()
-        self.start_cpu = self.last_cpu = _cpu_seconds()
+        self.start_cpu = self.last_cpu = tree_cpu_seconds()
         self.stages = {}
         self.samples = []
         self.stop = threading.Event()
@@ -64,13 +60,17 @@ class Resources:
 
     def _sample(self):
         while not self.stop.is_set():
+            started = time.perf_counter()
             if sys.platform.startswith("linux"):
-                self.samples.append((time.perf_counter(), *_linux_process_tree(os.getpid())))
-            self.stop.wait(1.0)
+                sample = _linux_process_tree(os.getpid())
+                if sample is not None:
+                    self.samples.append(_Sample(started, *sample))
+            self.stop.wait(max(0, _SAMPLE_SECONDS - (time.perf_counter() - started)))
 
     def mark(self, stage):
         now = time.perf_counter()
-        cpu = _cpu_seconds()
+        # A disappearing child or a tick rounding change can briefly lower a snapshot.
+        cpu = max(self.last_cpu, tree_cpu_seconds())
         self.stages[stage] = {
             "wall_seconds": now - self.last_wall,
             "cpu_seconds": cpu - self.last_cpu,
@@ -79,11 +79,24 @@ class Resources:
         self.last_wall, self.last_cpu = now, cpu
 
     def _memory(self, start, stop):
-        window = [(rss, pss) for stamp, rss, pss in self.samples if start <= stamp <= stop]
+        window = [sample for sample in self.samples if start <= sample.stamp <= stop]
+        # Hold a valid reading until the next sample or stage end. Exclude time
+        # before the first reading and gaps where a process had no usable PSS.
+        byte_seconds = duration = 0.0
+        for i, sample in enumerate(window):
+            if sample.pss is not None:
+                end = window[i + 1].stamp if i + 1 < len(window) else stop
+                duration += end - sample.stamp
+                byte_seconds += sample.pss * (end - sample.stamp)
         return {
             "process_tree_sample_count": len(window),
-            "process_tree_peak_rss_bytes": max((rss for rss, _ in window), default=None),
-            "process_tree_peak_pss_bytes": max((pss for _, pss in window if pss is not None), default=None),
+            "process_tree_sample_interval_seconds": _SAMPLE_SECONDS if sys.platform.startswith("linux") else None,
+            "process_tree_peak_rss_bytes": max((s.rss for s in window), default=None),
+            "process_tree_peak_pss_bytes": max((s.pss for s in window if s.pss is not None), default=None),
+            "process_tree_mean_pss_bytes": byte_seconds / duration if duration else None,
+            "process_tree_pss_sampled_seconds": duration,
+            "process_tree_peak_processes": max((s.processes for s in window), default=None),
+            "process_tree_peak_threads": max((s.threads for s in window), default=None),
         }
 
     def summary(self):
@@ -100,7 +113,7 @@ class Resources:
         affinity = sorted(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else None
         return {
             "wall_seconds": now - self.started,
-            "cpu_seconds": _cpu_seconds() - self.start_cpu,
+            "cpu_seconds": max(self.last_cpu, tree_cpu_seconds()) - self.start_cpu,
             "cpu_affinity_count": len(affinity) if affinity is not None else None,
             "own_high_water_rss_bytes": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * rss_scale,
             "child_high_water_rss_bytes": resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss * rss_scale,
