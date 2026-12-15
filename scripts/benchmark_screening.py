@@ -2,6 +2,7 @@
 
 import argparse
 from pathlib import Path
+import shutil
 from tempfile import TemporaryDirectory
 import time
 
@@ -76,7 +77,7 @@ def verify_preparation(camera, reference, output):
             "archives": compare_arrays(prepared, frozen, expected["frame_count"])}
 
 
-def benchmark(camera, directory, reference, output, record):
+def benchmark(camera, directory, reference, output, record, *, retain_paper=False):
     expected = read_json(check_input(reference, camera) / "metadata.json")
     inputs = reference / "inputs" / camera
     manifest, tile = inputs / "frames.jsonl", inputs / "tile.json"
@@ -100,6 +101,14 @@ def benchmark(camera, directory, reference, output, record):
         usage.mark("fits")
         if digest(raw) != expected["raw_sha256"]:
             raise ValueError("Decoded FITS block differs from the original stack")
+        if retain_paper:
+            # Keep the exact, verified file. Never infer the ordered manifest
+            # or paper origin from an independently exported first block.
+            paper = output / "paper"
+            paper.mkdir(mode=0o700)
+            shutil.copyfile(manifest, paper / "frames.jsonl")
+            shutil.copyfile(tile, paper / "tile.json")
+            raw = raw.rename(paper / "raw.npy")
         start = time.perf_counter()
         result = prepare(raw, camera, output / "prepared", frame_manifest=manifest, source_metadata=tile,
                          dither_seed=expected["dither_seed"], split_seed=expected["pixel_split_seed"],
@@ -124,6 +133,8 @@ def main():
     parser.add_argument("output", type=Path)
     parser.add_argument("--cameras", nargs="+", choices=BLOCKS, default=list(BLOCKS))
     parser.add_argument("--check-only", action="store_true", help="Recheck saved preparations without reading FITS")
+    parser.add_argument("--retain-paper", action="store_true",
+                        help="Retain the verified raw map and order metadata in the private run directory")
     args = parser.parse_args()
     config = Config.load()
     config.require_allocation(scheduled=True)
@@ -143,7 +154,7 @@ def main():
                 row["images_read"] = 0
                 print(camera, public_ids(row), verify_preparation(camera, reference, output))
             else:
-                benchmark(camera, source, reference, output, row)
+                benchmark(camera, source, reference, output, row, retain_paper=args.retain_paper)
 
 
 if __name__ == "__main__":
