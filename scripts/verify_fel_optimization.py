@@ -234,6 +234,8 @@ def _pair(roots, camera, method, reference, prepared, history):
         except CHECK_ERRORS:
             errors.append(arm + "_invalid")
     if len(pairs) == 2:
+        if result["before"]["resources"]["cpus"] != result["after"]["resources"]["cpus"]:
+            errors.append("cpu_grant")
         for phase in PHASES:
             stats = result[phase] = _decisions(pairs["before"][phase], pairs["after"][phase])
             if (stats["unclassified"] or any(stats["changed"].values())
@@ -244,7 +246,7 @@ def _pair(roots, camera, method, reference, prepared, history):
     return result
 
 
-def verify(before, after, reference, *, history=None, experiment_id=None):
+def verify(before, after, reference, *, history=None, experiment_id=None, commits=None):
     """Read both arms, pairing only the same camera and implementation."""
     roots = {"before": before.resolve(), "after": after.resolve()}
     history = history or HISTORY
@@ -262,6 +264,12 @@ def verify(before, after, reference, *, history=None, experiment_id=None):
             runs[method] = _pair(roots, camera, method, reference, prepared, history)
             pairs.append(runs[method])
     runs = [p[arm] for p in pairs for arm in ARMS if arm in p]
+    revisions = {arm: sorted({p[arm]["commit"] for p in pairs if arm in p}) for arm in ARMS}
+    report["revisions"] = revisions
+    if (any(len(values) != 1 for values in revisions.values())
+            or revisions["before"] == revisions["after"]
+            or (commits is not None and any(revisions[arm] != [sha] for arm, sha in zip(ARMS, commits, strict=True)))):
+        report["errors"].append("execution_revision")
     experiments = {r["experiment_id"] for r in runs}
     if experiment_id is not None:
         experiments.add(experiment_id)
@@ -291,13 +299,15 @@ def main(argv=None):
     parser.add_argument("after", type=Path)
     parser.add_argument("--reference", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--commits", nargs=2, metavar=("BEFORE_SHA", "AFTER_SHA"), required=True)
     args = parser.parse_args(argv)
     config = Config.load()
     config.require_allocation(scheduled=True)
     with track("verify", "Include both arms and independent score and trial reconstruction.",
                config=config, cpus=allocation(), workers=0, threads_per_worker=1, images_read=0,
                workload="Paired FEL solver archives") as row:
-        report = verify(args.before, args.after, args.reference, experiment_id=row["experiment_id"])
+        report = verify(args.before, args.after, args.reference,
+                        experiment_id=row["experiment_id"], commits=args.commits)
         report.update(public_ids(row), commit=row["commit"], source_dirty=row["source_dirty"])
         args.output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         with open(args.output, "x", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:

@@ -55,7 +55,8 @@ class FELVerificationTests(unittest.TestCase):
         shutil.copytree(first, second)
         for directory in (first, second):
             row, = read(directory / "processing.jsonl")
-            row.update(site="fel", scheduler="pbs", run_id=uuid7(), job_id=uuid7(), commit="a" * 40,
+            row.update(site="fel", scheduler="pbs", run_id=uuid7(), job_id=uuid7(),
+                       commit=("a" if directory == first else "b") * 40,
                        source_dirty=False, exit_code=0)
             write(directory / "processing.jsonl", [row])
             record = read_json(directory / "run.json")
@@ -153,6 +154,10 @@ class FELVerificationTests(unittest.TestCase):
         report = gate.verify(self.roots[0], self.roots[0], self.reference, history=self.history)
         self.assertFalse(report["passed"])
         self.assertIn("run_identity", report["errors"])
+        self.assertIn("execution_revision", report["errors"])
+        reversed_revisions = gate.verify(*self.roots, self.reference, history=self.history,
+                                         commits=["b" * 40, "a" * 40])
+        self.assertIn("execution_revision", reversed_revisions["errors"])
         manifest = self.reference / "inputs/c4/frames.jsonl"
         manifest.write_text("".join(reversed(manifest.read_text().splitlines(keepends=True))))
         self.assertIn("c4_reference", self.check()[0]["errors"])
@@ -172,6 +177,7 @@ class FELVerificationTests(unittest.TestCase):
         for expected in ("completed", "failed"):
             output = self.base / (expected + ".json")
             args = list(map(str, (*self.roots, "--reference", self.reference, "--output", output)))
+            args.extend(["--commits", "a" * 40, "b" * 40])
             with redirect_stdout(terminal), redirect_stderr(terminal):
                 if expected == "failed":
                     directory.with_suffix(".timing.json").write_text("{}")
