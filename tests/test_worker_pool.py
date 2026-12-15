@@ -6,7 +6,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import Mock, patch
 
-from codes.modular import compare, worker_pool
+from codes.modular import worker_pool
 from codes.modular.worker_pool import fit_pool, reuse_fit_pool
 from rtn.runtime import NATIVE_LIMITS
 
@@ -44,9 +44,32 @@ class WorkerPoolTests(unittest.TestCase):
             executor.assert_not_called()
             with fit_pool(2) as pool:
                 self.assertEqual(executor.call_args.kwargs["max_workers"], 2)
-                self.assertIs(executor.call_args.kwargs["initializer"], compare._worker_setup)
+                self.assertIs(executor.call_args.kwargs["initializer"], worker_pool._start_worker)
+                self.assertEqual(executor.call_args.kwargs["initargs"][0].parties, 2)
+                self.assertEqual(pool.submit.call_count, 2)
                 pool.shutdown.assert_not_called()
             pool.shutdown.assert_called_once_with(wait=True, cancel_futures=True)
+
+    def test_all_workers_started_before_the_first_fit_and_only_once(self):
+        baseline = {p.pid for p in multiprocessing.active_children()}
+        with reuse_fit_pool():
+            with fit_pool(3):
+                new = {p.pid for p in multiprocessing.active_children()} - baseline
+                self.assertEqual(len(new), 3)
+            with fit_pool(3) as pool:
+                self.assertIn(pool.submit(os.getpid).result(timeout=15), new)
+                self.assertEqual({p.pid for p in multiprocessing.active_children()} - baseline, new)
+        self.assertFalse(new.intersection(p.pid for p in multiprocessing.active_children()))
+
+    def test_startup_error_closes_pool_before_retry(self):
+        failed, retry = Mock(), Mock()
+        failed.submit.return_value.result.side_effect = TimeoutError
+        with patch.object(worker_pool, "ProcessPoolExecutor", side_effect=[failed, retry]), reuse_fit_pool():
+            with self.assertRaises(TimeoutError), fit_pool(2):
+                self.fail("unready pool returned")
+            failed.shutdown.assert_called_once_with(wait=True, cancel_futures=True)
+            with fit_pool(2) as pool:
+                self.assertIs(pool, retry)
 
     def test_resize_waits_for_shutdown_and_rejects_conflicting_borrowers(self):
         first, second = Mock(), Mock()
