@@ -14,7 +14,7 @@ import sys
 from time import perf_counter
 
 from rtn.process_usage import GPU_SAMPLE_MS, finish_gpu_trace, gpu_receipt, monitor_gpu
-from rtn.processing import public_ids, read, revision, utc, valid_id, validate_row
+from rtn.processing import public_ids, read, utc, valid_id, validate_row
 from rtn.runtime import configure_native_environment, spawn_environment
 from rtn.tracking import link, require_submitted_revision, track
 
@@ -79,7 +79,6 @@ def _fit(channel, method, cpus):
                 prepared, output = channel.recv()
             except EOFError:
                 return
-            require_submitted_revision(revision())
             analyzer.run_prepared(prepared, output)
             channel.send(True)
 

@@ -12,6 +12,8 @@ import unittest
 from unittest.mock import Mock, patch
 
 from rtn import process_usage as metrics
+from rtn.processing import read, uuid7, write
+from rtn.tracking import by_id, spool
 from scripts import benchmark_blocks
 
 
@@ -83,7 +85,8 @@ class ProcessUsageTests(unittest.TestCase):
     def test_direct_pbs_benchmark_uses_qstat_grant_for_trace(self):
         with TemporaryDirectory() as work:
             config = benchmark_blocks.Config(None, {"SCHEDULER": "pbs", "REFERENCE": work, "RESULTS_ROOT": work})
-            with (patch.dict(os.environ, {"PBS_JOBID": "1", "PBS_NCPUS": "1"}, clear=True),
+            with (patch.dict(os.environ, {"PBS_JOBID": "1", "PBS_NCPUS": "1", "RTN_SUBMITTED_COMMIT": "a" * 40},
+                             clear=True),
                   patch.object(sys, "argv", ["benchmark", "run", "trf", "--cameras", "c4"]),
                   patch.object(benchmark_blocks.Config, "load", return_value=config),
                   patch.object(benchmark_blocks, "check_input", return_value=Path(work)),
@@ -148,6 +151,40 @@ class ProcessUsageTests(unittest.TestCase):
                 benchmark_blocks.measure(Path(work), Path(work) / "output", "trf", 1)
             monitor.kill.assert_called_once()
             self.assertEqual(monitor.wait.call_count, 2)
+
+    def test_partial_gpu_trace_preserves_outer_timing_and_analyzer_failure(self):
+        for exit_code, reason in ((0, "gpu-trace-failed"), (1, "fit-failed")):
+            with self.subTest(exit_code=exit_code), TemporaryDirectory() as work:
+                root = Path(work)
+                config = benchmark_blocks.Config(None, {"RESULTS_ROOT": work})
+                record = dict(kind="run", experiment_id=uuid7(), job_id=uuid7(), run_id=uuid7(),
+                              stage="fit-refine", site="fel", status="failed" if exit_code else "completed",
+                              end_reason="fit-failed" if exit_code else "normal-exit", note="Synthetic fit.")
+                usage = Mock(ru_utime=1.5, ru_stime=0.5, ru_maxrss=10)
+
+                def finish(*args):
+                    write(root / "trf/processing.jsonl", [record])
+                    (root / "trf.gpu.csv").write_text("partial")
+                    return 1, exit_code << 8, usage
+
+                with (patch.object(benchmark_blocks, "monitor_gpu") as start,
+                      patch.object(benchmark_blocks.Config, "load", return_value=config),
+                      patch.object(benchmark_blocks.subprocess, "Popen"),
+                      patch.object(benchmark_blocks.os, "wait4", side_effect=finish),
+                      patch.object(benchmark_blocks.time, "perf_counter", side_effect=[2, 5])):
+                    start.return_value.poll.return_value = 1
+                    message = "Analyzer failed" if exit_code else "Incomplete GPU trace"
+                    with self.assertRaisesRegex(RuntimeError, message):
+                        benchmark_blocks.measure(root, root, "trf", 2)
+                saved, = read(root / "trf/processing.jsonl")
+                self.assertEqual(read(spool(config) / (record["run_id"] + ".run")), [saved])
+                self.assertEqual((saved["status"], saved["end_reason"]), ("failed", reason))
+                self.assertEqual((saved["elapsed_s"], saved["cpu_s"], saved["exit_code"]), (3, 2, exit_code))
+                index = by_id(config, record["run_id"])
+                timing = json.loads((index / "timing").read_text())
+                self.assertEqual(timing["gpu_trace_status"], "incomplete")
+                self.assertNotIn("gpu", timing)
+                self.assertTrue((index / "gpu").samefile(root / "trf.gpu.csv"))
 
     def test_gpu_sample_omits_unsupported_values_and_handles_missing_tool(self):
         with patch.object(metrics, "_smi", return_value="NVIDIA RTX 4090, [N/A], 400, 24564"):

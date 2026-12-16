@@ -49,7 +49,6 @@ def _fit_fixture(barrier, channel, method, cpus):
         return result
 
     with (patch("rtn.tracking.revision", return_value=_REVISION),
-          patch.object(pipeline, "revision", return_value=_REVISION),
           patch.object(RTNAnalyzer, "run_prepared", run)):
         pipeline._fit(channel, method, cpus)
 
@@ -112,6 +111,18 @@ class PipelineTests(unittest.TestCase):
         self.assertTrue((index / "pipeline").samefile(root / "pipeline.json"))
         self.assertEqual(read(index / "receipt"), [row])
         return row
+
+    def test_pinned_analyzer_checks_actual_revision_before_fitting(self):
+        out = self.root / "cold"
+        self.env["RTN_SUBMITTED_COMMIT"] = "b" * 40
+        with (patch.dict(os.environ, self.env, clear=True),
+              patch("rtn.tracking.revision", return_value=_REVISION),
+              self.assertRaisesRegex(RuntimeError, "checkout")):
+            build_analyzer("cpu").run_prepared(self.prepared, out)
+        row, = read(out / "processing.jsonl")
+        self.assertEqual((row["status"], row["end_reason"]), ("failed", "source-drift"))
+        self.assertEqual(read_json(out / "run.json")["stages"], {})
+        self.assertFalse((out / "initial").exists())
 
     def test_device_trace_covers_idle_intervals_and_closes_on_failure(self):
         self.base[2] = "trf"

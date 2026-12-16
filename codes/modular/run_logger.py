@@ -4,12 +4,13 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from importlib.metadata import PackageNotFoundError, version
+import os
 from pathlib import Path
 from platform import python_version
 from time import perf_counter
 
 from rtn.processing import public_ids
-from rtn.tracking import track
+from rtn.tracking import require_submitted_revision, track
 
 from .compare_data import digest, read_json, save_json
 
@@ -87,6 +88,8 @@ class RunLogger:
             log = _Record(out, data, self.progress)
             log.save()
             try:
+                if "job_id" in row and "RTN_SUBMITTED_COMMIT" in os.environ:
+                    require_submitted_revision(row)
                 yield log
             except BaseException as error:
                 data.update(status="failed", error_type=type(error).__name__)

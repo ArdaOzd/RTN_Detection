@@ -40,7 +40,7 @@ def measure(source, folder, method, workers, *, verified_scheduler=None):
     if out.exists() or timing.exists() or samples.exists():
         raise FileExistsError("Use a fresh benchmark destination")
     monitor = monitor_gpu(samples, verified_scheduler=verified_scheduler) if method != "cpu" else None
-    finished = False
+    gpu = None
     try:
         start = time.perf_counter()
         with subprocess.Popen([sys.executable, "-m", "codes.modular.main", str(source), str(out),
@@ -49,25 +49,32 @@ def measure(source, folder, method, workers, *, verified_scheduler=None):
             _, status, usage = os.wait4(process.pid, 0)
             process.returncode = os.waitstatus_to_exitcode(status)
         elapsed = time.perf_counter() - start
-        finished = True
     finally:
         if monitor is not None:
             try:
                 gpu = finish_gpu_trace(monitor, samples)
-            except Exception:
-                if finished:  # Keep a launch or wait failure as the primary error.
-                    raise
+                gpu_fields = gpu_receipt(samples, gpu)
+            except (OSError, RuntimeError, ValueError, StopIteration, subprocess.SubprocessError):
+                # Preserve wait4 accounting even if only a partial trace survived.
+                gpu = None
     data = {"seconds": elapsed, "cpus": workers, "exit_code": process.returncode,
             "cpu_seconds": usage.ru_utime + usage.ru_stime, "max_rss_kib": usage.ru_maxrss}
-    if monitor is not None:
+    if gpu is not None:
         data["gpu"] = gpu
+    elif monitor is not None:
+        data["gpu_trace_status"] = "incomplete"
     if (out / "processing.jsonl").is_file():
         record, = read(out / "processing.jsonl")
         # wait4 includes interpreter startup and shutdown. Keep one process row.
         record.update(elapsed_s=elapsed, cpu_s=data["cpu_seconds"], avg_cpus=data["cpu_seconds"] / elapsed,
                       exit_code=data["exit_code"])
-        if monitor is not None:
-            record.update(gpu_receipt(samples, gpu))
+        if gpu is not None:
+            record.update(gpu_fields)
+        if record["status"] == "completed":
+            if process.returncode:
+                record.update(status="failed", end_reason="nonzero-exit")
+            elif monitor is not None and gpu is None:
+                record.update(status="failed", end_reason="gpu-trace-failed")
         validate_row(record)
         config = Config.load()
         data.update(public_ids(record))
@@ -79,6 +86,8 @@ def measure(source, folder, method, workers, *, verified_scheduler=None):
     timing.write_text(json.dumps(data, indent=2) + "\n")
     if process.returncode:
         raise RuntimeError("Analyzer failed")
+    if monitor is not None and gpu is None:
+        raise RuntimeError("Incomplete GPU trace")
     print(method, folder.name, round(elapsed, 2), "seconds", flush=True)
 
 
@@ -92,6 +101,8 @@ def main():
         parser.error("Use separate CPU and GPU allocations")
     config = Config.load()
     scheduler = config.require_allocation(cuda="cpu" not in args.methods, scheduled=True)
+    if not os.getenv("RTN_SUBMITTED_COMMIT"):
+        parser.error("Pass RTN_SUBMITTED_COMMIT from the submitting checkout")
     workers = allocation()
     configure_native_environment()
     reference = config.path("REFERENCE")
@@ -105,4 +116,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as error:
+        sys.exit(f"Block benchmark failed ({type(error).__name__}). Check the run receipt.")
