@@ -27,6 +27,36 @@ def change(path, key, value):
     np.savez(path, **arrays)
 
 
+class PhoebeHistoryTests(unittest.TestCase):
+    def test_retained_comparisons_fit_the_exceptions(self):
+        study = Path(__file__).resolve().parents[1] / "results/modular/phoebe-optimization-20261215"
+        report = read_json(study / "verify.json")
+        for item in report["runs"] + report["screens"]:
+            for phase, archive in item["archives"].items():
+                self.assertTrue(gate._matches_history(archive, item["camera"], phase, item.get("method")))
+
+    def test_trial_tolerance_is_camera_and_field_specific(self):
+        diff = dict(status="changed", field="g3_nested_seed_weighted_sse", nonfinite_mismatches=0,
+                    max_abs_diff=1e-12)
+        archive = dict(drift=[diff], numerical_equal=False)
+        self.assertTrue(gate._matches_history(archive, "c5", "trials", "cpu"))
+        self.assertFalse(gate._matches_history(archive, "c4", "trials", "cpu"))
+        diff["field"] = "g5_nested_seed_weighted_sse"
+        self.assertFalse(gate._matches_history(archive, "c5", "trials", "cpu"))
+
+    def test_signed_zero_is_numerically_equal_but_not_bitwise_equal(self):
+        with TemporaryDirectory() as folder:
+            old, new = (Path(folder) / arm / "fits.npz" for arm in ("old", "new"))
+            for path, zero in ((old, -0.), (new, 0.)):
+                path.parent.mkdir()
+                np.savez(path, g3_params=[zero])
+            archive = gate._archive(old, new)
+        self.assertTrue(gate._matches_history(archive, "c4", "initial", "cpu"))
+        self.assertTrue(archive["numerical_equal"])
+        self.assertFalse(archive["bitwise_equal"])
+        self.assertEqual(archive["drift"][0]["status"], "bits")
+
+
 class PhoebeVerificationTests(unittest.TestCase):
     def setUp(self):
         temporary = TemporaryDirectory()
@@ -84,11 +114,44 @@ class PhoebeVerificationTests(unittest.TestCase):
         self.assertEqual(run["initial"]["family_changed"], 0)
         change(self.historical, "g1_weighted_sse", lambda value: value + 1.)
         change(self.historical, "g3_params", lambda value: value + .5)
-        run = self.check_run()
-        self.assertEqual(run["status"], "drift")
+        run = self.check_run(False)
+        self.assertEqual(run["status"], "failed")
+        self.assertIn("initial_drift", run["errors"])
+        self.assertEqual(run["initial"]["family_changed"], 0)
         self.assertEqual(run["archives"]["initial"]["mismatches"], 2)
         self.assertEqual(run["initial"]["weighted_sse"]["families"]["1"]["max_abs_diff"], 1.)
         self.assertAlmostEqual(run["initial"]["params"]["fraction"], 1 / 6)
+
+    def test_bic_choice_cannot_change_with_unchanged_final_class(self):
+        change(self.historical, "bic_class", lambda value: 3 if value == 1 else 1)
+        run = self.check_run(False)
+        self.assertIn("initial_decisions", run["errors"])
+        self.assertEqual(run["initial"]["bic_changed"], 1)
+        self.assertEqual(run["initial"]["family_changed"], 0)
+
+    def test_bic_score_must_match_even_when_choices_match(self):
+        change(self.historical, "g3_bic", lambda value: np.nextafter(value, np.inf))
+        run = self.check_run(False)
+        self.assertIn("initial_drift", run["errors"])
+        self.assertEqual(run["initial"]["bic_changed"], 0)
+        self.assertEqual(run["initial"]["bic"]["changed"], 1)
+
+    def test_only_small_finite_cpu_trial_seed_drift_passes(self):
+        path = self.archive / "refined/c4/cpu/full/trials.npz"
+        key = "g3_residual_scan_seed_weighted_sse"
+        change(path, key, lambda value: np.nextafter(value, np.inf))
+        run = self.check_run()
+        self.assertEqual(run["status"], "drift")
+        archive = run["archives"]["trials"]
+        self.assertFalse(archive["numerical_equal"])
+        self.assertFalse(gate._matches_history(archive, "c4", "trials", "trf"))
+        self.assertFalse(gate._matches_history(archive, "c4", "refined", "cpu"))
+        change(path, key, lambda value: value + 1.)
+        self.assertIn("trials_drift", self.check_run(False)["errors"])
+        change(path, key, lambda value: np.nan)
+        run = self.check_run(False)
+        self.assertIn("trials_drift", run["errors"])
+        self.assertEqual(run["archives"]["trials"]["drift"][0]["nonfinite_mismatches"], 1)
 
     def test_decisions_and_reconstruction_checked_independently(self):
         change(self.historical, "final_class", lambda value: 3 if value == 1 else 1)
@@ -117,6 +180,19 @@ class PhoebeVerificationTests(unittest.TestCase):
         report = gate.verify(self.reference, self.archive, screens=screens)
         self.assertFalse(report["passed"])
         self.assertFalse(report["screens"][0]["equal"]["candidate_mask"])
+
+    def test_ad_roundoff_and_nonfinite_change(self):
+        prepared = self.base / "new/prepared"
+        shutil.copytree(self.frozen, prepared)
+        for value, expected in ((lambda x: np.nextafter(x, np.inf), True), (lambda x: np.inf, False)):
+            path = prepared / "screen.npz"
+            change(path, "ad", value)
+            meta = read_json(prepared / "metadata.json")
+            meta["artifact_sha256"]["screen.npz"] = digest(path)
+            save_json(prepared / "metadata.json", meta)
+            report = gate.verify(self.reference, self.archive, screens=[("test", "c4", prepared)])
+            self.assertEqual(report["passed"], expected)
+            self.assertEqual(report["screens"][0]["errors"], [] if expected else ["screen.npz_drift"])
 
     def test_tracked_cli(self):
         config = gate.Config(None, {"RESULTS_ROOT": str(self.base / "tracking"), "SCHEDULER": "slurm"})

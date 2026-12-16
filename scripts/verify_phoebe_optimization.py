@@ -30,7 +30,7 @@ from rtn.tracking import link, track
 from scripts.analysis_integrity import _path, compare
 from scripts.benchmark_blocks import BLOCKS, METHODS
 from scripts.compare_fel_blocks import PHASES, PREPARED_ARCHIVES, load_reference, numeric_fields, summarize_run
-from scripts.verify_fel_optimization import ARCHIVES, CHECK_ERRORS, MEASUREMENTS, _Parser, _field
+from scripts.verify_fel_optimization import ARCHIVES, CHECK_ERRORS, MEASUREMENTS, _Parser, _archive_drift
 
 
 SCREEN_FIELDS = {"ad", "ad_mask", "candidate_mask", "coords", "sensor_coords", "split", "frame_test_mask",
@@ -39,19 +39,22 @@ SCREEN_FIELDS = {"ad", "ad_mask", "candidate_mask", "coords", "sensor_coords", "
 PREPARATION = ("sensor", "shape", "origin", "frame_count", "candidate_count", "raw_sha256",
                "ordered_frame_manifest_sha256", "source_metadata_sha256", "dither_seed", "pixel_split_seed",
                "ad_threshold", "clip_scale")
+# The old-code replay reproduced the current CPU trials. Limit the historical
+# exception to the six fields and per-camera maxima reported in
+# results/modular/phoebe-optimization-20261215/{README.md,verify.json}.
+CPU_SEED_FIELDS = {
+    "g3_nested_scan_seed_weighted_sse", "g3_nested_seed_weighted_sse",
+    "g3_residual_scan_seed_weighted_sse", "g3_residual_seed_weighted_sse",
+    "g5_residual_scan_seed_weighted_sse", "g5_residual_seed_weighted_sse",
+}
+CPU_SEED_ATOL = {"c4": 1.71e-13, "c5": 1.82e-12}
 
 
 def _archive(old, new):
     diff = compare(old, new)
     arrays = diff["arrays"]
     require(arrays, "Empty archive")
-    drift = []
-    for item in arrays:
-        if item["status"] == "equal":
-            continue
-        key = item["name"]
-        field = key if key in SCREEN_FIELDS else _field(key)
-        drift.append(dict(field=field, **{k: v for k, v in item.items() if k not in ("path", "name")}))
+    drift = _archive_drift(arrays, screen_fields=SCREEN_FIELDS)
     return dict(sha256={name: diff[source]["files"][old.name]["sha256"]
                        for name, source in (("historical", "before"), ("current", "after"))},
                 arrays=len(arrays), changed_arrays=len(drift), drift=drift,
@@ -59,6 +62,25 @@ def _archive(old, new):
                 incomparable_arrays=sum("mismatches" not in item for item in drift),
                 exact=diff["identical"], bitwise_equal=diff["bitwise_equal"],
                 numerical_equal=diff["numerical_equal"])
+
+
+def _matches_history(archive, camera, phase, method=None):
+    """Keep bitwise differences visible and bound permitted numerical drift."""
+    if phase == "screen.npz":
+        fields, atol = {"ad"}, 8 * np.spacing(float(BLOCKS[camera][0]))
+    elif phase == "trials" and method == "cpu" and camera in CPU_SEED_ATOL:
+        fields, atol = CPU_SEED_FIELDS, CPU_SEED_ATOL[camera]
+    else:
+        return archive["numerical_equal"]
+    for diff in archive["drift"]:
+        if diff["status"] == "bits":
+            continue
+        delta = diff.get("max_abs_diff")
+        if not (diff["status"] == "changed" and diff["field"] in fields
+                and diff["nonfinite_mismatches"] == 0
+                and isinstance(delta, (int, float)) and 0 <= delta <= atol):
+            return False
+    return True
 
 
 def _delta(left, right):
@@ -84,6 +106,7 @@ def _decisions(old, new):
         coords = np.any(a["sensor_coords"] != b["sensor_coords"], axis=1)
         classified = (x != 0) & (y != 0)
         result = dict(candidates=n, sensor_coords_changed=int(coords.sum()),
+                      bic_changed=int(np.count_nonzero(a["bic_class"] != b["bic_class"])),
                       family_changed=int((x != y).sum()), unclassified_pairs=int((~classified).sum()),
                       binary_changed=int((classified & ((x > 1) != (y > 1))).sum()))
         if coords.any():
@@ -130,12 +153,13 @@ def _run(directory, archive, reference, prepared, camera, method, experiment_id)
             item = archives[phase] = _archive(old, new)
             if item["incomparable_arrays"]:
                 errors.append(phase + "_fields")
+            elif not _matches_history(item, camera, phase, method):
+                errors.append(phase + "_drift")
             if phase in PHASES:
                 stats = result[phase] = _decisions(old, new)
-                if stats["sensor_coords_changed"] or stats["family_changed"] or stats["unclassified_pairs"]:
+                if (stats["sensor_coords_changed"] or stats["bic_changed"]
+                        or stats["family_changed"] or stats["unclassified_pairs"]):
                     errors.append(phase + "_decisions")
-                if item["incomparable_arrays"]:
-                    errors.append(phase + "_structure")
         except CHECK_ERRORS:
             errors.append(phase + "_invalid")
     try:
@@ -174,15 +198,8 @@ def _screen(directory, reference, prepared, camera, experiment_id):
     for name in PREPARED_ARCHIVES:
         try:
             item = archives[name] = _archive(reference / name, directory / name)
-            for diff in item["drift"]:
-                if diff["status"] == "bits":
-                    continue
-                if (name == "screen.npz" and diff["field"] == "ad" and diff["status"] == "changed"
-                        and not diff["nonfinite_mismatches"]
-                        and diff["max_abs_diff"] <= 8 * np.spacing(float(BLOCKS[camera][0]))):
-                    continue
+            if not _matches_history(item, camera, name):
                 errors.append(name + "_drift")
-                break
         except CHECK_ERRORS:
             errors.append(name + "_invalid")
     try:

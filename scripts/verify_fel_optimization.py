@@ -1,8 +1,8 @@
 """Verify paired FEL solver measurements against frozen inputs and historical receipts.
 
 Run inside a CPU allocation with the same RTN_EXPERIMENT_ID as the solver jobs.
-Historical output hashes are an independent comparison, never a substitute for
-checking both new runs and their numerical archives.
+Both runs must reproduce the historical archive hashes and pass independent
+reconstruction of the scientific outputs.
 """
 
 import argparse
@@ -63,6 +63,18 @@ def _field(key):
     return key if suffix in FIT_FIELDS else "other"
 
 
+def _archive_drift(arrays, *, screen_fields=()):
+    """Keep comparison statistics without publishing paths or arbitrary member names."""
+    drift = []
+    for array in arrays:
+        if array["status"] == "equal":
+            continue
+        key = array["name"]
+        field = key if key in screen_fields else _field(key)
+        drift.append(dict(field=field, **{k: v for k, v in array.items() if k not in ("path", "name")}))
+    return drift
+
+
 def _historical(history, camera, method):
     name = f"{camera}/{method}/run.json"
     expected, = [line.split()[0] for line in (history / "checksums.sha256").read_text().splitlines()
@@ -95,17 +107,10 @@ def _archive(left, right, path, historical):
     diff = compare(left / path, right / path)
     name = Path(path).name
     data = {arm: diff[arm]["files"][name] for arm in ARMS}
-    drift = []
-    for array in diff["arrays"]:
-        if array["status"] == "equal":
-            continue
-        # Never publish user-controlled filenames or arbitrary archive member names.
-        drift.append(dict(field=_field(array["name"]),
-                          **{k: v for k, v in array.items() if k not in ("path", "name")}))
     return {
         "sha256": {**{arm: record["sha256"] for arm, record in data.items()}, "historical": historical},
         "bytes": {arm: record["size"] for arm, record in data.items()},
-        "arrays": len(diff["arrays"]), "drift": drift,
+        "arrays": len(diff["arrays"]), "drift": _archive_drift(diff["arrays"]),
         "exact": diff["identical"] and diff["bitwise_equal"],
     }
 
@@ -209,6 +214,9 @@ def _pair(roots, camera, method, reference, prepared, history):
             archives[name] = _archive(paths["before"], paths["after"], path, historical)
             if not archives[name]["exact"]:
                 errors.append(name + "_drift")
+            for arm in ARMS:
+                if historical is not None and archives[name]["sha256"][arm] != historical:
+                    errors.append(f"{arm}_{name}_historical")
         except CHECK_ERRORS:
             errors.append(name + "_invalid")
     pairs = {}

@@ -92,7 +92,12 @@ class FELVerificationTests(unittest.TestCase):
         old = read_json(directory / "run.json")
         old["artifacts"]["refined/trials.npz"] = "0" * 64
         self.historical(old)
-        self.assertEqual(self.check(True)[0]["historical_matches"], {"before": 2, "after": 2})
+        report, pair = self.check()
+        self.assertEqual(report["exact_archives"], 3)
+        self.assertEqual(report["verified_pairs"], 0)
+        self.assertEqual(report["historical_matches"], {"before": 2, "after": 2})
+        self.assertCountEqual(pair["errors"], ["before_trials_historical", "after_trials_historical"])
+        old = read_json(directory / "run.json")
         old["input"]["ordered_frame_manifest_sha256"] = "0" * 64
         self.historical(old)
         self.check()
@@ -109,7 +114,9 @@ class FELVerificationTests(unittest.TestCase):
         report, pair = self.check()
         self.assertEqual(report["exact_archives"], 0)
         self.assertEqual(report["historical_matches"], {"before": 3, "after": 0})
-        for archive in pair["archives"].values():
+        for phase, archive in pair["archives"].items():
+            self.assertIn(f"after_{phase}_historical", pair["errors"])
+            self.assertNotIn(f"before_{phase}_historical", pair["errors"])
             change, = archive["drift"]
             self.assertEqual(change["mismatches"], 1)
 
