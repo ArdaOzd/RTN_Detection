@@ -28,10 +28,14 @@ INPUT_KEYS = (
     "source_metadata_sha256", "artifact_sha256",
 )
 PREPARED_ARCHIVES = ("screen.npz", "hist.npz", "all_hist.npz")
+STAGE_METRICS = ("wall_seconds", "cpu_seconds") + tuple(
+    f"{scope}_{name}"
+    for scope in ("process_tree", "root_process")
+    for name in ("sample_count", "sample_interval_seconds", "peak_rss_bytes", "peak_pss_bytes",
+                 "mean_pss_bytes", "pss_sampled_seconds", "peak_processes", "peak_threads")
+)
 RESOURCE_FIELDS = (
-    "wall_seconds", "cpu_seconds", "cpu_affinity_count", "own_high_water_rss_bytes",
-    "child_high_water_rss_bytes", "process_tree_sample_count", "process_tree_peak_rss_bytes",
-    "process_tree_peak_pss_bytes",
+    *STAGE_METRICS, "cpu_affinity_count", "own_high_water_rss_bytes", "child_high_water_rss_bytes",
 )
 RESOURCE_STAGES = (
     "load_shared_inputs", "fit_g1", "fit_g3", "fit_g5", "worker_accounting", "cpu_worker_accounting",

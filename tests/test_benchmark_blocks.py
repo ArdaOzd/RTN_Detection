@@ -14,7 +14,8 @@ from scripts import benchmark_screening
 from scripts.benchmark_blocks import check_input, gpu_summary
 from scripts.benchmark_screening import compare_arrays, ordered_paths
 from scripts.compare_block_labels import decisions
-from scripts.report_block_benchmark import collect, render
+from scripts.compare_fel_blocks import resources
+from scripts.report_block_benchmark import collect, read, render
 from rtn.processing import LEDGER, uuid7
 
 
@@ -46,6 +47,37 @@ class BenchmarkTests(unittest.TestCase):
         for row in rows:
             for key in ("run_id", "job_id", "experiment_id"):
                 self.assertIn(row[key], report)
+
+    def test_root_samples_stay_separate_from_tree_peaks_in_comparison_and_report(self):
+        samples = dict(process_tree_peak_pss_bytes=None, process_tree_sample_count=0,
+                       root_process_sample_count=2, root_process_sample_interval_seconds=1,
+                       root_process_peak_pss_bytes=9 << 20, root_process_peak_rss_bytes=12 << 20,
+                       root_process_mean_pss_bytes=8 << 20, root_process_pss_sampled_seconds=2,
+                       root_process_peak_processes=1, root_process_peak_threads=3)
+        measured = resources({"resources": dict(samples, cuda_allocator=None, stages={"fit_g1": samples})})
+        self.assertEqual(measured["stages"]["fit_g1"], samples)
+        self.assertEqual({key: measured[key] for key in samples}, samples)
+
+        def partial(path):
+            data = read(path)
+            if path.name == "comparison.json":
+                runs = data["cameras"]["c4"]["runs"]
+                for phase in ("initial", "refined"):
+                    runs["cpu"][phase]["resources"] = measured
+                runs["trf"]["initial"]["resources"] = measured
+                runs["trf"]["refined"]["resources"] = {"process_tree_peak_pss_bytes": 4 << 20}
+            return data
+
+        with patch("scripts.report_block_benchmark.read", side_effect=partial):
+            rows = collect(LEDGER.parent / "modular/fel-blocks-20261214")
+        self.assertIsNone(rows[0]["peak_pss_mib"])
+        self.assertEqual((rows[0]["root_peak_pss_mib"], rows[0]["root_peak_rss_mib"]), (9, 12))
+        self.assertEqual((rows[1]["peak_pss_mib"], rows[1]["root_peak_pss_mib"]), (4, 9))
+        html = render(rows)
+        self.assertIn("Tree PSS (MiB)", html)
+        self.assertIn("Root RSS (MiB)", html)
+        self.assertIn("<td>—</td><td>9</td><td>12</td>", html)
+        self.assertIn("unavailable measurement", html)
 
     def test_roundoff_never_excuses_changed_masks_histograms_or_large_score_errors(self):
         with TemporaryDirectory() as work:

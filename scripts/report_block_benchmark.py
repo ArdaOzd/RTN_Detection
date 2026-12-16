@@ -17,6 +17,11 @@ def read(path):
     return json.loads(path.read_text())
 
 
+def peak_mib(result, field):
+    observed = (result[phase]["resources"].get(field) for phase in ("initial", "refined"))
+    return max((value / 2**20 for value in observed if value is not None), default=None)
+
+
 def collect(root, *, historical_ids=False):
     history = {}
     if historical_ids:
@@ -62,14 +67,19 @@ def collect(root, *, historical_ids=False):
                 estimated_total_s=start + seconds, total_speedup=(start + cpu) / (start + seconds),
                 host_cpus=timing["cpus"], cpu_s=timing["cpu_seconds"],
                 cpu_grant_pct=100 * timing["cpu_seconds"] / (seconds * timing["cpus"]),
-                peak_pss_mib=max(result[k]["resources"]["process_tree_peak_pss_bytes"]
-                                 for k in ("initial", "refined")) / 2**20,
+                peak_pss_mib=peak_mib(result, "process_tree_peak_pss_bytes"),
+                root_peak_pss_mib=peak_mib(result, "root_process_peak_pss_bytes"),
+                root_peak_rss_mib=peak_mib(result, "root_process_peak_rss_bytes"),
                 gpu_mean_pct=gpu.get("mean_pct"), gpu_peak_pct=gpu.get("peak_pct"),
                 gpu_peak_mib=gpu.get("peak_memory_mib"), samples=gpu.get("samples"),
                 single=count["1"], three=count["3"], five=count["5"], unavailable=count["0"],
                 vs_cpu_family=labels["family_changes"], vs_cpu_binary=labels["binary_changes"],
                 vs_cpu_weighted_sse_pct=metric["scores"]["weighted_sse"]["selected"]["percent_change"],
                 vs_prior_family=comparison[camera][method]["refined"]["changed_family"], **ids))
+    # Keep the frozen CSV schema when there are no root-only measurements.
+    if all(r["root_peak_pss_mib"] is None and r["root_peak_rss_mib"] is None for r in rows):
+        for row in rows:
+            del row["root_peak_pss_mib"], row["root_peak_rss_mib"]
     return rows
 
 
@@ -131,9 +141,18 @@ def render(rows):
         references = "<h2>Processing records</h2>" + table([dict({"job_id": None}, **r) for r in rows], [
             ("Experiment UUID", "experiment_id", ""), ("Job UUID", "job_id", ""),
             ("Run UUID", "run_id", "")])
+    memory = [("RAM (MiB)", "peak_pss_mib", ".0f")]
+    memory_note = "RAM is the sampled process-tree\npeak proportional set size."
+    if "root_peak_rss_mib" in rows[0]:
+        memory = [("Tree PSS (MiB)", "peak_pss_mib", ".0f"), ("Root PSS (MiB)", "root_peak_pss_mib", ".0f"),
+                  ("Root RSS (MiB)", "root_peak_rss_mib", ".0f")]
+        memory_note = ("Tree PSS is the peak proportional set size across the observed process tree. "
+                       "Root peaks cover only the analyzer when its children could not be enumerated.")
+    if "root_peak_rss_mib" in rows[0] or any(row["peak_pss_mib"] is None for row in rows):
+        memory_note += " A dash marks an unavailable measurement."
     times = table(rows, [("Fit (s)", "initial_s", ".2f"), ("Refine (s)", "refine_s", ".2f"),
                          ("Process (s)", "process_s", ".2f"), ("CPU grant %", "cpu_grant_pct", ".1f"),
-                         ("RAM (MiB)", "peak_pss_mib", ".0f"), ("GPU mean %", "gpu_mean_pct", ".1f"),
+                         *memory, ("GPU mean %", "gpu_mean_pct", ".1f"),
                          ("GPU peak %", "gpu_peak_pct", ".0f"), ("VRAM (MiB)", "gpu_peak_mib", ".0f")])
     labels = table(rows, [("1G", "single", ","), ("3G", "three", ","), ("5G", "five", ","),
                           ("Family Δ", "vs_cpu_family", ","), ("Binary Δ", "vs_cpu_binary", ","),
@@ -163,8 +182,7 @@ Bars show speedup within each camera. A longer bar is faster.</p>
 <div class="cards">{chart('c4', rows)}{chart('c5', rows)}</div>
 <h2>Where the time went</h2>
 {times}
-<p class="note">CPU grant is the percentage of assigned CPU time used. RAM is the sampled process-tree
-peak proportional set size. GPU activity and device memory were sampled every 250 ms throughout the
+<p class="note">CPU grant is the percentage of assigned CPU time used. {memory_note} GPU activity and device memory were sampled every 250 ms throughout the
 process, including startup. Fit and refinement exclude process startup and other overhead.</p>
 <h2>Pixel decisions after refinement</h2>
 {labels}
