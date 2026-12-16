@@ -13,6 +13,20 @@ Git carries the portable evidence for each study. A complete reconstruction also
 | FEL optimization | [Measured changes and replay](modular/fel-optimization-20261215/README.md), [reservation sweep](modular/fel-optimization-20261215/README.md#changing-the-reservation), [PBS accounting](modular/fel-optimization-20261215/resources.md) | Ordered paper tiles, original top-left stacks and conversion receipts, frozen preparations and private run inventories |
 | Phoebe verification | [Timing and numerical checks](modular/phoebe-optimization-20261215/README.md), [cross-site comparisons](modular/phoebe-optimization-20261215/cross-site.csv), [Slurm accounting](modular/phoebe-optimization-20261215/resources.md) | Original paper and solver archives, matched preparations and private inventories from both sites |
 
+## Replay an optimization fit
+
+The [FEL receipts](modular/fel-optimization-20261215/receipts/) cover 62 completed fits and the [Phoebe receipts](modular/phoebe-optimization-20261215/receipts/) cover 25. Each directory has a separate `checksums.sha256`. The original December 15 manifests remain frozen. The interrupted FEL attempt remains in the processing ledger and has no completed fit to replay.
+
+Choose a completed `run_id` in the site's `profiles.json`. Its `receipts/<run_id>/run.json` records the source commit under `revision.commit`, the preparation under `input`, the recipe and the expected archive digests. Restore the exact prepared directory, including its original metadata. Set `PREPARED` to its absolute path and `RUN_UUID` to the chosen ID. From the repository root, use a fresh destination and follow the [submission and accounting guide](../docs/processing.md). For example, for FEL use
+
+```sh
+STUDY="$PWD/results/modular/fel-optimization-20261215"
+python3 -m codes.modular.main "$PREPARED" "replays/$RUN_UUID" \
+    --replay "$STUDY/receipts/$RUN_UUID" --submit
+```
+
+For Phoebe, set `STUDY` to the Phoebe study directory. When checking the original implementation, submit from a separate checkout of the recorded revision and keep `STUDY` pointing to the checkout containing the receipts. Replay checks all three numerical archive hashes. It does not recreate pipeline scheduling or measure the original throughput.
+
 ## Check a clone or restored archive
 
 The [FEL study](modular/fel-blocks-20261214/) has its own [checksums](modular/fel-blocks-20261214/checksums.sha256). From the repository root, `python3 scripts/verify_results_archive.py --compact` checks the versioned evidence against [archive-index.json](archive-index.json). Run `python3 scripts/verify_results_archive.py` with the full archives restored under `results/singular/`. It verifies sizes and SHA-256 digests for both historical inventories and reports missing or altered files. A Git-only checkout is expected to fail this second check.

@@ -1,0 +1,251 @@
+{
+  "schema": 1,
+  "experiment_id": "01a279f3-6482-7b10-b21a-18dc0eedf75a",
+  "job_id": "01a27a53-c446-7498-a7f5-018aa614df75",
+  "run_id": "01a27a57-cab4-7eae-9c63-90f3ff112d91",
+  "started_utc": "2026-12-15T15:35:03.718704+00:00",
+  "status": "complete",
+  "recipe": {
+    "reuse_prepared": true,
+    "sensor": "c5",
+    "method": "adam",
+    "fitter": {
+      "components": 5,
+      "review": "identifiable",
+      "candidate_limit": null,
+      "fit_split": "all",
+      "pixel_split": "all",
+      "max_steps": 1200,
+      "patience": 120,
+      "stop_rel": 1e-08,
+      "learning_rate": 0.017,
+      "dtype": "float32",
+      "compact_every": 16
+    },
+    "selection": {
+      "version": 1,
+      "seed": 215970,
+      "families": {
+        "3": {
+          "residual": {
+            "projection_margin": 0.01
+          },
+          "nested": {
+            "projection_margin": 0.01,
+            "unexplained_fraction": 0.35
+          }
+        },
+        "5": {
+          "residual": {
+            "projection_margin": 0.01
+          }
+        }
+      }
+    },
+    "visualizer": {
+      "figsize": [
+        8,
+        4.5
+      ],
+      "dpi": 120,
+      "cmap": "viridis",
+      "normalization": "counts",
+      "show_components": true,
+      "curve_points": 512
+    },
+    "logger": {
+      "progress": true
+    }
+  },
+  "versions": {
+    "python": "3.11.13",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "astropy": "7.1.0",
+    "torch": "2.7.0",
+    "matplotlib": "3.10.3"
+  },
+  "revision": {
+    "commit": "ebe18622c0a1a7faba7c9957499ce24e2694969d",
+    "source_changes": false
+  },
+  "source_sha256": {
+    "codes/modular/__init__.py": "445a4813a9f6cf61ba681e5e0334ddcd7b7da28da1ac475b52b25cfe2f28a8da",
+    "codes/modular/analyzer.py": "5f7d55d8e43941745a8ea77c02eb8bd196475dba86fea901416e6a2162585343",
+    "codes/modular/anderson_darling.py": "4ef0a94737c8dd32eb0cfffe232e697ec8c997c2706d022a194e2d0c084bf544",
+    "codes/modular/archive_cache.py": "8b30856d34a07981a8f702966934762c06eaa331194dd38d39d2d36889553675",
+    "codes/modular/archive_paper_tile.py": "a55f7b10a1a6f61a60af45f8ce2174ea446fb5b339e7929be385fbd34915fdb4",
+    "codes/modular/cluster.py": "5957385585b8ee49e05487bf87ee94a32b6941f3ec5d8e65c455bf0250aeaaf5",
+    "codes/modular/common_fit.py": "5f20b06e64b67dcd4d9276cde74dd65b66776a4e7b3884ed79e27cdf0ea5b3ad",
+    "codes/modular/compare.py": "0c01b0231f821e5e5a1fdffde725075ece1e065fb2e034025f8cb44125cf712c",
+    "codes/modular/compare_data.py": "4340504c9a28d361ba5b6cc2313e6e9044d432a8bea6e19343c80116fff8e670",
+    "codes/modular/cpu_fit.py": "b783d256091e8b737a82cb87e153ef2b41beedcfc91c37b67b28128bb18409c1",
+    "codes/modular/evaluate_refinement.py": "11e312479ad5ecb89cbf19566c212a871b485ce1e9d4475f4f1f1e00e8c89de5",
+    "codes/modular/fitting.py": "81ef4f300928d7a5702f7a53a0b1b24dac97dd3b3f169fbb69f88878a55b5d65",
+    "codes/modular/gpu_adaptive.py": "b7a44cb5121a70b9f97ce099b353b907a198ad6a7a7067613ff088692ae4c01f",
+    "codes/modular/gpu_fit.py": "f99147e5c6aa8328f0a28f20cc596a7cf63f78091e0e8f5bacc16a0237616c12",
+    "codes/modular/gpu_fused_adam.py": "029cc18ac37c8ebccab5b2ca7a2ba4f451e16a264288d48e34a132ceb79331b6",
+    "codes/modular/gpu_lm.py": "45720076920edae7b1b2f0be6aa06fe96252ca73191047cc1d5c3827da0abc22",
+    "codes/modular/gpu_trf.py": "8b2e16f2891a0ff2b8021009fa6997b885838f71b2842e2a85b64dc2c325ba06",
+    "codes/modular/gpu_varpro.py": "0f3b942544f9f669755f0ecb6ff720ec4bddaca6692a30ff2fd1742c24f33573",
+    "codes/modular/images.py": "14c5eb970aba5dc49a9f9368c4ffb5db3e39f076a27a0e0d013890a587cd8e4e",
+    "codes/modular/main.py": "943e507c80e7c03d58357e140fd896090cfdf006c9858bfc4694790ade9082f7",
+    "codes/modular/nested_selector.py": "8959f9eca2c999e0ef14ae7ddc1af7a9d342def4a0944052d0b1db60a51b1e01",
+    "codes/modular/npy.py": "e3c3391698914e4def1d2b78330ad8aa4c3ddc11978de8eee3e769e74552b4d2",
+    "codes/modular/paired_rows.py": "16ec2a20b4218a2fba2109884d4f89aced9d39a92f64487564b7f5b7404027ac",
+    "codes/modular/pipeline.py": "eb3c05bf52752f34725991b0cbbe180ebc3d7584e464922e4f646fbfd2581fda",
+    "codes/modular/polish_dev.py": "afa7fdc8dfd68416b0e481ae9fdf1be73fb585e82371a6420f209f59c4a34238",
+    "codes/modular/prepare_paper_tile.py": "1e44444e61c1c6dc521ddf01452d914d9eb1ba35e9ea9fbdba1ad76ca4b6d558",
+    "codes/modular/refine.py": "79ba2f9e69a1896879e30a15b4afe3b256966669676c1edc50ca0b2db49ff643",
+    "codes/modular/render_report.py": "92720f30d2820856af64a76d7260032ada0b22eabe9a29fb4c1bd3f8ab99adcb",
+    "codes/modular/render_residual_atlas.py": "4a71f496df85e96ea8e179deb4a4e85f9f230e4fc9c23fad0833092f1ac83542",
+    "codes/modular/residual_atlas.py": "f7352fa4a41d92b884e8772ebbbdd24bcfba81990e6ebe876af9b849d77f6624",
+    "codes/modular/residual_selector.py": "4c6e5a8d3f70921537f58cb16ed9350d17945667edb1020cb6c37f83e56c30c1",
+    "codes/modular/run_logger.py": "720e030e8911fc44c57a9295739a08a75cb4312bdf94a2e36cd8aef8c094f8b7",
+    "codes/modular/science.py": "999301ca4efb72de6d499419794142a8f385b5893dec9471496a039da9bd2dc5",
+    "codes/modular/science_temporal.py": "d11f67807ccc2a5b436af0da18bddf1552617d720865c1f74650d0c6a6bfdf77",
+    "codes/modular/seed_dev.py": "e6872c7a986edda7209607c021c8e2acc40e0690d80eb59e30a778130b2e900d",
+    "codes/modular/selection.py": "98fbe73aba4f0eb050fd003bbaa1f97a3f702ff4786484a5bcd3c90d109f1367",
+    "codes/modular/selector_math.py": "76be5c4d5b5a10d91fd43238395c89d4f3b393c1fa075982eb5322ed37c362bf",
+    "codes/modular/solver_metrics.py": "886106066b3339e5ec3bbdec99d3293a8a8a9e1a308fc916ab6e35a2760fbcf7",
+    "codes/modular/solver_report.py": "7cc55b2e3028d5fc519ea9a4617d705f53b2b91bf602316758c1d4ae3fb5f9d0",
+    "codes/modular/solver_study.py": "17e4def753779ae85fe7b4258778fa76a7fb98f2182ab9ebe14c85f675bb7aa8",
+    "codes/modular/solver_summary.py": "4af1d3e34be2343fc65801b67338139702c06e7c16176a7c14b843413293d305",
+    "codes/modular/solver_sweep.py": "47050f1a8d148fb287784c7120b60cee2e22682bf5f1dc06e29a0faf6725c80e",
+    "codes/modular/stage_resources.py": "a29b51292ca2daeeb5310a7a36aeb74befcbf291bc56abfaf223fa3ce069b1c1",
+    "codes/modular/verify_results.py": "6c9d0ed18456d47b6fc844062b356166e95f70fa56cc635a698e7eef9887b5b3",
+    "codes/modular/visualization.py": "16aef3afd00668d0c83d41c7061fb88b8f4e9cf44ac90ec50926b904e27db78f",
+    "codes/modular/worker_pool.py": "7368ca942cc82d5336966bff9335a318dc4247fb581271cb833b4f32dc745ed1",
+    "rtn/__init__.py": "fa65e59e71f7fd0a9d09eedc16462642891611e45fe8510f280acc9cb6c9db34",
+    "rtn/__main__.py": "4f74626403425e59e0b4baa45927c06384d459d307c56b38c27908105a1f0f3e",
+    "rtn/accounting.py": "7855a61208c64d248bdb413a613066e3f2e777c8ece13ffad08c30bc25e527b9",
+    "rtn/data.py": "eb3a801af4257cf4f2787708ff0b2d9952fa065e5f55031622769189bfa6256b",
+    "rtn/fit.py": "e9db83cf966a731878714d7a0445126ff5c29b83489cf95d50be43552462dbcf",
+    "rtn/models.py": "534ea18ede9adaed0a3968530c66ebb19b76115097a99c90330883d4de63e0cd",
+    "rtn/plots.py": "2c069c7ace14b025f89e62722391aa1c0a5b3f058020d04be2b09a82b28d0683",
+    "rtn/process_usage.py": "dc8c40e4ae762a3ba94d367474eb29a93ff5e0b04365a3c4d58d8d548c3c7f24",
+    "rtn/processing.py": "493d2dfbcb7a93b002095375415d13fe9c0b5cb8d2a24024c90575ec5b232c26",
+    "rtn/runtime.py": "6da2c8a6900abccca51fb7d8796d43e993ed3a6a13ba3e9ad017d2918a66d399",
+    "rtn/screen.py": "447370844e05d594a25a48e181e6a3662816ca2463aecf12fe86b1dc47899dfb",
+    "rtn/stage_runner.py": "9629ff9f0b2617da7e2f54906f432d71bffecbb277b97032fec6ee73e907fdb6",
+    "rtn/stream.py": "d035945ce55e679b45559e5c5c4c62b445f58bb3d67a6b148e55e71fa274b16a",
+    "rtn/tracking.py": "59e612db2b21653c37e7d4148e0b63d2d6a2624be21fe9c4663b2264a36da743"
+  },
+  "stages": {
+    "resources": {
+      "status": "complete",
+      "started_utc": "2026-12-15T15:35:03.783492+00:00",
+      "device": "cuda",
+      "workers": 4,
+      "batch_size": 2048,
+      "refine_batch_size": 2048,
+      "seconds": 3.079694239422679
+    },
+    "reuse_prepared": {
+      "status": "complete",
+      "started_utc": "2026-12-15T15:35:06.868591+00:00",
+      "sensor": "c5",
+      "candidates": 14526,
+      "seconds": 0.0010592592880129814
+    },
+    "fit": {
+      "status": "complete",
+      "started_utc": "2026-12-15T15:35:06.874744+00:00",
+      "candidates": 14526,
+      "classes": {
+        "0": 0,
+        "1": 3906,
+        "3": 8238,
+        "5": 2382
+      },
+      "seconds": 71.72735961992294
+    },
+    "refine": {
+      "status": "complete",
+      "started_utc": "2026-12-15T15:36:18.610387+00:00",
+      "classes": {
+        "0": 0,
+        "1": 3542,
+        "3": 8668,
+        "5": 2316
+      },
+      "trials": {
+        "3": {
+          "residual": {
+            "attempted": 1576,
+            "scanned": 14526,
+            "objective_improved_vs_baseline": 1576,
+            "trigger_counts": {
+              "1": 1576
+            },
+            "extra_nfev": 909796,
+            "status_counts": {
+              "1": 1576
+            }
+          },
+          "nested": {
+            "attempted": 1299,
+            "scanned": 14526,
+            "objective_improved_vs_baseline": 1237,
+            "trigger_counts": {
+              "1": 568,
+              "2": 118,
+              "3": 613
+            },
+            "extra_nfev": 800853,
+            "status_counts": {
+              "1": 1299
+            }
+          }
+        },
+        "5": {
+          "residual": {
+            "attempted": 4319,
+            "scanned": 14526,
+            "objective_improved_vs_baseline": 4319,
+            "trigger_counts": {
+              "1": 4319
+            },
+            "extra_nfev": 2083892,
+            "status_counts": {
+              "0": 18,
+              "1": 4301
+            }
+          }
+        }
+      },
+      "seconds": 13.677592691965401
+    }
+  },
+  "artifacts": {
+    "initial/metadata.json": "b40d6a269ff2177c14148d4a39b1420bf2b43dcf5763ff2ca35c02827fb7a3a3",
+    "initial/fits.npz": "b2c534f020792213b8d60d35b5864c5689f8725a222a0006cf539019809ec8eb",
+    "policy.json": "2c73f5a7c3908f526444fa0746f365311b00df7af2f194437918d51c594b1a9b",
+    "refined/metadata.json": "24cf1e0eddb2c6d0087b558bce228eadc9b82699ce47d5be52809571c4dc4fee",
+    "refined/fits.npz": "f3de158e99b992d6c9205e253cc1e60f0fc18a05205b24e1951ab12da6cfcabb",
+    "refined/trials.npz": "2c2450374ed2b20d9c6628e59f2689415b97e608bd12cd0ad4d895b614c7843a"
+  },
+  "input": {
+    "sensor": "c5",
+    "shape": [
+      10000,
+      256,
+      256
+    ],
+    "origin": [
+      256,
+      256
+    ],
+    "raw_sha256": "6740bf6f911f682daed1c4c9203ae5bbf291118f8f94e1b84b21f18b442c02e3",
+    "ordered_frame_manifest_sha256": "f45550e53020049f02b3eafd70e1e3d310fa92ac7de5a7580ccd722b660d43cd",
+    "source_metadata_sha256": "f2c174d8bd26e8c0b882da5f7842fca5308fa68090c9b92ddbd0f74ff19890d2",
+    "artifact_sha256": {
+      "screen.npz": "1498d791fd6507667de33d8486df99a75acc723b462b6a3ed5d7de9b0084a24d",
+      "hist.npz": "82cfabb6dd03e04ff2c6fd2d8a4d79cb60d1b3736df8153f23c9c46a3c43ef8f",
+      "all_hist.npz": "2556de18b97bc0be3935169b8759a9d2b98bf099dc311ed8f429622cd0e6a252"
+    },
+    "prepared_metadata_sha256": "aafb17ccfd90c35e0a6c8da703b590dd744f0bc39c673dcb51c94e7b9385ec89"
+  },
+  "finished_utc": "2026-12-15T15:36:32.374661+00:00",
+  "wall_seconds": 88.65597733855247
+}
