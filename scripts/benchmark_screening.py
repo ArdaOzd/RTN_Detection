@@ -1,35 +1,21 @@
 """Time ordered FITS decoding and AD screening with the published block limits."""
 
-import argparse
 from pathlib import Path
 import shutil
+import sys
 from tempfile import TemporaryDirectory
 import time
 
 import numpy as np
 
-from codes.modular.cluster import Config, allocation
+from codes.modular.cluster import Config, JobParser, allocation
 from codes.modular.compare_data import digest, prepare, read_json, save_json
+from codes.modular.mapped_screening import ordered_paths
 from codes.modular.stage_resources import Resources
 from rtn.data import _read_frames, plan_groups
 from rtn.processing import public_ids
-from rtn.tracking import link, track
+from rtn.tracking import link, require_submitted_revision, track
 from scripts.benchmark_blocks import BLOCKS, check_input
-
-
-def ordered_paths(manifest, directory, count):
-    import json
-    paths = []
-    with manifest.open() as stream:
-        for index, line in enumerate(stream):
-            item = json.loads(line)
-            name = Path(item["name"])
-            if item["index"] != index or name.name != item["name"] or name.suffix.lower() not in (".fit", ".fits"):
-                raise ValueError("Invalid acquisition order or frame name")
-            paths.append(directory / name)
-    if len(paths) != count or len(set(paths)) != count:
-        raise ValueError("Unexpected or duplicate frames")
-    return paths
 
 
 def compare_arrays(source, frozen, frame_count):
@@ -128,27 +114,28 @@ def benchmark(camera, directory, reference, output, record, *, retain_paper=Fals
     save_json(output / "parity.json", {**public_ids(record), **verify_preparation(camera, reference, output)})
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+def main(argv=None):
+    parser = JobParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--cameras", nargs="+", choices=BLOCKS, default=list(BLOCKS))
     parser.add_argument("--check-only", action="store_true", help="Recheck saved preparations without reading FITS")
     parser.add_argument("--retain-paper", action="store_true",
                         help="Retain the verified raw map and order metadata in the private run directory")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
     config = Config.load()
     config.require_allocation(scheduled=True)
     allocation()
     for camera in args.cameras:
         source = config.path(camera.upper() + "_FITS")
         reference = config.path("REFERENCE")
-        output = config.location("RESULTS_ROOT", args.output) / camera
+        output = config.result_path(args.output / camera)
         if not reference or (not source and not args.check_only):
             parser.error("Configure the FITS acquisition directories and REFERENCE")
         stage = "verify" if args.check_only else "screen"
         with track(stage, "Separate input decoding and preparation from array verification.",
                    method="dithered-ad", camera=camera, frames=BLOCKS[camera][0], pixels=256 * 256,
                    blocks=1, workload="Prepared array check" if args.check_only else "FITS and screening") as row:
+            require_submitted_revision(row)
             link(config, row["run_id"], "results", output)
             if args.check_only:
                 row["images_read"] = 0
@@ -158,4 +145,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as error:
+        sys.exit(f"Screening failed ({type(error).__name__}). Check the run receipt.")

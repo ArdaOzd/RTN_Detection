@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 import numpy as np
 
+from codes.modular import mapped_screening
 from codes.modular.cluster import Config
 from codes.modular.compare_data import PAPER_TILES, digest, prepare, read_json
 from rtn.processing import public_ids, read, uuid7, validate_row
@@ -29,7 +30,7 @@ class MemmapBenchmarkTests(unittest.TestCase):
 
     def test_generic_npy_reads_every_byte_and_retains_standard_archives(self):
         out = self.root / "output"
-        with patch.object(benchmark_memmap, "prepare", wraps=prepare) as call:
+        with patch.object(mapped_screening, "prepare", wraps=prepare) as call:
             data = benchmark_memmap.measure(self.source, "c5", out, origin=(19, 21))
         self.assertNotIn("workers", call.call_args.kwargs)
         self.assertEqual(data["pixel_sha256"], hashlib.sha256(self.values.tobytes()).hexdigest())
@@ -44,7 +45,7 @@ class MemmapBenchmarkTests(unittest.TestCase):
         for name, sha in data["artifact_sha256"].items():
             self.assertEqual(digest(out / "prepared" / name), sha)
         with self.assertRaises(FileExistsError):
-            benchmark_memmap.measure(self.source, "c5", out)
+            mapped_screening.measure(self.source, "c5", out)
 
     def _paper(self):
         paper = self.root / "private-acquisition"
@@ -66,8 +67,8 @@ class MemmapBenchmarkTests(unittest.TestCase):
         storage = values.transpose(1, 2, 0).copy()
         np.save(path, storage)
         with patch.dict(PAPER_TILES, {"c4": (len(values), (0, 0))}):
-            first = benchmark_memmap.measure(paper, "c4", self.root / "first")
-            last = benchmark_memmap.measure(path, "c4", self.root / "last")
+            first = mapped_screening.measure(paper, "c4", self.root / "first")
+            last = mapped_screening.measure(path, "c4", self.root / "last")
         self.assertEqual(first["ordered_frame_manifest_sha256"], digest(paper / "frames.jsonl"))
         self.assertEqual(first["source_metadata_sha256"], digest(paper / "tile.json"))
         self.assertEqual(first["pixel_sha256"], hashlib.sha256(values.tobytes()).hexdigest())
@@ -85,21 +86,21 @@ class MemmapBenchmarkTests(unittest.TestCase):
         manifest = paper / "frames.jsonl"
         manifest.write_text(manifest.read_text().replace("private-1", "renamed"))
         with patch.dict(PAPER_TILES, {"c4": (len(values), (0, 0))}), self.assertRaisesRegex(ValueError, "digest"):
-            benchmark_memmap.measure(paper, "c4", self.root / "modified")
+            mapped_screening.measure(paper, "c4", self.root / "modified")
         manifest.write_text("".join(reversed(manifest.read_text().splitlines(keepends=True))))
         with self.assertRaisesRegex(ValueError, "order"):
-            benchmark_memmap.measure(paper, "c4", self.root / "misordered")
+            mapped_screening.measure(paper, "c4", self.root / "misordered")
         (paper / "raw.npy").unlink()
         with self.assertRaisesRegex(ValueError, "restored"):
-            benchmark_memmap.measure(paper, "c4", self.root / "missing")
+            mapped_screening.measure(paper, "c4", self.root / "missing")
 
     def test_parallel_worker_count_is_forwarded_and_source_drift_fails(self):
         def one_block(*args, workers, **kwargs):
             self.assertEqual(workers, 3)
             return {**prepare(*args, **kwargs), "workers": 1}
 
-        with patch.object(benchmark_memmap, "prepare", one_block):
-            data = benchmark_memmap.measure(self.source, "c4", self.root / "single-block", workers=3)
+        with patch.object(mapped_screening, "prepare", one_block):
+            data = mapped_screening.measure(self.source, "c4", self.root / "single-block", workers=3)
         self.assertEqual((data["requested_workers"], data["workers"]), (3, 1))
 
         def replace_input(*args, workers, **kwargs):
@@ -108,25 +109,37 @@ class MemmapBenchmarkTests(unittest.TestCase):
             np.save(self.source, self.values[:-1])
             return result
 
-        with patch.object(benchmark_memmap, "prepare", replace_input), self.assertRaisesRegex(ValueError, "changed"):
-            benchmark_memmap.measure(self.source, "c4", self.root / "output", workers=3)
+        with patch.object(mapped_screening, "prepare", replace_input), self.assertRaisesRegex(ValueError, "changed"):
+            mapped_screening.measure(self.source, "c4", self.root / "output", workers=3)
 
     def test_default_tracks_the_grant_without_launching_extra_processes(self):
         config = Config(self.root / "configuration", {"RESULTS_ROOT": str(self.root)})
         with (patch.object(Config, "load", return_value=config),
               patch.object(Config, "require_allocation"),
-              patch.object(benchmark_memmap, "allocation", return_value=8),
-              patch.object(benchmark_memmap, "track", side_effect=RuntimeError("stop")) as start):
+              patch.object(mapped_screening, "allocation", return_value=8),
+              patch.object(mapped_screening, "track", side_effect=RuntimeError("stop")) as start):
             with self.assertRaisesRegex(RuntimeError, "stop"):
                 benchmark_memmap.main([str(self.source), "auto", "--sensor", "c4"])
             self.assertEqual(start.call_args.kwargs["workers"], 8)
+
+    def test_direct_screen_checks_budget_and_destination_before_creating_output(self):
+        root = self.root / "results"
+        config = Config(self.root / "config", {"SCHEDULER": "pbs", "RESULTS_ROOT": str(root)})
+        with patch.dict(os.environ, {"PBS_JOBID": "1", "PBS_NCPUS": "1"}, clear=True), \
+                patch.object(Config, "load", return_value=config):
+            with self.assertRaisesRegex(ValueError, "budget"):
+                mapped_screening.screen(self.source, "c4", root / "run", workers=2)
+            with self.assertRaisesRegex(ValueError, "RESULTS_ROOT"):
+                mapped_screening.screen(self.source, "c4", self.root / "outside", workers=1)
+        self.assertFalse(root.exists())
+        self.assertFalse((self.root / "outside").exists())
 
     def test_cli_writes_linked_path_free_receipts_and_respects_the_grant(self):
         config = Config(self.root / "config", {"SCHEDULER": "pbs", "RESULTS_ROOT": str(self.root)})
         commit = "a" * 40
         environment = dict(PBS_JOBID="1", PBS_NCPUS="1", RTN_EXPERIMENT_ID=uuid7(),
                            RTN_JOB_ID=uuid7(), RTN_SUBMITTED_COMMIT=commit)
-        args = [str(self.source), "run", "--sensor", "c4"]
+        args = [str(self.source), "run", "--sensor", "c4", "--origin", "2", "7"]
         with patch.dict(os.environ, environment, clear=True), patch.object(Config, "load", return_value=config), \
                 patch("sys.stderr", new_callable=io.StringIO) as log, \
                 patch("rtn.tracking.revision", return_value=dict(commit=commit, source_dirty=False)):
@@ -147,6 +160,7 @@ class MemmapBenchmarkTests(unittest.TestCase):
         row, = read(output / "processing.jsonl")
         validate_row(row)
         result = read_json(output / "measurement.json")
+        self.assertEqual(result["origin"], [2, 7])
         self.assertEqual(public_ids(row), public_ids(result))
         self.assertEqual((row["status"], row["images_read"], row["gpus_used"]), ("completed", 0, 0))
         for key in ("frames", "pixels", "candidates", "input_s", "prepare_s", "commit"):

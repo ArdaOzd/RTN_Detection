@@ -1,21 +1,42 @@
 """Small fixtures for the scheduled block benchmark."""
 
 import hashlib
+import io
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
+from scripts import benchmark_screening
 from scripts.benchmark_blocks import check_input, gpu_summary
 from scripts.benchmark_screening import compare_arrays, ordered_paths
 from scripts.compare_block_labels import decisions
 from scripts.report_block_benchmark import collect, render
-from rtn.processing import LEDGER
+from rtn.processing import LEDGER, uuid7
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_retention_checks_destination_and_revision_before_reading_frames(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            config = benchmark_screening.Config(None, dict(SCHEDULER="pbs", RESULTS_ROOT=str(root / "results"),
+                                                          C4_FITS=str(root), REFERENCE=str(root)))
+            args = ["--cameras", "c4", "--retain-paper"]
+            env = dict(PBS_JOBID="1", PBS_NCPUS="1", RTN_JOB_ID=uuid7(), RTN_EXPERIMENT_ID=uuid7(),
+                       RTN_SUBMITTED_COMMIT="a" * 40)
+            with (patch.dict("os.environ", env, clear=True), patch("sys.stderr", new_callable=io.StringIO),
+                  patch.object(benchmark_screening.Config, "load", return_value=config),
+                  patch("rtn.tracking.revision", return_value=dict(commit="b" * 40, source_dirty=False)),
+                  patch.object(benchmark_screening, "benchmark") as benchmark):
+                with self.assertRaisesRegex(ValueError, "RESULTS_ROOT"):
+                    benchmark_screening.main(["../elsewhere", *args])
+                with self.assertRaisesRegex(RuntimeError, "checkout"):
+                    benchmark_screening.main(["study", *args])
+                benchmark.assert_not_called()
+
     def test_existing_report_reproduces_and_linked_copy_has_all_ids(self):
         source = LEDGER.parent / "modular/fel-blocks-20261214"
         self.assertEqual(render(collect(source)), (source / "report.html").read_text())
