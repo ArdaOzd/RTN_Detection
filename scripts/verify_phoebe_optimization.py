@@ -4,7 +4,6 @@ Use public labels. Pass absolute paths to real directories, including the prepar
 directory itself for each --screen. Historical SHA-256 values are measured here.
 """
 
-import argparse
 import json
 import os
 from pathlib import Path
@@ -21,16 +20,16 @@ if __name__ == "__main__":
 
 import numpy as np
 
-from codes.modular.cluster import Config, allocation
+from codes.modular.cluster import Config, JobParser, allocation
 from codes.modular.compare_data import digest, read_json
 from codes.modular.solver_metrics import FAMILIES, FROZEN_POLICY
 from codes.modular.verify_results import require
 from rtn.processing import public_ids, read, validate_row
-from rtn.tracking import link, track
+from rtn.tracking import link, require_submitted_revision, track
 from scripts.analysis_integrity import _path, compare
 from scripts.benchmark_blocks import BLOCKS, METHODS
 from scripts.compare_fel_blocks import PHASES, PREPARED_ARCHIVES, load_reference, numeric_fields, summarize_run
-from scripts.verify_fel_optimization import ARCHIVES, CHECK_ERRORS, MEASUREMENTS, _Parser, _archive_drift
+from scripts.verify_fel_optimization import ARCHIVES, CHECK_ERRORS, MEASUREMENTS, _archive_drift
 
 
 SCREEN_FIELDS = {"ad", "ad_mask", "candidate_mask", "coords", "sensor_coords", "split", "frame_test_mask",
@@ -281,7 +280,7 @@ def verify(reference, archive, runs=(), screens=(), *, experiment_id=None):
 
 
 def main(argv=None):
-    parser = _Parser(description=__doc__)
+    parser = JobParser(description=__doc__)
     for name in ("reference", "archive", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--run", nargs=4, action="append", default=[], metavar=("LABEL", "CAM", "METHOD", "DIR"))
@@ -293,12 +292,16 @@ def main(argv=None):
         parser.error("Choose blocks and use absolute paths")
     config = Config.load()
     config.require_allocation(scheduled=True)
+    args.output = config.result_path(args.output)
     with track("verify", "Include archive comparisons and independent fit and trial reconstruction.",
                config=config, cpus=allocation(), workers=0, threads_per_worker=1, images_read=0,
                workload="Phoebe historical archive verification") as row:
+        require_submitted_revision(row)
+        if args.output.exists():
+            raise FileExistsError("Choose a fresh comparison report")
         report = verify(args.reference, args.archive, args.run, args.screen, experiment_id=row["experiment_id"])
         report.update(public_ids(row), commit=row["commit"], source_dirty=row["source_dirty"])
-        _path(args.output).parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        args.output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         with open(args.output, "x", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
             json.dump(report, stream, sort_keys=True, allow_nan=False, separators=(",", ":"))
             stream.write("\n")

@@ -180,12 +180,22 @@ class FELVerificationTests(unittest.TestCase):
             "experiment_id": read_json(directory / "run.json")["experiment_id"], "job_id": uuid7(),
         }))
         self.enterContext(patch("rtn.tracking.revision", return_value={"commit": "b" * 40, "source_dirty": False}))
+        self.enterContext(patch.dict("os.environ", RTN_SUBMITTED_COMMIT="b" * 40))
         terminal = StringIO()
         for expected in ("completed", "failed"):
-            output = self.base / (expected + ".json")
+            output = config.path("RESULTS_ROOT") / (expected + ".json")
             args = list(map(str, (*self.roots, "--reference", self.reference, "--output", output)))
             args.extend(["--commits", "a" * 40, "b" * 40])
             with redirect_stdout(terminal), redirect_stderr(terminal):
+                if expected == "completed":
+                    outside = args.copy()
+                    outside[outside.index("--output") + 1] = str(self.base / "outside.json")
+                    with self.assertRaisesRegex(ValueError, "RESULTS_ROOT"):
+                        gate.main(outside)
+                    with patch.dict("os.environ", RTN_SUBMITTED_COMMIT="c" * 40), self.assertRaisesRegex(
+                            RuntimeError, "checkout"):
+                        gate.main(args)
+                    self.assertFalse(output.exists())
                 if expected == "failed":
                     directory.with_suffix(".timing.json").write_text("{}")
                     with self.assertRaises(ValueError):

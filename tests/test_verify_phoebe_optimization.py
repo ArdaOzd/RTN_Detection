@@ -203,12 +203,22 @@ class PhoebeVerificationTests(unittest.TestCase):
             "experiment_id": self.experiment, "job_id": uuid7(),
         }))
         self.enterContext(patch("rtn.tracking.revision", return_value={"commit": "b" * 40, "source_dirty": False}))
+        self.enterContext(patch.dict("os.environ", RTN_SUBMITTED_COMMIT="b" * 40))
         terminal = StringIO()
         for status in ("completed", "failed"):
-            output = self.base / (status + ".json")
+            output = config.path("RESULTS_ROOT") / (status + ".json")
             args = list(map(str, ("--reference", self.reference, "--archive", self.archive,
                                   "--output", output, "--run", *self.runs[0])))
             with redirect_stdout(terminal), redirect_stderr(terminal):
+                if status == "completed":
+                    outside = args.copy()
+                    outside[outside.index("--output") + 1] = str(self.base / "outside.json")
+                    with self.assertRaisesRegex(ValueError, "RESULTS_ROOT"):
+                        gate.main(outside)
+                    with patch.dict("os.environ", RTN_SUBMITTED_COMMIT="c" * 40), self.assertRaisesRegex(
+                            RuntimeError, "checkout"):
+                        gate.main(args)
+                    self.assertFalse(output.exists())
                 if status == "failed":
                     (self.directory / "processing.jsonl").write_text("{}")
                     with self.assertRaises(ValueError):

@@ -5,7 +5,6 @@ Both runs must reproduce the historical archive hashes and pass independent
 reconstruction of the scientific outputs.
 """
 
-import argparse
 import hashlib
 import json
 import os
@@ -23,12 +22,12 @@ if __name__ == "__main__":
 
 import numpy as np
 
-from codes.modular.cluster import Config, allocation
+from codes.modular.cluster import Config, JobParser, allocation
 from codes.modular.compare_data import digest, read_json
 from codes.modular.solver_metrics import ARTIFACT_ERRORS, FROZEN_POLICY
 from codes.modular.verify_results import FIT_COLUMNS, require, verify_ingest, verify_manifest
 from rtn.processing import LEDGER, public_ids, read, validate_row
-from rtn.tracking import link, track
+from rtn.tracking import link, require_submitted_revision, track
 from scripts.analysis_integrity import compare
 from scripts.benchmark_blocks import BLOCKS, METHODS, gpu_summary
 from scripts.compare_fel_blocks import PHASES, load_reference, numeric_fields, summarize_run
@@ -296,13 +295,8 @@ def verify(before, after, reference, *, history=None, experiment_id=None, commit
     return report
 
 
-class _Parser(argparse.ArgumentParser):
-    def error(self, message):
-        super().error("Invalid verification arguments. See --help.")
-
-
 def main(argv=None):
-    parser = _Parser(description=__doc__)
+    parser = JobParser(description=__doc__)
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
     parser.add_argument("--reference", type=Path, required=True)
@@ -311,9 +305,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
     config = Config.load()
     config.require_allocation(scheduled=True)
+    args.output = config.result_path(args.output)
     with track("verify", "Include both arms and independent score and trial reconstruction.",
                config=config, cpus=allocation(), workers=0, threads_per_worker=1, images_read=0,
                workload="Paired FEL solver archives") as row:
+        require_submitted_revision(row)
+        if args.output.exists():
+            raise FileExistsError("Choose a fresh comparison report")
         report = verify(args.before, args.after, args.reference,
                         experiment_id=row["experiment_id"], commits=args.commits)
         report.update(public_ids(row), commit=row["commit"], source_dirty=row["source_dirty"])
