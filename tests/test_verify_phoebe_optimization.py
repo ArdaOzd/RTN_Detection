@@ -31,9 +31,16 @@ class PhoebeHistoryTests(unittest.TestCase):
     def test_retained_comparisons_fit_the_exceptions(self):
         study = Path(__file__).resolve().parents[1] / "results/modular/phoebe-optimization-20261215"
         report = read_json(study / "verify.json")
+        artifacts = read_json(gate.STUDY_MANIFEST)["artifacts"]
+        checked = 0
         for item in report["runs"] + report["screens"]:
             for phase, archive in item["archives"].items():
                 self.assertTrue(gate._matches_history(archive, item["camera"], phase, item.get("method")))
+                if "method" in item:
+                    path = gate._historical_path(item["camera"], item["method"], phase)
+                    self.assertEqual(archive["sha256"]["historical"], artifacts[path.as_posix()]["sha256"])
+                    checked += 1
+        self.assertEqual(checked, 45)
 
     def test_trial_tolerance_is_camera_and_field_specific(self):
         diff = dict(status="changed", field="g3_nested_seed_weighted_sse", nonfinite_mismatches=0,
@@ -100,6 +107,43 @@ class PhoebeVerificationTests(unittest.TestCase):
         self.assertNotIn(str(self.base), json.dumps(report, allow_nan=False))
         self.assertEqual(report["passed"], passed, report["runs"][0]["errors"])
         return report["runs"][0]
+
+    def study_manifest(self):
+        manifest = self.base / "manifest.json"
+        artifacts = {path.relative_to(self.archive).as_posix(): {"sha256": digest(path)}
+                     for path in self.archive.rglob("*.npz")}
+        save_json(manifest, {"artifacts": artifacts})
+        return manifest
+
+    def test_receipt_recipe_must_match_effective_settings(self):
+        path = self.directory / "run.json"
+        original = path.read_bytes()
+        for section, key in (("fitter", "max_nfev"), ("selection", "seed")):
+            with self.subTest(section=section):
+                record = json.loads(original)
+                record["recipe"][section][key] += 1
+                save_json(path, record)
+                run = self.check_run(False)
+                self.assertEqual(run["errors"], ["settings"])
+                self.assertEqual(run["reconstruction"], "verified")
+                self.assertTrue(all(item["exact"] for item in run["archives"].values()))
+
+    def test_tracked_study_requires_default_fitter_and_original_archives(self):
+        manifest = self.study_manifest()
+
+        def verify():
+            return gate.verify(self.reference, self.archive, self.runs,
+                               experiment_id=self.experiment, manifest=manifest)
+
+        # The six-pixel fixture uses a reduced iteration budget.
+        self.assertEqual(verify()["runs"][0]["errors"], ["settings"])
+        with patch.dict(gate.STUDY_FITTERS, cpu=lambda: CPUTrustRegion(max_nfev=12)):
+            self.assertTrue(verify()["passed"])
+            path = self.archive / "refined/c4/cpu/full/trials.npz"
+            change(path, "g3_residual_scan_seed_weighted_sse", lambda value: np.nextafter(value, np.inf))
+            report = verify()
+            self.assertFalse(report["passed"])
+            self.assertEqual(report["runs"][0]["errors"], ["trials_historical"])
 
     def test_duplicate_run_ids_do_not_count_as_repeat_measurements(self):
         labels = self.runs + [("second", *self.runs[0][1:])]
@@ -216,6 +260,8 @@ class PhoebeVerificationTests(unittest.TestCase):
 
     def test_tracked_cli(self):
         config = gate.Config(None, {"RESULTS_ROOT": str(self.base / "tracking"), "SCHEDULER": "slurm"})
+        self.enterContext(patch.object(gate, "STUDY_MANIFEST", self.study_manifest()))
+        self.enterContext(patch.dict(gate.STUDY_FITTERS, cpu=lambda: CPUTrustRegion(max_nfev=12)))
         self.enterContext(patch.object(gate.Config, "load", return_value=config))
         self.enterContext(patch("codes.modular.cluster.active_scheduler", return_value="slurm"))
         self.enterContext(patch.object(gate, "allocation", return_value=1))

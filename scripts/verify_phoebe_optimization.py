@@ -4,6 +4,7 @@ Use public labels. Pass absolute paths to real directories, including the prepar
 directory itself for each --screen. Historical SHA-256 values are measured here.
 """
 
+from dataclasses import asdict
 import json
 import os
 from pathlib import Path
@@ -21,17 +22,21 @@ if __name__ == "__main__":
 import numpy as np
 
 from codes.modular.cluster import Config, JobParser, allocation
-from codes.modular.compare_data import digest, read_json
-from codes.modular.solver_metrics import FAMILIES, FROZEN_POLICY
+from codes.modular.compare_data import read_json
+from codes.modular.solver_metrics import FAMILIES
+from codes.modular.solver_study import METHODS as STUDY_FITTERS
 from codes.modular.verify_results import require
-from rtn.processing import public_ids, read, validate_row
+from rtn.processing import LEDGER, public_ids, read, validate_row
 from rtn.tracking import link, require_submitted_revision, track
 from scripts.analysis_integrity import _path, compare
 from scripts.benchmark_blocks import BLOCKS, METHODS
 from scripts.compare_fel_blocks import PHASES, PREPARED_ARCHIVES, load_reference, numeric_fields, summarize_run
-from scripts.verify_fel_optimization import ARCHIVES, CHECK_ERRORS, MEASUREMENTS, _archive_drift
+from scripts.verify_fel_optimization import (
+    ARCHIVES, CHECK_ERRORS, MEASUREMENTS, _archive_drift, _check_effective_settings,
+)
 
 
+STUDY_MANIFEST = LEDGER.parent / "singular/solver-study-20261212/manifest.json"
 SCREEN_FIELDS = {"ad", "ad_mask", "candidate_mask", "coords", "sensor_coords", "split", "frame_test_mask",
                  "valid_trace", "clipped_sample_count", "left_center", "offsets", "counts", "train_counts",
                  "test_counts"}
@@ -142,14 +147,21 @@ def _receipt(directory, camera, method, experiment_id):
                 resources=numeric_fields(row, MEASUREMENTS + ("input_s", "prepare_s", "cpus", "cpu_pct")))
 
 
-def _run(directory, archive, reference, prepared, camera, method, experiment_id):
+def _historical_path(camera, method, phase):
+    root = "study" if phase == "initial" else "refined"
+    return Path(root) / camera / method / "full" / Path(ARCHIVES[phase]).name
+
+
+def _run(directory, archive, reference, prepared, camera, method, experiment_id, artifacts):
     errors, archives = [], {}
     result = dict(errors=errors, archives=archives, reconstruction="invalid")
     for phase, name in ARCHIVES.items():
-        historical = archive / ("study" if phase == "initial" else "refined") / camera / method / "full"
-        old, new = historical / Path(name).name, directory / name
+        historical = _historical_path(camera, method, phase)
+        old, new = archive / historical, directory / name
         try:
             item = archives[phase] = _archive(old, new)
+            if artifacts is not None and item["sha256"]["historical"] != artifacts[historical.as_posix()]["sha256"]:
+                errors.append(phase + "_historical")
             if item["incomparable_arrays"]:
                 errors.append(phase + "_fields")
             elif not _matches_history(item, camera, phase, method):
@@ -161,10 +173,11 @@ def _run(directory, archive, reference, prepared, camera, method, experiment_id)
                     errors.append(phase + "_decisions")
         except CHECK_ERRORS:
             errors.append(phase + "_invalid")
+    record = None
     try:
+        record = read_json(_path(directory / "run.json"))
         receipt = _receipt(directory, camera, method, experiment_id)
         result.update(receipt)
-        record = read_json(_path(directory / "run.json"))
         require(public_ids(receipt) == public_ids(record) and receipt["commit"] == record["revision"]["commit"]
                 and record["revision"]["source_changes"] is False, "Mismatched receipt")
     except CHECK_ERRORS:
@@ -176,8 +189,12 @@ def _run(directory, archive, reference, prepared, camera, method, experiment_id)
         require(summary["status"] == "verified", "Failed reconstruction")
         result["reconstruction"] = "verified"
         result["policy_sha256"] = summary["policy_sha256"]
-        if summary["policy_sha256"] != digest(FROZEN_POLICY):
-            errors.append("policy")
+        if record is not None:
+            try:
+                expected = asdict(STUDY_FITTERS[method]()) if artifacts is not None else None
+                _check_effective_settings(directory, record, summary, expected_fitter=expected)
+            except CHECK_ERRORS:
+                errors.append("settings")
         result["unavailable"] = {p: sum(group["unavailable"] for group in summary[p]["families"].values())
                                  for p in PHASES}
         if any(result["unavailable"].values()):
@@ -243,8 +260,10 @@ def _screen(directory, reference, prepared, camera, experiment_id):
     return result
 
 
-def verify(reference, archive, runs=(), screens=(), *, experiment_id=None):
+def verify(reference, archive, runs=(), screens=(), *, experiment_id=None, manifest=None):
+    """Tracked studies pin original archives and defaults. Omit manifest for local diagnostics."""
     require(runs or screens, "Choose at least one block")
+    artifacts = read_json(manifest)["artifacts"] if manifest is not None and runs else None
     report = dict(schema=1, references={}, runs=[], screens=[], errors=[])
     prepared = {}
     seen = set()
@@ -267,7 +286,7 @@ def verify(reference, archive, runs=(), screens=(), *, experiment_id=None):
                     prepared[camera] = None
                     report["errors"].append(camera + "_reference")
             if methods:
-                item = _run(Path(folder), archive, frozen, prepared[camera], camera, methods[0], experiment_id)
+                item = _run(Path(folder), archive, frozen, prepared[camera], camera, methods[0], experiment_id, artifacts)
                 item["method"] = methods[0]
             else:
                 item = _screen(Path(folder), frozen, prepared[camera], camera, experiment_id)
@@ -309,7 +328,8 @@ def main(argv=None):
         require_submitted_revision(row)
         if args.output.exists():
             raise FileExistsError("Choose a fresh comparison report")
-        report = verify(args.reference, args.archive, args.run, args.screen, experiment_id=row["experiment_id"])
+        report = verify(args.reference, args.archive, args.run, args.screen,
+                        experiment_id=row["experiment_id"], manifest=STUDY_MANIFEST)
         report.update(public_ids(row), commit=row["commit"], source_dirty=row["source_dirty"])
         args.output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         with open(args.output, "x", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:

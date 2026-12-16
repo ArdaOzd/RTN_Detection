@@ -30,7 +30,7 @@ from rtn.processing import LEDGER, public_ids, read, validate_row
 from rtn.tracking import link, require_submitted_revision, track
 from scripts.analysis_integrity import compare
 from scripts.benchmark_blocks import BLOCKS, METHODS, gpu_summary
-from scripts.compare_fel_blocks import PHASES, load_reference, numeric_fields, summarize_run
+from scripts.compare_fel_blocks import PHASES, STAGE_METRICS, load_reference, numeric_fields, summarize_run
 
 
 HISTORY = LEDGER.parent / "modular/fel-blocks-20261214"
@@ -41,11 +41,6 @@ MEASUREMENTS = (
     "workers", "threads_per_worker", "processes", "peak_threads", "elapsed_s", "cpu_s", "avg_cpus",
     "fit_s", "refine_s", "peak_ram_mib", "ram_sample_ms", "gpus_used", "gpu_avg_pct", "gpu_peak_pct",
     "gpu_sample_ms", "vram_mib", "peak_vram_mib", "ram_mib", "reserved_s", "gpus",
-)
-STAGE_METRICS = (
-    "wall_seconds", "cpu_seconds", "process_tree_sample_count", "process_tree_sample_interval_seconds",
-    "process_tree_peak_rss_bytes", "process_tree_peak_pss_bytes", "process_tree_mean_pss_bytes",
-    "process_tree_pss_sampled_seconds", "process_tree_peak_processes", "process_tree_peak_threads",
 )
 FIT_FIELDS = set(FIT_COLUMNS) | set(
     "params errors covariance active_bounds review_flags starts_attempted starts_converged total_nfev "
@@ -152,21 +147,21 @@ def _measurements(directory, record, camera, method):
             "source_manifest_sha256": hashlib.sha256(sources).hexdigest(), "resources": metrics}
 
 
-def _check_settings(directory, record, old, result, summary):
-    require(record["input"] == old["input"], "input differs from historical block")
+def _check_effective_settings(directory, record, summary, *, expected_fitter=None):
+    """Compare the recorded recipe with the policy and both actual solver stages."""
     recipe = record["recipe"]
     policy = read_json(FROZEN_POLICY)
-    require(recipe["fitter"] == old["recipe"]["fitter"]
-            and recipe["selection"] == old["recipe"]["selection"] == policy
-            and summary["policy_sha256"] == old["artifacts"]["policy.json"] == digest(FROZEN_POLICY),
-            "wrong fitter or policy")
+    require(recipe["selection"] == policy and summary["policy_sha256"] == digest(FROZEN_POLICY),
+            "wrong selection policy")
+    if expected_fitter is not None:
+        require(recipe["fitter"] == expected_fitter, "wrong study fitter")
     fields = ("components", "review", "candidate_limit", "fit_split", "pixel_split")
     options = {k: v for k, v in recipe["fitter"].items() if k not in fields}
+    metadata = {}
     for phase, stage in zip(PHASES, ("fit", "refine"), strict=True):
-        meta = read_json(directory / phase / "metadata.json")
+        meta = metadata[phase] = read_json(directory / phase / "metadata.json")
         require(record["stages"][stage]["classes"] == summary[phase]["class_counts"]["final"],
                 "inconsistent run labels")
-        result["resources"][phase] = numeric_fields(meta["resources"], STAGE_METRICS)
         for config in (meta, meta["run_config"]):
             require(all(config[k] == recipe["fitter"][k] for k in fields)
                     and config["backend_options"] == options and config["review_calibration_sha256"] is None,
@@ -174,11 +169,24 @@ def _check_settings(directory, record, old, result, summary):
         if phase == "refined":
             config = meta["refinement_config"]
             require(config["policy"] == policy and config["backend_options"] == meta["backend_options"]
+                    and config["scope"] == "all"
                     and config["absolute_tolerance"] == config["relative_tolerance"] == 1e-8,
                     "refinement settings changed")
+    return metadata
+
+
+def _check_settings(directory, record, old, result, summary):
+    require(record["input"] == old["input"], "input differs from historical block")
+    require(record["recipe"]["selection"] == old["recipe"]["selection"]
+            and summary["policy_sha256"] == old["artifacts"]["policy.json"], "historical policy changed")
+    metadata = _check_effective_settings(directory, record, summary, expected_fitter=old["recipe"]["fitter"])
+    for phase, meta in metadata.items():
+        result["resources"][phase] = numeric_fields(meta["resources"], STAGE_METRICS)
     unavailable = {p: sum(group["unavailable"] for group in summary[p]["families"].values()) for p in PHASES}
     result.update(policy_sha256=summary["policy_sha256"], unavailable=unavailable,
                   trials=summary["refined"]["refinement"]["families"])
+    execution = metadata["initial"].get("execution", {})
+    return record["versions"], {key: execution.get(key) for key in ("numpy", "scipy", "torch", "cuda")}
 
 
 def _decisions(before, after):
@@ -218,7 +226,7 @@ def _pair(roots, camera, method, reference, prepared, history):
                     errors.append(f"{arm}_{name}_historical")
         except CHECK_ERRORS:
             errors.append(name + "_invalid")
-    pairs = {}
+    pairs, versions = {}, {}
     for arm, directory in paths.items():
         try:
             record = read_json(directory / "run.json")
@@ -234,13 +242,15 @@ def _pair(roots, camera, method, reference, prepared, history):
             require(summary["status"] == "verified", "run reconstruction failed")
             require(all(record["artifacts"][path] == archives[key]["sha256"][arm]
                         for key, path in ARCHIVES.items()), "archive changed during verification")
-            _check_settings(directory, record, old, result[arm], summary)
+            versions[arm] = _check_settings(directory, record, old, result[arm], summary)
             pairs[arm] = paired
             if any(result[arm]["unavailable"].values()):
                 errors.append(arm + "_unavailable")
         except CHECK_ERRORS:
             errors.append(arm + "_invalid")
     if len(pairs) == 2:
+        if versions["before"] != versions["after"]:
+            errors.append("environment_versions")
         if result["before"]["resources"]["cpus"] != result["after"]["resources"]["cpus"]:
             errors.append("cpu_grant")
         for phase in PHASES:

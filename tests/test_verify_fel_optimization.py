@@ -137,6 +137,16 @@ class FELVerificationTests(unittest.TestCase):
         self.assertIn("after_invalid", pair["errors"])
         self.assertIn("resources", pair["after"])
 
+    def test_environment_changed_despite_identical_archives(self):
+        directory = self.fixture()
+        record = read_json(directory / "run.json")
+        record["versions"]["numpy"] = "different"
+        save_json(directory / "run.json", record)
+        report, pair = self.check()
+        self.assertEqual(report["exact_archives"], 3)
+        self.assertEqual(report["historical_matches"], {"before": 3, "after": 3})
+        self.assertEqual(pair["errors"], ["environment_versions"])
+
     def test_gpu_timing_matches_sibling_samples(self):
         directory = self.fixture()
         row, = read(directory / "processing.jsonl")
