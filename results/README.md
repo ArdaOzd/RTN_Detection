@@ -12,6 +12,7 @@ Git carries the portable evidence for each study. A complete reconstruction also
 | FEL first-block arrays | [Conversion, checks and accounting](modular/sequence-stacks-20261214/README.md) · [Reader and replay](../docs/sequence-stacks.md) | Individual first-quadrant frames and private ordered conversion manifests |
 | FEL optimization | [Measured changes and replay](modular/fel-optimization-20261215/README.md), [reservation sweep](modular/fel-optimization-20261215/README.md#changing-the-reservation), [PBS accounting](modular/fel-optimization-20261215/resources.md) | Ordered paper tiles, original top-left stacks and conversion receipts, frozen preparations and private run inventories |
 | Phoebe verification | [Timing and numerical checks](modular/phoebe-optimization-20261215/README.md), [cross-site comparisons](modular/phoebe-optimization-20261215/cross-site.csv), [Slurm accounting](modular/phoebe-optimization-20261215/resources.md) | Original paper and solver archives, matched preparations and private inventories from both sites |
+| Final FEL and Phoebe benchmark | [All six fitters](modular/final-benchmark-20261216/README.md), [offline comparison](modular/final-benchmark-20261216/report.html), [timing and replay IDs](modular/final-benchmark-20261216/runs.csv), [jobs](modular/final-benchmark-20261216/jobs.csv) | Same ordered paper preparations and metadata, same-site environment and hardware for exact numerical replay |
 
 ## Replay an optimization fit
 

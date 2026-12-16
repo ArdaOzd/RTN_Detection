@@ -1,0 +1,1224 @@
+{
+  "commit": "d4505b9f19e261a95349e25c83e224d3969027a3",
+  "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+  "runs": {
+    "01a27e7d-020e-7456-8966-bb180b4bfa1f": {
+      "archive_sha256": {
+        "initial/fits.npz": "f64db538a368c7ec2212ff00eeba97fa1ab696e8fba19324e9fd30e85996c301",
+        "refined/fits.npz": "5b7bcfdeaeb32071c495ddfbff865a898d5d946ee4a26f57bf5f52294643a275",
+        "refined/trials.npz": "10f42ede9e5986e7d79259252d4b9c6d6a6a97e33157999d403ed5bea5b05d16"
+      },
+      "camera": "c4",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a19-231a-7940-87ff-430e2a5cf468",
+      "input_verified": true,
+      "job_id": "01a27e7c-ff8e-7af3-bbf0-1e5177934dcc",
+      "method": "cpu",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e7d-020e-7456-8966-bb180b4bfa1f",
+      "site": "fel",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 385.075033,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "job_id": "01a27e7c-ff8e-7af3-bbf0-1e5177934dcc",
+        "max_rss_kib": 170480,
+        "run_id": "01a27e7d-020e-7456-8966-bb180b4bfa1f",
+        "seconds": 65.31340127252042
+      },
+      "verification_run_id": "01a27e8d-f2eb-766b-b033-29dcfd78f8ce",
+      "versions": {
+        "astropy": "7.1.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.2.6",
+        "python": "3.11.2",
+        "scipy": "1.15.3",
+        "threadpoolctl": "3.8.0"
+      }
+    },
+    "01a27e7e-32ad-7200-bf0a-a3a292128296": {
+      "archive_sha256": {
+        "initial/fits.npz": "95a9a19f0b7c8371959ba0b8d85aa71b32b8333b59d5031c374c6040cc489500",
+        "refined/fits.npz": "c9047a0a33098aaf24873a5f83e5e55dac844f6a9c8e2b80955f3af858d0c5d8",
+        "refined/trials.npz": "baef22d321667e911447ba25da713261f02adc064ce66bb135b6caf417fc2007"
+      },
+      "camera": "c4",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a4f-155e-7500-88fa-c89905b15aa3",
+      "input_verified": true,
+      "job_id": "01a27e7e-1adc-7129-8792-a7be3d5725bb",
+      "method": "cpu",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e7e-32ad-7200-bf0a-a3a292128296",
+      "site": "phoebe",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 1432.912942,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "job_id": "01a27e7e-1adc-7129-8792-a7be3d5725bb",
+        "max_rss_kib": 146636,
+        "run_id": "01a27e7e-32ad-7200-bf0a-a3a292128296",
+        "seconds": 253.55611785966903
+      },
+      "verification_run_id": "01a27e9f-a650-7379-9adb-09c9a2e03c32",
+      "versions": {
+        "astropy": "7.1.1",
+        "matplotlib": "3.10.7",
+        "numpy": "2.3.3",
+        "python": "3.12.14",
+        "scipy": "1.16.2",
+        "threadpoolctl": "3.6.0"
+      }
+    },
+    "01a27e7e-49c4-7839-b8fe-fc5fb7c738ee": {
+      "archive_sha256": {
+        "initial/fits.npz": "18d115fc4ccf5cb83730a340589cc21031043689052edb5d6ebf1468c585d330",
+        "refined/fits.npz": "ffbbef9f72bbd3998f5f59585152820864d05056895abf7d2711662926c2e94f",
+        "refined/trials.npz": "a1e69d59efdfb6ddabd04e0f52f4487af86b8b34e9810d772085a02489df13c8"
+      },
+      "camera": "c4",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a14-7fb2-779c-9d71-34b6c3207437",
+      "input_verified": true,
+      "job_id": "01a27e7e-4696-7e35-94ab-957cba94ca9d",
+      "method": "trf",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e7e-49c4-7839-b8fe-fc5fb7c738ee",
+      "site": "fel",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 10.84089,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "gpu": {
+          "driver": "595.71.05",
+          "mean_pct": 10.1,
+          "model": "NVIDIA GeForce RTX 4090",
+          "peak_memory_mib": 404.0,
+          "peak_pct": 97.0,
+          "samples": 20
+        },
+        "job_id": "01a27e7e-4696-7e35-94ab-957cba94ca9d",
+        "max_rss_kib": 836996,
+        "run_id": "01a27e7e-49c4-7839-b8fe-fc5fb7c738ee",
+        "seconds": 4.921396858990192
+      },
+      "verification_run_id": "01a27e8d-f2eb-766b-b033-29dcfd78f8ce",
+      "versions": {
+        "astropy": "7.1.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.2.6",
+        "python": "3.11.2",
+        "scipy": "1.15.3",
+        "threadpoolctl": "3.8.0",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e86-6b3e-774d-8cf9-638e3e5450e7": {
+      "archive_sha256": {
+        "initial/fits.npz": "dc02633586e19bf71849d4b600932c9266b92e9a0a728dea1e1fdc7d06010c4f",
+        "refined/fits.npz": "9402f6aeb8f5d662c1018b516e3c3b6139c1f24985455b3cbfc7edb3f36b5c72",
+        "refined/trials.npz": "679fde974ba50bbcab1e196d898ac8f958968aa0c72f5fe89633440954491f57"
+      },
+      "camera": "c5",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a1a-2364-7e7e-91f0-f5b247cb21c6",
+      "input_verified": true,
+      "job_id": "01a27e86-68d6-7e10-8a41-4a44c86f83d8",
+      "method": "cpu",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e86-6b3e-774d-8cf9-638e3e5450e7",
+      "site": "fel",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 1673.1678570000001,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "job_id": "01a27e86-68d6-7e10-8a41-4a44c86f83d8",
+        "max_rss_kib": 173984,
+        "run_id": "01a27e86-6b3e-774d-8cf9-638e3e5450e7",
+        "seconds": 281.99078950472176
+      },
+      "verification_run_id": "01a27e8d-f2eb-766b-b033-29dcfd78f8ce",
+      "versions": {
+        "astropy": "7.1.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.2.6",
+        "python": "3.11.2",
+        "scipy": "1.15.3",
+        "threadpoolctl": "3.8.0"
+      }
+    },
+    "01a27e86-b977-7959-a2e7-2954f8323de1": {
+      "archive_sha256": {
+        "initial/fits.npz": "ac1a39fa9cbe23fa87b0d5563a627294307ba002106aa6477b142193a769a4dd",
+        "refined/fits.npz": "d56c2d5730fda293d833d1dce624d8438592ba8e1b97434ad99c1a3ac25aed9a",
+        "refined/trials.npz": "8bb68c4e7d0dd1cbb665f5e4a5f73b7851ec286c2bd572c94430f6a46b7032f7"
+      },
+      "camera": "c5",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a53-4338-79b6-b1f2-37f7db513578",
+      "input_verified": true,
+      "job_id": "01a27e86-a8e8-7c5e-928d-ec5434d09088",
+      "method": "cpu",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e86-b977-7959-a2e7-2954f8323de1",
+      "site": "phoebe",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 6150.778332,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "job_id": "01a27e86-a8e8-7c5e-928d-ec5434d09088",
+        "max_rss_kib": 149496,
+        "run_id": "01a27e86-b977-7959-a2e7-2954f8323de1",
+        "seconds": 1053.6132820937783
+      },
+      "verification_run_id": "01a27e9f-a650-7379-9adb-09c9a2e03c32",
+      "versions": {
+        "astropy": "7.1.1",
+        "matplotlib": "3.10.7",
+        "numpy": "2.3.3",
+        "python": "3.12.14",
+        "scipy": "1.16.2",
+        "threadpoolctl": "3.6.0"
+      }
+    },
+    "01a27e87-695a-70b2-9fae-08a90f16c9cc": {
+      "archive_sha256": {
+        "initial/fits.npz": "45ede90ed96ad5ff41506fc156773e677cc367768ef890667b5d947609f0fd10",
+        "refined/fits.npz": "f30680486181ba20f4d3b794e4e2403789d60ad08dcbf46d3fb000a985f5d7ba",
+        "refined/trials.npz": "89dfc0aad42581494b105326a23d4e4d0c1671711efaf6b186e1e583d6763bb6"
+      },
+      "camera": "c4",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a53-cddc-7d8c-98f0-de1cc6e68004",
+      "input_verified": true,
+      "job_id": "01a27e87-5fb1-721f-a9d4-0c32f4ec117f",
+      "method": "trf",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e87-695a-70b2-9fae-08a90f16c9cc",
+      "site": "phoebe",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 22.476105,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "gpu": {
+          "driver": "615.71.09",
+          "mean_pct": 1.9333333333333333,
+          "model": "NVIDIA A100-SXM4-80GB",
+          "peak_memory_mib": 433.0,
+          "peak_pct": 74.0,
+          "samples": 60
+        },
+        "job_id": "01a27e87-5fb1-721f-a9d4-0c32f4ec117f",
+        "max_rss_kib": 911228,
+        "run_id": "01a27e87-695a-70b2-9fae-08a90f16c9cc",
+        "seconds": 15.131373068317771
+      },
+      "verification_run_id": "01a27e9f-6287-7d71-9f8a-d637fa565175",
+      "versions": {
+        "astropy": "7.1.0",
+        "matplotlib": "3.10.3",
+        "numpy": "2.2.6",
+        "python": "3.11.13",
+        "scipy": "1.15.3",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e87-fde4-7d09-be85-6636d4419f13": {
+      "archive_sha256": {
+        "initial/fits.npz": "893673f0b0b330227b80d87d63cf4056246ca380ad10907f7bb295df8ecd6267",
+        "refined/fits.npz": "78643f651adc1e3aa4dd27818f105b0335b1d68f57a541b21a2fa631f1f2f7b3",
+        "refined/trials.npz": "ac546b2a2b2f4c608002d39ffe4d68189a3ee67ef1c7a107c68ad3e7a8a2b4d2"
+      },
+      "camera": "c4",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a54-0a7e-7482-a6f1-02e03ce5797c",
+      "input_verified": true,
+      "job_id": "01a27e87-f23b-744a-a9a0-31b9e1275f7d",
+      "method": "lm",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e87-fde4-7d09-be85-6636d4419f13",
+      "site": "phoebe",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 31.103707,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "gpu": {
+          "driver": "615.71.09",
+          "mean_pct": 18.84090909090909,
+          "model": "NVIDIA A100-SXM4-80GB",
+          "peak_memory_mib": 939.0,
+          "peak_pct": 48.0,
+          "samples": 88
+        },
+        "job_id": "01a27e87-f23b-744a-a9a0-31b9e1275f7d",
+        "max_rss_kib": 1355816,
+        "run_id": "01a27e87-fde4-7d09-be85-6636d4419f13",
+        "seconds": 22.16029715631157
+      },
+      "verification_run_id": "01a27e9f-6287-7d71-9f8a-d637fa565175",
+      "versions": {
+        "astropy": "7.1.0",
+        "matplotlib": "3.10.3",
+        "numpy": "2.2.6",
+        "python": "3.11.13",
+        "scipy": "1.15.3",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e88-54bc-7eb1-9a7e-392183e88bf2": {
+      "archive_sha256": {
+        "initial/fits.npz": "149ff80d3e2b2b7007c47a8607c29c8c2b4ba9f4bb8e0c8e010d227118ea5e97",
+        "refined/fits.npz": "d10990bc63b241c649e2e3cbe96708d278dc4137464c095fd4b2aaaa9b43118e",
+        "refined/trials.npz": "1fac0a627119748aa97053de2c4c2ae582f205bb1e6477d23b3ee0f4d404c86f"
+      },
+      "camera": "c4",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a54-740b-73e9-9a84-86f2922a95b1",
+      "input_verified": true,
+      "job_id": "01a27e87-f23b-744a-a9a0-31b9e1275f7d",
+      "method": "varpro",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e88-54bc-7eb1-9a7e-392183e88bf2",
+      "site": "phoebe",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 36.840226,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "gpu": {
+          "driver": "615.71.09",
+          "mean_pct": 23.47747747747748,
+          "model": "NVIDIA A100-SXM4-80GB",
+          "peak_memory_mib": 1119.0,
+          "peak_pct": 66.0,
+          "samples": 111
+        },
+        "job_id": "01a27e87-f23b-744a-a9a0-31b9e1275f7d",
+        "max_rss_kib": 1420084,
+        "run_id": "01a27e88-54bc-7eb1-9a7e-392183e88bf2",
+        "seconds": 27.8504222612828
+      },
+      "verification_run_id": "01a27e9f-6287-7d71-9f8a-d637fa565175",
+      "versions": {
+        "astropy": "7.1.0",
+        "matplotlib": "3.10.3",
+        "numpy": "2.2.6",
+        "python": "3.11.13",
+        "scipy": "1.15.3",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e88-c2a5-7c47-b365-b88a17061751": {
+      "archive_sha256": {
+        "initial/fits.npz": "ffb79dadc6f67a188aae811d496c90d198143a0e6a5e13b53b675f3836072f2c",
+        "refined/fits.npz": "bfb896a60000d61537aa9664fdd2e20787e5b718a812aa219aed3fa907c36081",
+        "refined/trials.npz": "91081227ae4bf0619387a56971a237da6925a2b1369b1adf4441b235afc03f38"
+      },
+      "camera": "c4",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a55-1c1f-7515-bac2-67fbc4b28677",
+      "input_verified": true,
+      "job_id": "01a27e87-f23b-744a-a9a0-31b9e1275f7d",
+      "method": "adam",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e88-c2a5-7c47-b365-b88a17061751",
+      "site": "phoebe",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 76.28984,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "gpu": {
+          "driver": "615.71.09",
+          "mean_pct": 27.073529411764707,
+          "model": "NVIDIA A100-SXM4-80GB",
+          "peak_memory_mib": 629.0,
+          "peak_pct": 53.0,
+          "samples": 272
+        },
+        "job_id": "01a27e87-f23b-744a-a9a0-31b9e1275f7d",
+        "max_rss_kib": 1447796,
+        "run_id": "01a27e88-c2a5-7c47-b365-b88a17061751",
+        "seconds": 68.48145076073706
+      },
+      "verification_run_id": "01a27e9f-6287-7d71-9f8a-d637fa565175",
+      "versions": {
+        "astropy": "7.1.0",
+        "matplotlib": "3.10.3",
+        "numpy": "2.2.6",
+        "python": "3.11.13",
+        "scipy": "1.15.3",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e89-ce68-7a9b-bb86-b261153d1515": {
+      "archive_sha256": {
+        "initial/fits.npz": "85f8616d791e3450a8733850dca4e7286fc36bb3a5615019d934b93d5fef32d5",
+        "refined/fits.npz": "9a9f63f8c9c0432ed50edf32c1b6397b8c153f466beb806266b185b7cbac8f98",
+        "refined/trials.npz": "d380018c924def757103ee1b8b4fc952df43a6357afd9df7afb2a59535bc9d3f"
+      },
+      "camera": "c4",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a54-e68e-7eeb-ad29-75eb8937ef48",
+      "input_verified": true,
+      "job_id": "01a27e87-f23b-744a-a9a0-31b9e1275f7d",
+      "method": "fused",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e89-ce68-7a9b-bb86-b261153d1515",
+      "site": "phoebe",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 20.766839,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "gpu": {
+          "driver": "615.71.09",
+          "mean_pct": 7.42,
+          "model": "NVIDIA A100-SXM4-80GB",
+          "peak_memory_mib": 433.0,
+          "peak_pct": 94.0,
+          "samples": 50
+        },
+        "job_id": "01a27e87-f23b-744a-a9a0-31b9e1275f7d",
+        "max_rss_kib": 831404,
+        "run_id": "01a27e89-ce68-7a9b-bb86-b261153d1515",
+        "seconds": 12.481409994885325
+      },
+      "verification_run_id": "01a27e9f-6287-7d71-9f8a-d637fa565175",
+      "versions": {
+        "astropy": "7.1.0",
+        "matplotlib": "3.10.3",
+        "numpy": "2.2.6",
+        "python": "3.11.13",
+        "scipy": "1.15.3",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e8a-0125-77da-9b08-9564129eb670": {
+      "archive_sha256": {
+        "initial/fits.npz": "8ca43cf54e87baad11a8fcd738842e3409e4e7aa26b99091b567638f2e1bcb1a",
+        "refined/fits.npz": "61a31ce2bccc86cd731f1850add7c58e33455b1018e4f2c0fd3077f58c330216",
+        "refined/trials.npz": "1bc40e4d300e6d71fa99d836cd5da73fb4dd94351936c9b77ea5fcc171433d17"
+      },
+      "camera": "c5",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a56-6c69-7c6e-bc01-3a7c8a38e13f",
+      "input_verified": true,
+      "job_id": "01a27e87-f23b-744a-a9a0-31b9e1275f7d",
+      "method": "trf",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e8a-0125-77da-9b08-9564129eb670",
+      "site": "phoebe",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 24.651773,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "gpu": {
+          "driver": "615.71.09",
+          "mean_pct": 2.4833333333333334,
+          "model": "NVIDIA A100-SXM4-80GB",
+          "peak_memory_mib": 453.0,
+          "peak_pct": 72.0,
+          "samples": 60
+        },
+        "job_id": "01a27e87-f23b-744a-a9a0-31b9e1275f7d",
+        "max_rss_kib": 914380,
+        "run_id": "01a27e8a-0125-77da-9b08-9564129eb670",
+        "seconds": 15.1022376306355
+      },
+      "verification_run_id": "01a27e9f-6287-7d71-9f8a-d637fa565175",
+      "versions": {
+        "astropy": "7.1.0",
+        "matplotlib": "3.10.3",
+        "numpy": "2.2.6",
+        "python": "3.11.13",
+        "scipy": "1.15.3",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e8a-3ccb-7629-b543-cedb036aa7cf": {
+      "archive_sha256": {
+        "initial/fits.npz": "3a573c6399a261cb35b30a0602de3e7691b76c604f1eccd714bb3a22e294062f",
+        "refined/fits.npz": "7341aec566de4a549f1138acb6639a0af57532bccb4bad866d252bdfdf38b05f",
+        "refined/trials.npz": "a6ed76bcbc842f7d3d006eb8c582ae80a90ca242d69baf6dc55df31c0912fe35"
+      },
+      "camera": "c5",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a56-ab35-712a-a2b4-01f79dea11a2",
+      "input_verified": true,
+      "job_id": "01a27e87-f23b-744a-a9a0-31b9e1275f7d",
+      "method": "lm",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e8a-3ccb-7629-b543-cedb036aa7cf",
+      "site": "phoebe",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 35.321187,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "gpu": {
+          "driver": "615.71.09",
+          "mean_pct": 19.673267326732674,
+          "model": "NVIDIA A100-SXM4-80GB",
+          "peak_memory_mib": 1039.0,
+          "peak_pct": 46.0,
+          "samples": 101
+        },
+        "job_id": "01a27e87-f23b-744a-a9a0-31b9e1275f7d",
+        "max_rss_kib": 1346448,
+        "run_id": "01a27e8a-3ccb-7629-b543-cedb036aa7cf",
+        "seconds": 25.273768538609147
+      },
+      "verification_run_id": "01a27e9f-6287-7d71-9f8a-d637fa565175",
+      "versions": {
+        "astropy": "7.1.0",
+        "matplotlib": "3.10.3",
+        "numpy": "2.2.6",
+        "python": "3.11.13",
+        "scipy": "1.15.3",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e8a-9ff9-7d67-9a3d-0c6d90da2de8": {
+      "archive_sha256": {
+        "initial/fits.npz": "69ef2f2ca20599311359148dc9aad1b851323150529d42e428958e25647d3804",
+        "refined/fits.npz": "69c4e4dc157380150fd570cdb1909bdf74a6fed36ab7a5a39cbb4a4cb00a7fd8",
+        "refined/trials.npz": "d8d3d079d29044c5823c2d86bb386c692826d25c27b319bf38dd755ff8e9b91b"
+      },
+      "camera": "c5",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a57-1028-7480-ba1a-c9d0fc287212",
+      "input_verified": true,
+      "job_id": "01a27e87-f23b-744a-a9a0-31b9e1275f7d",
+      "method": "varpro",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e8a-9ff9-7d67-9a3d-0c6d90da2de8",
+      "site": "phoebe",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 42.152606,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "gpu": {
+          "driver": "615.71.09",
+          "mean_pct": 22.834645669291337,
+          "model": "NVIDIA A100-SXM4-80GB",
+          "peak_memory_mib": 1479.0,
+          "peak_pct": 64.0,
+          "samples": 127
+        },
+        "job_id": "01a27e87-f23b-744a-a9a0-31b9e1275f7d",
+        "max_rss_kib": 1418112,
+        "run_id": "01a27e8a-9ff9-7d67-9a3d-0c6d90da2de8",
+        "seconds": 31.98663025535643
+      },
+      "verification_run_id": "01a27e9f-6287-7d71-9f8a-d637fa565175",
+      "versions": {
+        "astropy": "7.1.0",
+        "matplotlib": "3.10.3",
+        "numpy": "2.2.6",
+        "python": "3.11.13",
+        "scipy": "1.15.3",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e8a-faaa-77e0-b6e9-488dd799b2a0": {
+      "archive_sha256": {
+        "initial/fits.npz": "200325bbce46bf57f682a3d5e9ce3becda9bc68417b1860c5dfffddea58b2f12",
+        "refined/fits.npz": "771dc0d7f8832b98a145d088e998fbe3dbaae15409e40e0282ac7341188f7459",
+        "refined/trials.npz": "f6949ee60bf0f501d2b59298ae7b2b1d654ee039f703890993e1da4728d0316a"
+      },
+      "camera": "c4",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a14-9553-7e62-a933-358352981940",
+      "input_verified": true,
+      "job_id": "01a27e8a-f7a3-73f8-b4ab-d076c01b94c9",
+      "method": "lm",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e8a-faaa-77e0-b6e9-488dd799b2a0",
+      "site": "fel",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 13.101068,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "gpu": {
+          "driver": "595.71.05",
+          "mean_pct": 41.4,
+          "model": "NVIDIA GeForce RTX 4090",
+          "peak_memory_mib": 896.0,
+          "peak_pct": 76.0,
+          "samples": 30
+        },
+        "job_id": "01a27e8a-f7a3-73f8-b4ab-d076c01b94c9",
+        "max_rss_kib": 1187800,
+        "run_id": "01a27e8a-faaa-77e0-b6e9-488dd799b2a0",
+        "seconds": 7.343246042728424
+      },
+      "verification_run_id": "01a27e8d-f2eb-766b-b033-29dcfd78f8ce",
+      "versions": {
+        "astropy": "7.1.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.2.6",
+        "python": "3.11.2",
+        "scipy": "1.15.3",
+        "threadpoolctl": "3.8.0",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e8b-184b-7566-a3dc-5f7bc03152c8": {
+      "archive_sha256": {
+        "initial/fits.npz": "c76659b47c767eeec21c7365f2fabbebd258e6a8e121c8dd2701e705cf941682",
+        "refined/fits.npz": "e453c9b84e0b592e9c6183954de9be634ef9ba4af7946bb7b1bf4a2caee68c25",
+        "refined/trials.npz": "1408ecbeaae0b3b6d1631593f876026e70477247e3fabe6d1319a62858864cbc"
+      },
+      "camera": "c4",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a14-b4bd-7cb4-b99c-2abf103aba87",
+      "input_verified": true,
+      "job_id": "01a27e8a-f7a3-73f8-b4ab-d076c01b94c9",
+      "method": "varpro",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e8b-184b-7566-a3dc-5f7bc03152c8",
+      "site": "fel",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 16.061754999999998,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "gpu": {
+          "driver": "595.71.05",
+          "mean_pct": 47.46341463414634,
+          "model": "NVIDIA GeForce RTX 4090",
+          "peak_memory_mib": 1076.0,
+          "peak_pct": 93.0,
+          "samples": 41
+        },
+        "job_id": "01a27e8a-f7a3-73f8-b4ab-d076c01b94c9",
+        "max_rss_kib": 1240644,
+        "run_id": "01a27e8b-184b-7566-a3dc-5f7bc03152c8",
+        "seconds": 10.250073436647654
+      },
+      "verification_run_id": "01a27e8d-f2eb-766b-b033-29dcfd78f8ce",
+      "versions": {
+        "astropy": "7.1.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.2.6",
+        "python": "3.11.2",
+        "scipy": "1.15.3",
+        "threadpoolctl": "3.8.0",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e8b-1ce2-7895-a38d-b72abba7eb42": {
+      "archive_sha256": {
+        "initial/fits.npz": "b2c534f020792213b8d60d35b5864c5689f8725a222a0006cf539019809ec8eb",
+        "refined/fits.npz": "f3de158e99b992d6c9205e253cc1e60f0fc18a05205b24e1951ab12da6cfcabb",
+        "refined/trials.npz": "2c2450374ed2b20d9c6628e59f2689415b97e608bd12cd0ad4d895b614c7843a"
+      },
+      "camera": "c5",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a57-cab4-7eae-9c63-90f3ff112d91",
+      "input_verified": true,
+      "job_id": "01a27e87-f23b-744a-a9a0-31b9e1275f7d",
+      "method": "adam",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e8b-1ce2-7895-a38d-b72abba7eb42",
+      "site": "phoebe",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 101.694126,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "gpu": {
+          "driver": "615.71.09",
+          "mean_pct": 27.889807162534435,
+          "model": "NVIDIA A100-SXM4-80GB",
+          "peak_memory_mib": 657.0,
+          "peak_pct": 59.0,
+          "samples": 363
+        },
+        "job_id": "01a27e87-f23b-744a-a9a0-31b9e1275f7d",
+        "max_rss_kib": 1500568,
+        "run_id": "01a27e8b-1ce2-7895-a38d-b72abba7eb42",
+        "seconds": 91.53389730863273
+      },
+      "verification_run_id": "01a27e9f-6287-7d71-9f8a-d637fa565175",
+      "versions": {
+        "astropy": "7.1.0",
+        "matplotlib": "3.10.3",
+        "numpy": "2.2.6",
+        "python": "3.11.13",
+        "scipy": "1.15.3",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e8b-416d-7d0f-83f1-9bf31a07037f": {
+      "archive_sha256": {
+        "initial/fits.npz": "811490a0599f76d08541deb138c6dd5d9322e86d8945b8d2f2567a66090659f8",
+        "refined/fits.npz": "64ed8d7dd8fc7e2fc164b8a642723c50ce6d1e61439277cc8093c72fcb9681ae",
+        "refined/trials.npz": "46cf5173f23e26bbeee6bcc0b8eff33330571d33c3ab3e8d4b2b9784af1aae47"
+      },
+      "camera": "c4",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a14-fc78-7410-9072-92978f22f5f8",
+      "input_verified": true,
+      "job_id": "01a27e8a-f7a3-73f8-b4ab-d076c01b94c9",
+      "method": "adam",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e8b-416d-7d0f-83f1-9bf31a07037f",
+      "site": "fel",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 32.768074,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "gpu": {
+          "driver": "595.71.05",
+          "mean_pct": 44.93577981651376,
+          "model": "NVIDIA GeForce RTX 4090",
+          "peak_memory_mib": 586.0,
+          "peak_pct": 95.0,
+          "samples": 109
+        },
+        "job_id": "01a27e8a-f7a3-73f8-b4ab-d076c01b94c9",
+        "max_rss_kib": 1303336,
+        "run_id": "01a27e8b-416d-7d0f-83f1-9bf31a07037f",
+        "seconds": 27.056877156719565
+      },
+      "verification_run_id": "01a27e8d-f2eb-766b-b033-29dcfd78f8ce",
+      "versions": {
+        "astropy": "7.1.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.2.6",
+        "python": "3.11.2",
+        "scipy": "1.15.3",
+        "threadpoolctl": "3.8.0",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e8b-ab1e-727c-a9c5-23b11dcd0642": {
+      "archive_sha256": {
+        "initial/fits.npz": "fac5b1e0572bbb29b5601a550f30fd738bfba5545ec1bfb4e0fb7739f39ca000",
+        "refined/fits.npz": "59f9fc3323bdd3539f00ae170d0ac50a2468dc6ed57bec861dcd591b484dc8df",
+        "refined/trials.npz": "fc75796de0bb2c67e4574bc49f128d247c8f895d1d373407c3dbf3f370057b9b"
+      },
+      "camera": "c4",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a14-de13-7f05-9622-2707b6f471c9",
+      "input_verified": true,
+      "job_id": "01a27e8a-f7a3-73f8-b4ab-d076c01b94c9",
+      "method": "fused",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e8b-ab1e-727c-a9c5-23b11dcd0642",
+      "site": "fel",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 13.051023,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "gpu": {
+          "driver": "595.71.05",
+          "mean_pct": 53.06666666666667,
+          "model": "NVIDIA GeForce RTX 4090",
+          "peak_memory_mib": 404.0,
+          "peak_pct": 100.0,
+          "samples": 30
+        },
+        "job_id": "01a27e8a-f7a3-73f8-b4ab-d076c01b94c9",
+        "max_rss_kib": 751208,
+        "run_id": "01a27e8b-ab1e-727c-a9c5-23b11dcd0642",
+        "seconds": 7.317583575844765
+      },
+      "verification_run_id": "01a27e8d-f2eb-766b-b033-29dcfd78f8ce",
+      "versions": {
+        "astropy": "7.1.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.2.6",
+        "python": "3.11.2",
+        "scipy": "1.15.3",
+        "threadpoolctl": "3.8.0",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e8b-c8b6-770f-b4bf-078a36beaba3": {
+      "archive_sha256": {
+        "initial/fits.npz": "539c699ba707d9f8b31b6b1f80ce34629ea590b6a3a4abc1fabac80ae57417f7",
+        "refined/fits.npz": "55c626bbaa6e9947c30067fb8a5cc8290e9eb6664d69b49a57a7343c30b93d8e",
+        "refined/trials.npz": "eaabe437881fc0cbf66604cbb2283eff38518eed91a8a77704f9f309744f818b"
+      },
+      "camera": "c5",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a15-621c-7029-9790-0443f97b7c94",
+      "input_verified": true,
+      "job_id": "01a27e8a-f7a3-73f8-b4ab-d076c01b94c9",
+      "method": "trf",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e8b-c8b6-770f-b4bf-078a36beaba3",
+      "site": "fel",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 11.778805,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "gpu": {
+          "driver": "595.71.05",
+          "mean_pct": 12.545454545454545,
+          "model": "NVIDIA GeForce RTX 4090",
+          "peak_memory_mib": 424.0,
+          "peak_pct": 97.0,
+          "samples": 22
+        },
+        "job_id": "01a27e8a-f7a3-73f8-b4ab-d076c01b94c9",
+        "max_rss_kib": 839332,
+        "run_id": "01a27e8b-c8b6-770f-b4bf-078a36beaba3",
+        "seconds": 5.274864319711924
+      },
+      "verification_run_id": "01a27e8d-f2eb-766b-b033-29dcfd78f8ce",
+      "versions": {
+        "astropy": "7.1.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.2.6",
+        "python": "3.11.2",
+        "scipy": "1.15.3",
+        "threadpoolctl": "3.8.0",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e8b-dd57-7f22-9798-7e9fd24c9ff2": {
+      "archive_sha256": {
+        "initial/fits.npz": "57f7dcfc2526dd4b7b67ffe0c7217e8cd760f79e1198a19f599a6dc000e4f07a",
+        "refined/fits.npz": "7f8799e9afdddf7ab5b03ae3ae79de25d49dadfa20719becbf42652cc3b178ad",
+        "refined/trials.npz": "c09556d0f6f53ad64909bfe068e1c2746c7fd8e7cebfb081b5bd24220f2719b3"
+      },
+      "camera": "c5",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a15-79c5-72e5-bf94-89c7cb45a637",
+      "input_verified": true,
+      "job_id": "01a27e8a-f7a3-73f8-b4ab-d076c01b94c9",
+      "method": "lm",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e8b-dd57-7f22-9798-7e9fd24c9ff2",
+      "site": "fel",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 14.968472,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "gpu": {
+          "driver": "595.71.05",
+          "mean_pct": 42.74285714285714,
+          "model": "NVIDIA GeForce RTX 4090",
+          "peak_memory_mib": 996.0,
+          "peak_pct": 79.0,
+          "samples": 35
+        },
+        "job_id": "01a27e8a-f7a3-73f8-b4ab-d076c01b94c9",
+        "max_rss_kib": 1202804,
+        "run_id": "01a27e8b-dd57-7f22-9798-7e9fd24c9ff2",
+        "seconds": 8.628672691062093
+      },
+      "verification_run_id": "01a27e8d-f2eb-766b-b033-29dcfd78f8ce",
+      "versions": {
+        "astropy": "7.1.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.2.6",
+        "python": "3.11.2",
+        "scipy": "1.15.3",
+        "threadpoolctl": "3.8.0",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e8b-ffb3-7062-8c71-e89e3d2578f7": {
+      "archive_sha256": {
+        "initial/fits.npz": "eb3a21d6f9b6b8cf12123412d0d42d752bf85d5076f03cdd8a78c21e1f927895",
+        "refined/fits.npz": "83cb98db0df19f118733f474e78799f409f03bad4b4d73a74f62ffece5dc3745",
+        "refined/trials.npz": "ad437c1593f0fc50aca5e07ad194cc16431655bab9492194d646c5a104b7b8be"
+      },
+      "camera": "c5",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a15-9e18-7567-a10e-a64d83a145ea",
+      "input_verified": true,
+      "job_id": "01a27e8a-f7a3-73f8-b4ab-d076c01b94c9",
+      "method": "varpro",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e8b-ffb3-7062-8c71-e89e3d2578f7",
+      "site": "fel",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 18.415653,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "gpu": {
+          "driver": "595.71.05",
+          "mean_pct": 51.55102040816327,
+          "model": "NVIDIA GeForce RTX 4090",
+          "peak_memory_mib": 1436.0,
+          "peak_pct": 100.0,
+          "samples": 49
+        },
+        "job_id": "01a27e8a-f7a3-73f8-b4ab-d076c01b94c9",
+        "max_rss_kib": 1266424,
+        "run_id": "01a27e8b-ffb3-7062-8c71-e89e3d2578f7",
+        "seconds": 12.02876890823245
+      },
+      "verification_run_id": "01a27e8d-f2eb-766b-b033-29dcfd78f8ce",
+      "versions": {
+        "astropy": "7.1.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.2.6",
+        "python": "3.11.2",
+        "scipy": "1.15.3",
+        "threadpoolctl": "3.8.0",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e8c-2eb7-7a6e-8e66-990a5d83d9b6": {
+      "archive_sha256": {
+        "initial/fits.npz": "01b729b5f657a6cd9f84ded152c2540fb06f989953fc27810cd6dbe08f0c3a09",
+        "refined/fits.npz": "3e8cae2b578dfbc28dd36160a09e68180a47d5877f7170f5cc1d0be37a9d2359",
+        "refined/trials.npz": "3c49ffe3b113d072b3224964ac2e8fd206da1ea915dc310bb0f819867078a517"
+      },
+      "camera": "c5",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a15-f640-7525-85c7-6aa2239f46a9",
+      "input_verified": true,
+      "job_id": "01a27e8a-f7a3-73f8-b4ab-d076c01b94c9",
+      "method": "adam",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e8c-2eb7-7a6e-8e66-990a5d83d9b6",
+      "site": "fel",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 40.993148999999995,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "gpu": {
+          "driver": "595.71.05",
+          "mean_pct": 47.095588235294116,
+          "model": "NVIDIA GeForce RTX 4090",
+          "peak_memory_mib": 614.0,
+          "peak_pct": 98.0,
+          "samples": 136
+        },
+        "job_id": "01a27e8a-f7a3-73f8-b4ab-d076c01b94c9",
+        "max_rss_kib": 1342384,
+        "run_id": "01a27e8c-2eb7-7a6e-8e66-990a5d83d9b6",
+        "seconds": 34.0066576693207
+      },
+      "verification_run_id": "01a27e8d-f2eb-766b-b033-29dcfd78f8ce",
+      "versions": {
+        "astropy": "7.1.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.2.6",
+        "python": "3.11.2",
+        "scipy": "1.15.3",
+        "threadpoolctl": "3.8.0",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e8c-8324-7ec4-af8b-390fc12291ab": {
+      "archive_sha256": {
+        "initial/fits.npz": "20a2a38a6c36d48a53f4c7223e22cc3fe1c5bd1c56e56991d2924d4b74f8f560",
+        "refined/fits.npz": "2c219ad73174cecbdf594285694e9c310656044415e95ae1f7c0f4e17b64a7bd",
+        "refined/trials.npz": "8c25d4c745f48e8249f9e8017ac7df9040f4f18df76e238cc5de76c1d888bd81"
+      },
+      "camera": "c5",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a57-8fa4-7764-8eb2-8953c301e57c",
+      "input_verified": true,
+      "job_id": "01a27e87-f23b-744a-a9a0-31b9e1275f7d",
+      "method": "fused",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e8c-8324-7ec4-af8b-390fc12291ab",
+      "site": "phoebe",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 23.790211000000003,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "gpu": {
+          "driver": "615.71.09",
+          "mean_pct": 6.6909090909090905,
+          "model": "NVIDIA A100-SXM4-80GB",
+          "peak_memory_mib": 453.0,
+          "peak_pct": 96.0,
+          "samples": 55
+        },
+        "job_id": "01a27e87-f23b-744a-a9a0-31b9e1275f7d",
+        "max_rss_kib": 859616,
+        "run_id": "01a27e8c-8324-7ec4-af8b-390fc12291ab",
+        "seconds": 13.713994869031012
+      },
+      "verification_run_id": "01a27e9f-6287-7d71-9f8a-d637fa565175",
+      "versions": {
+        "astropy": "7.1.0",
+        "matplotlib": "3.10.3",
+        "numpy": "2.2.6",
+        "python": "3.11.13",
+        "scipy": "1.15.3",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e8c-b536-795f-adbf-4cae9ee61ebb": {
+      "archive_sha256": {
+        "initial/fits.npz": "4f5f33ad532bd80542f729a9ffcf59758c9c5bb253003bf9f759d7e220205cfe",
+        "refined/fits.npz": "bce8a28ff1df79ade6ace5f3e79e97701a2d8ae2c494deecc8bdf1d3d5f37217",
+        "refined/trials.npz": "51c7637d3367ce41110f8acf43668d1c5a5ce5d6af15ca6b133891781ac7ce64"
+      },
+      "camera": "c5",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a15-d008-71c1-93df-c2d866273cb2",
+      "input_verified": true,
+      "job_id": "01a27e8a-f7a3-73f8-b4ab-d076c01b94c9",
+      "method": "fused",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e8c-b536-795f-adbf-4cae9ee61ebb",
+      "site": "fel",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 15.700325,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "gpu": {
+          "driver": "595.71.05",
+          "mean_pct": 58.07692307692308,
+          "model": "NVIDIA GeForce RTX 4090",
+          "peak_memory_mib": 424.0,
+          "peak_pct": 100.0,
+          "samples": 39
+        },
+        "job_id": "01a27e8a-f7a3-73f8-b4ab-d076c01b94c9",
+        "max_rss_kib": 786692,
+        "run_id": "01a27e8c-b536-795f-adbf-4cae9ee61ebb",
+        "seconds": 9.521515306085348
+      },
+      "verification_run_id": "01a27e8d-f2eb-766b-b033-29dcfd78f8ce",
+      "versions": {
+        "astropy": "7.1.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.2.6",
+        "python": "3.11.2",
+        "scipy": "1.15.3",
+        "threadpoolctl": "3.8.0",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e8c-fdfa-73bb-bb89-68434d2fcdcc": {
+      "archive_sha256": {
+        "initial/fits.npz": "95a9a19f0b7c8371959ba0b8d85aa71b32b8333b59d5031c374c6040cc489500",
+        "refined/fits.npz": "c9047a0a33098aaf24873a5f83e5e55dac844f6a9c8e2b80955f3af858d0c5d8",
+        "refined/trials.npz": "baef22d321667e911447ba25da713261f02adc064ce66bb135b6caf417fc2007"
+      },
+      "camera": "c4",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a4f-155e-7500-88fa-c89905b15aa3",
+      "input_verified": true,
+      "job_id": "01a27e8c-f074-7667-90ca-bbd652456cc8",
+      "method": "cpu",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e8c-fdfa-73bb-bb89-68434d2fcdcc",
+      "site": "phoebe",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 1216.787303,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "job_id": "01a27e8c-f074-7667-90ca-bbd652456cc8",
+        "max_rss_kib": 139612,
+        "run_id": "01a27e8c-fdfa-73bb-bb89-68434d2fcdcc",
+        "seconds": 217.45584402419627
+      },
+      "verification_run_id": "01a27e9f-6287-7d71-9f8a-d637fa565175",
+      "versions": {
+        "astropy": "7.1.0",
+        "matplotlib": "3.10.3",
+        "numpy": "2.2.6",
+        "python": "3.11.13",
+        "scipy": "1.15.3",
+        "torch": "2.7.0"
+      }
+    },
+    "01a27e90-5042-7544-aa8c-bd0c2ab83871": {
+      "archive_sha256": {
+        "initial/fits.npz": "ac1a39fa9cbe23fa87b0d5563a627294307ba002106aa6477b142193a769a4dd",
+        "refined/fits.npz": "d56c2d5730fda293d833d1dce624d8438592ba8e1b97434ad99c1a3ac25aed9a",
+        "refined/trials.npz": "8bb68c4e7d0dd1cbb665f5e4a5f73b7851ec286c2bd572c94430f6a46b7032f7"
+      },
+      "camera": "c5",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "historical_matches": 3,
+      "historical_run_id": "01a27a53-4338-79b6-b1f2-37f7db513578",
+      "input_verified": true,
+      "job_id": "01a27e8c-f074-7667-90ca-bbd652456cc8",
+      "method": "cpu",
+      "ordered_candidates": true,
+      "policy_verified": true,
+      "recipe_verified": true,
+      "run_id": "01a27e90-5042-7544-aa8c-bd0c2ab83871",
+      "site": "phoebe",
+      "source_files": 61,
+      "timing": {
+        "cpu_seconds": 5294.569614,
+        "cpus": 6,
+        "exit_code": 0,
+        "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+        "job_id": "01a27e8c-f074-7667-90ca-bbd652456cc8",
+        "max_rss_kib": 143056,
+        "run_id": "01a27e90-5042-7544-aa8c-bd0c2ab83871",
+        "seconds": 919.5193465249613
+      },
+      "verification_run_id": "01a27e9f-6287-7d71-9f8a-d637fa565175",
+      "versions": {
+        "astropy": "7.1.0",
+        "matplotlib": "3.10.3",
+        "numpy": "2.2.6",
+        "python": "3.11.13",
+        "scipy": "1.15.3",
+        "torch": "2.7.0"
+      }
+    }
+  },
+  "verification": {
+    "fel-verify-fits": {
+      "blocks": 12,
+      "commit": "d4505b9f19e261a95349e25c83e224d3969027a3",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "job_id": "01a27e8d-f135-7e1f-b1aa-a22fd7e74b6d",
+      "matched": 12,
+      "run_id": "01a27e8d-f2eb-766b-b033-29dcfd78f8ce"
+    },
+    "fel-verify-pilot": {
+      "blocks": 2,
+      "commit": "d4505b9f19e261a95349e25c83e224d3969027a3",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "job_id": "01a27e8d-395c-7d30-a9a8-f27734b6f05b",
+      "matched": 2,
+      "run_id": "01a27e8d-3af6-7cdc-bb7c-f309335554ff"
+    },
+    "phoebe-verify-control": {
+      "blocks": 2,
+      "commit": "d4505b9f19e261a95349e25c83e224d3969027a3",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "job_id": "01a27e9f-5eee-74b0-8b4b-21f02e998f94",
+      "matched": 2,
+      "run_id": "01a27e9f-a650-7379-9adb-09c9a2e03c32"
+    },
+    "phoebe-verify-fits": {
+      "blocks": 12,
+      "commit": "d4505b9f19e261a95349e25c83e224d3969027a3",
+      "experiment_id": "01a27e78-e035-7660-b220-76c25519fe9f",
+      "job_id": "01a27e9f-5eee-74b0-8b4b-21f02e998f94",
+      "matched": 12,
+      "run_id": "01a27e9f-6287-7d71-9f8a-d637fa565175"
+    }
+  }
+}
