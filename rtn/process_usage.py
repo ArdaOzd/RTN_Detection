@@ -212,7 +212,12 @@ def finish_gpu_trace(monitor, path):
     if monitor.poll() is not None:
         raise RuntimeError("GPU monitor exited before the workload finished")
     monitor.terminate()
-    monitor.wait(timeout=10)
+    try:
+        monitor.wait(timeout=10)
+    except subprocess.TimeoutExpired:
+        monitor.kill()
+        monitor.wait()
+        raise RuntimeError("GPU monitor did not stop in time") from None
     return gpu_summary(path)
 
 

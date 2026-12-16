@@ -9,7 +9,7 @@ import sys
 import time
 
 from codes.modular.cluster import Config, JobParser, allocation
-from rtn.process_usage import finish_gpu_trace, gpu_receipt, gpu_summary, monitor_gpu
+from rtn.process_usage import finish_gpu_trace, gpu_receipt, gpu_summary as gpu_summary, monitor_gpu
 from rtn.processing import public_ids, read, validate_row, write
 from rtn.runtime import configure_native_environment
 from rtn.tracking import link, spool
@@ -40,6 +40,7 @@ def measure(source, folder, method, workers, *, verified_scheduler=None):
     if out.exists() or timing.exists() or samples.exists():
         raise FileExistsError("Use a fresh benchmark destination")
     monitor = monitor_gpu(samples, verified_scheduler=verified_scheduler) if method != "cpu" else None
+    finished = False
     try:
         start = time.perf_counter()
         with subprocess.Popen([sys.executable, "-m", "codes.modular.main", str(source), str(out),
@@ -48,9 +49,14 @@ def measure(source, folder, method, workers, *, verified_scheduler=None):
             _, status, usage = os.wait4(process.pid, 0)
             process.returncode = os.waitstatus_to_exitcode(status)
         elapsed = time.perf_counter() - start
+        finished = True
     finally:
         if monitor is not None:
-            gpu = finish_gpu_trace(monitor, samples)
+            try:
+                gpu = finish_gpu_trace(monitor, samples)
+            except Exception:
+                if finished:  # Keep a launch or wait failure as the primary error.
+                    raise
     data = {"seconds": elapsed, "cpus": workers, "exit_code": process.returncode,
             "cpu_seconds": usage.ru_utime + usage.ru_stime, "max_rss_kib": usage.ru_maxrss}
     if monitor is not None:

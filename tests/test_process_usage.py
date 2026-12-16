@@ -138,6 +138,17 @@ class ProcessUsageTests(unittest.TestCase):
                 "peak_vram_mib": 400, "vram_mib": 8000, "gpus_used": 1,
             })
 
+    def test_trace_timeout_reaps_monitor_and_preserves_launch_error(self):
+        with (TemporaryDirectory() as work, patch.object(benchmark_blocks, "monitor_gpu") as start,
+              patch.object(benchmark_blocks.subprocess, "Popen", side_effect=FileNotFoundError)):
+            monitor = start.return_value
+            monitor.poll.return_value = None
+            monitor.wait.side_effect = [subprocess.TimeoutExpired("monitor", 10), 0]
+            with self.assertRaises(FileNotFoundError):
+                benchmark_blocks.measure(Path(work), Path(work) / "output", "trf", 1)
+            monitor.kill.assert_called_once()
+            self.assertEqual(monitor.wait.call_count, 2)
+
     def test_gpu_sample_omits_unsupported_values_and_handles_missing_tool(self):
         with patch.object(metrics, "_smi", return_value="NVIDIA RTX 4090, [N/A], 400, 24564"):
             self.assertEqual(metrics._gpu_snapshot("0"), ("NVIDIA RTX 4090", None, 400, 24564))
