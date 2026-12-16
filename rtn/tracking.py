@@ -47,6 +47,14 @@ def experiment_id(default=None):
     return valid_id(os.getenv("RTN_EXPERIMENT_ID") or default or uuid7())
 
 
+def require_submitted_revision(row):
+    """Check the execution revision inside track so a mismatch leaves a failed receipt."""
+    submitted = os.getenv("RTN_SUBMITTED_COMMIT")
+    if not submitted or row.get("source_dirty", True) or row.get("commit") != submitted:
+        row["end_reason"] = "source-drift"
+        raise RuntimeError("The execution checkout differs from submission")
+
+
 def job_record(config, stage, note, **fields):
     return dict(kind="job", experiment_id=experiment_id(), run_id=uuid7(),
                 site=SITES[config.scheduler], scheduler=config.scheduler, date=utc()[:10],

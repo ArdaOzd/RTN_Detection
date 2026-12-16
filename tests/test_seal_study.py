@@ -1,15 +1,23 @@
 import hashlib
+import io
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
-from scripts.seal_study import seal
+from scripts.seal_study import main, seal
 
 
 class StudySealTests(unittest.TestCase):
+    def test_bad_arguments_do_not_echo_source_names(self):
+        with (patch("sys.argv", ["seal", "out", "--unknown", "example-input"]),
+              patch("sys.stderr", new_callable=io.StringIO) as log, self.assertRaises(SystemExit)):
+            main()
+        self.assertNotIn("example-input", log.getvalue())
+
     def test_inventory_and_comparison_cover_full_contents(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

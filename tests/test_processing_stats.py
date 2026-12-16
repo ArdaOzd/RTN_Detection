@@ -9,11 +9,25 @@ from uuid import UUID
 
 from codes.modular.cluster import Config
 from rtn import processing as ledger
-from rtn.tracking import by_id, collect, link, register, spool, track
+from rtn.tracking import by_id, collect, link, register, require_submitted_revision, spool, track
 from scripts.processing_stats import comparable, update
 
 
 class ProcessingTests(unittest.TestCase):
+    def test_submission_check_records_failed_attempts(self):
+        sha = "a" * 40
+        clean = dict(commit=sha, source_dirty=False)
+        for submitted, actual in (("", clean), ("b" * 40, clean), (sha, {}), (sha, dict(clean, source_dirty=True))):
+            with (patch.dict(os.environ, RTN_SUBMITTED_COMMIT=submitted),
+                  patch("rtn.tracking.revision", return_value=actual),
+                  self.assertRaisesRegex(RuntimeError, "checkout"),
+                  track("verify", "Check execution revision.", config=self.config) as row):
+                require_submitted_revision(row)
+            saved, = ledger.read(by_id(self.config, row["run_id"]) / "receipt")
+            self.assertEqual((saved["status"], saved["end_reason"]), ("failed", "source-drift"))
+        with patch.dict(os.environ, RTN_SUBMITTED_COMMIT=sha):
+            require_submitted_revision(clean)
+
     def setUp(self):
         work = tempfile.TemporaryDirectory()
         self.addCleanup(work.cleanup)

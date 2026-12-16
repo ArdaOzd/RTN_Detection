@@ -38,6 +38,19 @@ class ClusterTests(unittest.TestCase):
         self.config_path.write_text(settings)
         return cluster.Config.load(self.config_path)
 
+    def test_result_path_keeps_root_alias_and_rejects_misplaced_outputs(self):
+        root = self.directory / "volume"
+        root.mkdir()
+        alias = self.directory / "results"
+        alias.symlink_to(root)
+        config = self.load(f"RESULTS_ROOT='{alias}'")
+        (root / "outside").symlink_to(self.directory)
+        for value in ("run", root / "run", alias / "run"):
+            self.assertEqual(config.result_path(value), alias / "run")
+        for value in (".", "../run", self.directory / "run", "outside/run"):
+            with self.assertRaisesRegex(ValueError, "RESULTS_ROOT"):
+                config.result_path(value)
+
     def test_quoted_and_literal_configuration(self):
         config = self.load(
             'SCHEDULER=local\nDATA_ROOT="camera data" # relative to the project\n'

@@ -22,6 +22,13 @@ PATH_KEYS = {"DATA_ROOT", "RESULTS_ROOT", "REFERENCE", "GPU_PYTHONHOME", "GPU_SI
              "PBS_BIN", "SLURM_BIN"}
 
 
+class JobParser(argparse.ArgumentParser):
+    """Keep path arguments out of scheduler logs on a malformed command."""
+
+    def error(self, message):
+        super().error("Invalid job arguments. See --help.")
+
+
 class Config:
     def __init__(self, path, values):
         self.file = path
@@ -69,6 +76,15 @@ class Config:
     def location(self, key, value):
         """Interpret a run path under the configured root or the caller's directory."""
         return ((self.path(key) or Path.cwd()) / value).absolute()
+
+    def result_path(self, value):
+        """Check the destination, preserving the root alias used by the processing index."""
+        root = self.path("RESULTS_ROOT")
+        base = root.resolve()
+        destination = self.location("RESULTS_ROOT", value).resolve()
+        if destination == base or not destination.is_relative_to(base):
+            raise ValueError("Choose a destination under RESULTS_ROOT")
+        return root / destination.relative_to(base)
 
     def interpreter(self, cuda=False):
         value = self.get("GPU_PYTHON") if cuda else ""

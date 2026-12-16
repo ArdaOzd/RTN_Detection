@@ -1,6 +1,5 @@
 """Freeze complete private result inventories and publish only their digests and counts."""
 
-import argparse
 import hashlib
 import json
 import os
@@ -13,9 +12,9 @@ from rtn.runtime import configure_native_environment
 if __name__ == "__main__":
     configure_native_environment()
 
-from codes.modular.cluster import Config, allocation
+from codes.modular.cluster import Config, JobParser, allocation
 from rtn.processing import public_ids
-from rtn.tracking import link, track
+from rtn.tracking import link, require_submitted_revision, track
 from scripts.analysis_integrity import compare, snapshot
 
 
@@ -67,21 +66,18 @@ def seal(output, items, pairs, ids):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = JobParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--include", nargs=2, action="append", default=[], metavar=("LABEL", "PATH"))
     parser.add_argument("--pair", nargs=3, action="append", default=[], metavar=("LABEL", "BEFORE", "AFTER"))
     args = parser.parse_args()
     cfg = Config.load()
     cfg.require_allocation(scheduled=True)
-    dest = cfg.location("RESULTS_ROOT", args.output)
-    if not dest.resolve().is_relative_to(cfg.path("RESULTS_ROOT").resolve()):
-        raise ValueError("Keep the inventories inside the private results area")
+    dest = cfg.result_path(args.output)
     with track("verify", "Stream SHA-256 over all files and array payloads.",
                cpus=allocation(), workers=0, threads_per_worker=1,
                workload="Artifact inventory and numerical comparisons") as row:
-        if row.get("source_dirty", True) or row["commit"] != os.environ.get("RTN_SUBMITTED_COMMIT"):
-            raise RuntimeError("Unverified source")
+        require_submitted_revision(row)
         result = seal(dest, args.include, args.pair, public_ids(row))
         link(cfg, row["run_id"], "manifests", dest)
         if not result["passed"]:
