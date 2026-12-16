@@ -181,6 +181,26 @@ class PhoebeVerificationTests(unittest.TestCase):
         self.assertFalse(report["passed"])
         self.assertFalse(report["screens"][0]["equal"]["candidate_mask"])
 
+    def test_tracked_screen_needs_independent_measurement_and_unique_run(self):
+        prepared = self.base / "new/prepared"
+        shutil.copytree(self.frozen, prepared)
+
+        def verify(*directories):
+            screens = [(f"sample-{i}", "c4", path) for i, path in enumerate(directories)]
+            return gate.verify(self.reference, self.archive, screens=screens, experiment_id=self.experiment)
+
+        self.assertFalse(verify(self.frozen)["passed"])
+        self.assertFalse(verify(prepared)["passed"])
+        meta = read_json(prepared / "metadata.json")
+        record = {k: meta[k] for k in ("artifact_sha256", "raw_sha256", "ordered_frame_manifest_sha256")}
+        record.update(camera="c4", experiment_id=self.experiment, job_id=uuid7(), run_id=uuid7())
+        receipt = prepared.parent / "screening.json"
+        save_json(receipt, record)
+        self.assertTrue(verify(prepared)["passed"])
+        self.assertIn("repeated_run_id", verify(prepared, prepared)["errors"])
+        save_json(receipt, dict(record, ordered_frame_manifest_sha256="0" * 64))
+        self.assertFalse(verify(prepared)["passed"])
+
     def test_ad_roundoff_and_nonfinite_change(self):
         prepared = self.base / "new/prepared"
         shutil.copytree(self.frozen, prepared)

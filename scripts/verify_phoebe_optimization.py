@@ -216,8 +216,13 @@ def _screen(directory, reference, prepared, camera, experiment_id):
                 and all(meta["artifact_sha256"][k] == archives[k]["sha256"]["current"]
                         and prepared.metadata["artifact_sha256"][k] == archives[k]["sha256"]["historical"]
                         for k in PREPARED_ARCHIVES), "Preparation changed")
+        # A standalone diagnostic can compare loose archives. A tracked study
+        # needs an independent measurement tying those bytes to a screen run.
+        if experiment_id is not None:
+            require(not directory.samefile(reference), "Reference used as a measurement")
         if (directory.parent / "processing.jsonl").exists():
             result.update(_receipt(directory.parent, camera, "dithered-ad", experiment_id))
+        measured = False
         for filename in ("measurement.json", "screening.json"):
             path = _path(directory.parent / filename)
             if path.exists():
@@ -226,8 +231,13 @@ def _screen(directory, reference, prepared, camera, experiment_id):
                 require("job_id" in ids and "run_id" in ids
                         and (experiment_id is None or ids["experiment_id"] == experiment_id)
                         and (not public_ids(result) or public_ids(result) == ids)
+                        and record.get("sensor", record.get("camera")) == camera
+                        and record["raw_sha256"] == meta["raw_sha256"]
+                        and record["ordered_frame_manifest_sha256"] == meta["ordered_frame_manifest_sha256"]
                         and record["artifact_sha256"] == meta["artifact_sha256"], "Wrong screening receipt")
                 result.update(ids)
+                measured = True
+        require(measured or experiment_id is None, "Missing screening measurement")
     except CHECK_ERRORS:
         errors.append("preparation")
     return result
