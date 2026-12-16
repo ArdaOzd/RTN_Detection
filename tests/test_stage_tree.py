@@ -96,6 +96,42 @@ class StageTreeTests(unittest.TestCase):
             with patch.object(metrics.sys, "platform", "darwin"):
                 self.assertEqual(metrics.tree_cpu_seconds(), 8.5)
 
+    def test_missing_task_children_retains_only_root_memory(self):
+        with linux_tree() as (proc, _):
+            process(proc, 10, 0, "0 0 0 0", threads=2, pss=17)
+            (proc / "10/task/10/children").unlink()
+            self.assertIsNone(metrics._process_snapshot(10))
+            with patch.object(stages.time, "perf_counter", side_effect=[0, 1, 1, 2, 2]):
+                usage = stages.Resources()
+                with patch.object(usage.stop, "wait", side_effect=lambda _: usage.stop.set()):
+                    usage._sample()
+                usage.mark("fit")
+                summary = usage.summary()
+        for data in (summary, summary["stages"]["fit"]):
+            self.assertEqual(data["process_tree_sample_count"], 0)
+            self.assertIsNone(data["process_tree_peak_rss_bytes"])
+            self.assertIsNone(data["process_tree_peak_pss_bytes"])
+            self.assertIsNone(data["process_tree_peak_threads"])
+            self.assertEqual(data["root_process_sample_count"], 1)
+            self.assertEqual(data["root_process_peak_rss_bytes"], 100 * 1024)
+            self.assertEqual(data["root_process_mean_pss_bytes"], 17 * 1024)
+            self.assertEqual(data["root_process_peak_threads"], 2)
+
+    def test_root_samples_end_previous_tree_interval(self):
+        with linux_tree():
+            usage = stages.Resources()
+            usage.samples = [
+                stages._Sample(0, 300, 100, 2, 4),
+                stages._Sample(1, 500, 400, 1, 6, root_only=True),
+                stages._Sample(3, 300, 300, 2, 4),
+            ]
+            data = usage._memory(0, 4)
+        self.assertEqual(data["process_tree_pss_sampled_seconds"], 2)
+        self.assertEqual(data["process_tree_mean_pss_bytes"], 200)
+        self.assertEqual(data["process_tree_peak_rss_bytes"], 300)
+        self.assertEqual(data["root_process_pss_sampled_seconds"], 2)
+        self.assertEqual(data["root_process_mean_pss_bytes"], 400)
+
     def test_weighted_pss_uses_observed_intervals_and_independent_peaks(self):
         with (linux_tree(), patch.object(stages.time, "perf_counter", side_effect=[0, 0.5, 5.5, 5.5])):
             usage = stages.Resources()

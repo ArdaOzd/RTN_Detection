@@ -7,16 +7,16 @@ import threading
 import time
 from typing import NamedTuple
 
-from rtn.process_usage import linux_memory, tree_cpu_seconds
+from rtn.process_usage import linux_memory, linux_tree_available, tree_cpu_seconds
 
 
 _SAMPLE_SECONDS = 1.0
 
 
-def _linux_process_tree(root):
+def _linux_process_tree(root, *, root_only=False):
     rss = pss = processes = threads = 0
     pss_available = True
-    for prefix, (resident, thread_count) in linux_memory(root):
+    for prefix, (resident, thread_count) in linux_memory(root, root_only=root_only):
         rss += resident
         processes += 1
         threads += thread_count
@@ -36,6 +36,7 @@ class _Sample(NamedTuple):
     pss: int | None
     processes: int
     threads: int
+    root_only: bool = False
 
 
 class Resources:
@@ -43,6 +44,7 @@ class Resources:
 
     CPU includes waited children and, on Linux with procfs, live descendants
     at each stage boundary. Process/thread peaks include runtime helpers.
+    If Linux omits task children, root_process_* records just the analyzer.
     CUDA metrics are allocator peaks.
     """
 
@@ -62,9 +64,11 @@ class Resources:
         while not self.stop.is_set():
             started = time.perf_counter()
             if sys.platform.startswith("linux"):
-                sample = _linux_process_tree(os.getpid())
+                root = os.getpid()
+                root_only = not linux_tree_available(root)
+                sample = _linux_process_tree(root, root_only=root_only)
                 if sample is not None:
-                    self.samples.append(_Sample(started, *sample))
+                    self.samples.append(_Sample(started, *sample, root_only))
             self.stop.wait(max(0, _SAMPLE_SECONDS - (time.perf_counter() - started)))
 
     def mark(self, stage):
@@ -80,24 +84,29 @@ class Resources:
 
     def _memory(self, start, stop):
         window = [sample for sample in self.samples if start <= sample.stamp <= stop]
-        # Hold a valid reading until the next sample or stage end. Exclude time
-        # before the first reading and gaps where a process had no usable PSS.
-        byte_seconds = duration = 0.0
-        for i, sample in enumerate(window):
-            if sample.pss is not None:
-                end = window[i + 1].stamp if i + 1 < len(window) else stop
-                duration += end - sample.stamp
-                byte_seconds += sample.pss * (end - sample.stamp)
-        return {
-            "process_tree_sample_count": len(window),
-            "process_tree_sample_interval_seconds": _SAMPLE_SECONDS if sys.platform.startswith("linux") else None,
-            "process_tree_peak_rss_bytes": max((s.rss for s in window), default=None),
-            "process_tree_peak_pss_bytes": max((s.pss for s in window if s.pss is not None), default=None),
-            "process_tree_mean_pss_bytes": byte_seconds / duration if duration else None,
-            "process_tree_pss_sampled_seconds": duration,
-            "process_tree_peak_processes": max((s.processes for s in window), default=None),
-            "process_tree_peak_threads": max((s.threads for s in window), default=None),
-        }
+        result = {}
+        for scope, root_only in (("process_tree", False), ("root_process", True)):
+            samples = [s for s in window if s.root_only == root_only]
+            if root_only and not samples:
+                continue
+            # A different scope or missing PSS ends the preceding valid interval.
+            byte_seconds = duration = 0.0
+            for i, sample in enumerate(window):
+                if sample.root_only == root_only and sample.pss is not None:
+                    end = window[i + 1].stamp if i + 1 < len(window) else stop
+                    duration += end - sample.stamp
+                    byte_seconds += sample.pss * (end - sample.stamp)
+            result.update({
+                f"{scope}_sample_count": len(samples),
+                f"{scope}_sample_interval_seconds": _SAMPLE_SECONDS if sys.platform.startswith("linux") else None,
+                f"{scope}_peak_rss_bytes": max((s.rss for s in samples), default=None),
+                f"{scope}_peak_pss_bytes": max((s.pss for s in samples if s.pss is not None), default=None),
+                f"{scope}_mean_pss_bytes": byte_seconds / duration if duration else None,
+                f"{scope}_pss_sampled_seconds": duration,
+                f"{scope}_peak_processes": max((s.processes for s in samples), default=None),
+                f"{scope}_peak_threads": max((s.threads for s in samples), default=None),
+            })
+        return result
 
     def summary(self):
         now = time.perf_counter()

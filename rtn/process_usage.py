@@ -1,5 +1,6 @@
 """Best-effort resource measurements for one analysis and its children."""
 
+import csv
 import os
 from pathlib import Path
 import re
@@ -15,6 +16,8 @@ except ImportError:
 
 
 _SAMPLE_MS = 1000
+GPU_SAMPLE_MS = 250
+GPU_FIELDS = "name,driver_version,utilization.gpu,utilization.memory,memory.used,memory.total,power.draw"
 _GPU_UUID = r"GPU-[0-9a-fA-F-]+"
 _PROC = Path("/proc")
 
@@ -54,19 +57,29 @@ def _memory_status(process):
     return int(values[b"PPid"]), (int(values[b"VmRSS"].split()[0]) * 1024, int(values[b"Threads"]))
 
 
-def linux_memory(pid, proc=None):
-    """Yield the process directory and (RSS bytes, thread count) for each tree member."""
+def linux_tree_available(pid, proc=None):
+    """Some Linux kernels expose status and smaps but omit task children."""
     proc = _PROC if proc is None else proc
     try:
-        if not (proc / str(pid) / "task" / str(pid) / "children").is_file():
-            return
+        (proc / str(pid) / "task" / str(pid) / "children").read_bytes()
     except OSError:
-        return
-    yield from _process_tree(pid, proc, _memory_status)
+        return False
+    return True
+
+
+def linux_memory(pid, proc=None, *, root_only=False):
+    """Yield process directories with (RSS bytes, thread count), starting at the root."""
+    proc = _PROC if proc is None else proc
+    for member in _process_tree(pid, proc, _memory_status):
+        yield member
+        if root_only:
+            break
 
 
 def _process_snapshot(pid, proc=None):
     """Sum observed RSS and threads using only the Linux descendant tree."""
+    if not linux_tree_available(pid, proc):
+        return None
     rss = threads = processes = 0
     for _, (resident, thread_count) in linux_memory(pid, proc):
         rss += resident
@@ -124,7 +137,7 @@ def _smi(*args):
         return ""
 
 
-def _gpu_device():
+def _gpu_device(*, verified_scheduler=None):
     """Identify a single physical GPU without relying on CUDA ordinal remapping."""
     visible = os.environ.get("CUDA_VISIBLE_DEVICES")
     if visible is not None and not re.fullmatch(rf"[0-9]+|{_GPU_UUID}", visible):
@@ -148,6 +161,9 @@ def _gpu_device():
         grant = os.environ.get("SLURM_GPUS_ON_NODE")
     elif os.environ.get("PBS_JOBID"):
         grant = os.environ.get("PBS_NGPUS")
+        # A direct launch can verify the grant via qstat without exporting it.
+        if grant is None and verified_scheduler == "pbs":
+            grant = "1"
     else:
         return None
     if (grant and grant != "1") or (not grant and visible is None):
@@ -160,12 +176,55 @@ def _gpu_device():
     return None
 
 
-def gpu_monitor_device():
-    """Require one identifiable GPU for a benchmark trace."""
-    device = _gpu_device()
+def gpu_monitor_device(*, verified_scheduler=None):
+    """Require one identifiable GPU for a device trace."""
+    device = _gpu_device(verified_scheduler=verified_scheduler)
     if device is None:
         raise RuntimeError("Cannot identify a unique allocated GPU for sampling")
     return device
+
+
+def monitor_gpu(path, *, verified_scheduler=None):
+    """Start a trace after require_allocation(cuda=True) verified the scheduler grant."""
+    device = gpu_monitor_device(verified_scheduler=verified_scheduler)
+    with path.open("x") as stream:
+        return subprocess.Popen(["nvidia-smi", "--id", device, f"--loop-ms={GPU_SAMPLE_MS}",
+                                 "--query-gpu=" + GPU_FIELDS, "--format=csv,noheader,nounits"],
+                                stdout=stream, stderr=subprocess.DEVNULL)
+
+
+def gpu_summary(path):
+    """Reproduce the benchmark summary from a single-device CSV trace."""
+    with path.open() as stream:
+        rows = [r for r in csv.reader(stream, skipinitialspace=True) if r]
+    if not rows or any(len(r) != 7 or r[:2] != rows[0][:2] for r in rows):
+        raise ValueError("Missing or inconsistent GPU telemetry")
+    busy = [float(r[2]) for r in rows]
+    if any(not 0 <= v <= 100 for v in busy):
+        raise ValueError("Invalid GPU utilization")
+    return {"model": rows[0][0], "driver": rows[0][1], "samples": len(rows),
+            "mean_pct": sum(busy) / len(busy), "peak_pct": max(busy),
+            "peak_memory_mib": max(float(r[4]) for r in rows)}
+
+
+def finish_gpu_trace(monitor, path):
+    """Stop the sampler and reject a trace cut short by an early exit."""
+    if monitor.poll() is not None:
+        raise RuntimeError("GPU monitor exited before the workload finished")
+    monitor.terminate()
+    monitor.wait(timeout=10)
+    return gpu_summary(path)
+
+
+def gpu_receipt(path, summary):
+    """Map the trace to ledger fields without changing the historical summary schema."""
+    with path.open() as stream:
+        total = float(next(row for row in csv.reader(stream) if row)[5])
+    fields = dict(gpu_model=summary["model"], gpu_avg_pct=summary["mean_pct"], gpu_peak_pct=summary["peak_pct"],
+                  gpu_sample_ms=GPU_SAMPLE_MS, peak_vram_mib=summary["peak_memory_mib"], vram_mib=total)
+    if summary["peak_pct"] > 0:
+        fields["gpus_used"] = 1
+    return fields
 
 
 def _number(value):

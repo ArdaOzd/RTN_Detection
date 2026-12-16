@@ -1,7 +1,5 @@
 """Measure the two frozen 256 x 256 cohorts inside a single scheduler grant."""
 
-import argparse
-import csv
 import hashlib
 import json
 import os
@@ -10,15 +8,14 @@ import subprocess
 import sys
 import time
 
-from codes.modular.cluster import Config, allocation
-from rtn.process_usage import gpu_monitor_device
+from codes.modular.cluster import Config, JobParser, allocation
+from rtn.process_usage import finish_gpu_trace, gpu_receipt, gpu_summary, monitor_gpu
 from rtn.processing import public_ids, read, validate_row, write
 from rtn.runtime import configure_native_environment
 from rtn.tracking import link, spool
 
 BLOCKS = {"c4": (999, 0, 14432), "c5": (10000, 256, 14526)}
 METHODS = ("cpu", "trf", "lm", "varpro", "adam", "fused")
-GPU_FIELDS = "name,driver_version,utilization.gpu,utilization.memory,memory.used,memory.total,power.draw"
 
 
 def check_input(reference, camera):
@@ -35,35 +32,14 @@ def check_input(reference, camera):
     return source
 
 
-def monitor_gpu(path):
-    ids = gpu_monitor_device()
-    with path.open("x") as stream:
-        return subprocess.Popen(["nvidia-smi", "--id", ids, "--loop-ms=250",
-                                 "--query-gpu=" + GPU_FIELDS, "--format=csv,noheader,nounits"],
-                                stdout=stream, stderr=subprocess.DEVNULL)
-
-
-def gpu_summary(path):
-    with path.open() as stream:
-        rows = [r for r in csv.reader(stream, skipinitialspace=True) if r]
-    if not rows or any(len(r) != 7 or r[:2] != rows[0][:2] for r in rows):
-        raise ValueError("Missing or inconsistent GPU telemetry")
-    busy = [float(r[2]) for r in rows]
-    if any(not 0 <= v <= 100 for v in busy):
-        raise ValueError("Invalid GPU utilization")
-    return {"model": rows[0][0], "driver": rows[0][1], "samples": len(rows),
-            "mean_pct": sum(busy) / len(busy), "peak_pct": max(busy),
-            "peak_memory_mib": max(float(r[4]) for r in rows)}
-
-
-def measure(source, folder, method, workers):
+def measure(source, folder, method, workers, *, verified_scheduler=None):
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     out = folder / method
     timing = folder / (method + ".timing.json")
     samples = folder / (method + ".gpu.csv")
     if out.exists() or timing.exists() or samples.exists():
         raise FileExistsError("Use a fresh benchmark destination")
-    monitor = monitor_gpu(samples) if method != "cpu" else None
+    monitor = monitor_gpu(samples, verified_scheduler=verified_scheduler) if method != "cpu" else None
     try:
         start = time.perf_counter()
         with subprocess.Popen([sys.executable, "-m", "codes.modular.main", str(source), str(out),
@@ -74,25 +50,18 @@ def measure(source, folder, method, workers):
         elapsed = time.perf_counter() - start
     finally:
         if monitor is not None:
-            monitor.terminate()
-            monitor.wait(timeout=10)
+            gpu = finish_gpu_trace(monitor, samples)
     data = {"seconds": elapsed, "cpus": workers, "exit_code": process.returncode,
             "cpu_seconds": usage.ru_utime + usage.ru_stime, "max_rss_kib": usage.ru_maxrss}
     if monitor is not None:
-        data["gpu"] = gpu_summary(samples)
+        data["gpu"] = gpu
     if (out / "processing.jsonl").is_file():
         record, = read(out / "processing.jsonl")
         # wait4 includes interpreter startup and shutdown. Keep one process row.
         record.update(elapsed_s=elapsed, cpu_s=data["cpu_seconds"], avg_cpus=data["cpu_seconds"] / elapsed,
                       exit_code=data["exit_code"])
         if monitor is not None:
-            gpu = data["gpu"]
-            with samples.open() as stream:
-                total = float(next(csv.reader(stream))[5])
-            record.update(gpu_model=gpu["model"], gpu_avg_pct=gpu["mean_pct"], gpu_peak_pct=gpu["peak_pct"],
-                          gpu_sample_ms=250, peak_vram_mib=gpu["peak_memory_mib"], vram_mib=total)
-            if gpu["peak_pct"] > 0:
-                record["gpus_used"] = 1
+            record.update(gpu_receipt(samples, gpu))
         validate_row(record)
         config = Config.load()
         data.update(public_ids(record))
@@ -108,7 +77,7 @@ def measure(source, folder, method, workers):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = JobParser(description=__doc__)
     parser.add_argument("output", type=Path, help="Fresh directory under RESULTS_ROOT")
     parser.add_argument("methods", choices=METHODS, nargs="+")
     parser.add_argument("--cameras", choices=BLOCKS, nargs="+", default=list(BLOCKS))
@@ -116,17 +85,17 @@ def main():
     if "cpu" in args.methods and len(args.methods) > 1:
         parser.error("Use separate CPU and GPU allocations")
     config = Config.load()
-    config.require_allocation(cuda="cpu" not in args.methods, scheduled=True)
+    scheduler = config.require_allocation(cuda="cpu" not in args.methods, scheduled=True)
     workers = allocation()
     configure_native_environment()
     reference = config.path("REFERENCE")
     if reference is None:
         parser.error("Configure a frozen REFERENCE directory")
-    root = config.location("RESULTS_ROOT", args.output)
+    root = config.result_path(args.output)
     for camera in args.cameras:
         source = check_input(reference, camera)
         for method in args.methods:
-            measure(source, root / camera, method, workers)
+            measure(source, root / camera, method, workers, verified_scheduler=scheduler)
 
 
 if __name__ == "__main__":
