@@ -40,9 +40,9 @@ Follow the [processing guide](docs/processing.md) on **every server** for every 
 
 ### Image acquisition reporting
 
-Every benchmark, analysis and verification report using images must include the **source image folder, measured sensor temperature (°C) and exposure time (s)** for each camera and acquisition. Include these details in the chat summary even when linking a report. Use the shareable acquisition folder name without a private host path. For prepared arrays or histograms, trace the inputs back to the original image folder.
+Every benchmark, analysis and verification report using images must include the source image folder and exposure time (s) for each camera and acquisition. **Always report measured sensor temperature (°C) and cooler setpoint (°C) together**, with separate labels in the same row or sentence. Include all four fields in the chat summary even when linking a report. Use the shareable acquisition folder name without a private host path. For prepared arrays or histograms, trace the inputs back to the original image folder.
 
-Verify values against the FITS headers or a matching acquisition inventory. Report each distinct exposure time and the measured temperature range when values vary. State which frames were sampled if coverage is partial. Label cooler setpoints separately from measured temperatures. Mark missing values as unavailable and never infer them from folder names.
+Verify values against the FITS headers or a matching acquisition inventory. Report each distinct exposure time. For each cooler setpoint, give the measured sensor temperature or its range if readings vary. State which frames were sampled if coverage is partial. Keep both temperature labels and mark any missing value as unavailable. Never infer values from folder names or substitute the setpoint for a measurement.
 
 ### Resource reporting
 
