@@ -5,7 +5,6 @@ Start with --prepared DIR, followed by any number of --mapped SENSOR NPY or
 As in main, input paths use DATA_ROOT and the fresh output uses RESULTS_ROOT.
 """
 
-import argparse
 from contextlib import contextmanager
 from dataclasses import dataclass
 import multiprocessing
@@ -14,15 +13,16 @@ from pathlib import Path
 import sys
 from time import perf_counter
 
-from rtn.processing import read, revision, utc, valid_id, validate_row
+from rtn.process_usage import GPU_SAMPLE_MS, finish_gpu_trace, gpu_receipt, monitor_gpu
+from rtn.processing import public_ids, read, revision, utc, valid_id, validate_row
 from rtn.runtime import configure_native_environment, spawn_environment
-from rtn.tracking import link
+from rtn.tracking import link, require_submitted_revision, track
 
 if __name__ == "__main__":
     configure_native_environment()
 
 from .archive_cache import reuse_prepared
-from .cluster import Config, allocation, limit_allocation
+from .cluster import Config, JobParser, allocation, limit_allocation
 from .compare_data import save_json
 from .main import build_analyzer
 from .solver_study import METHODS
@@ -30,21 +30,34 @@ from .worker_pool import reuse_fit_pool
 
 
 @contextmanager
-def _trace_device(output, enabled, report):
+def _trace_device(config, output, scheduler, row, report):
     """Cover startup, waits between acquisitions and shutdown, including idle samples."""
-    if not enabled:
+    if not METHODS[row["method"]].requires_cuda:
+        row["gpus_used"] = 0
         yield
         return
-    from scripts.benchmark_blocks import gpu_summary, monitor_gpu
     trace = output / "gpu.csv"
-    monitor = monitor_gpu(trace)
+    report["gpu_trace_status"] = "incomplete"
+    monitor = monitor_gpu(trace, verified_scheduler=scheduler)
+    finished = False
     try:
+        link(config, row["run_id"], "gpu", trace)
         yield
+        finished = True
     finally:
-        monitor.terminate()
-        monitor.wait(timeout=10)
-        if trace.stat().st_size:
-            report["gpu"] = {**gpu_summary(trace), "sample_ms": 250}
+        try:
+            summary = finish_gpu_trace(monitor, trace)
+            metrics = gpu_receipt(trace, summary)
+            validate_row({**row, **metrics})
+        except Exception:
+            # A second failure in telemetry must not hide a stage failure.
+            if finished:
+                row["end_reason"] = "gpu-trace-failed"
+                raise
+        else:
+            row.update(metrics)
+            report["gpu"] = {**summary, "sample_ms": GPU_SAMPLE_MS}
+            report["gpu_trace_status"] = "complete"
 
 
 @dataclass(frozen=True)
@@ -58,13 +71,6 @@ class Acquisition:
         return self.output / "screen" / "prepared" if self.sensor else self.source
 
 
-def _require_revision():
-    source = revision()
-    if source.get("source_dirty", True) or source["commit"] != os.getenv("RTN_SUBMITTED_COMMIT"):
-        raise RuntimeError("The execution checkout differs from submission")
-    return source["commit"]
-
-
 def _fit(channel, method, cpus):
     with channel, limit_allocation(cpus), reuse_fit_pool(), reuse_prepared():
         analyzer = build_analyzer(method)
@@ -73,7 +79,7 @@ def _fit(channel, method, cpus):
                 prepared, output = channel.recv()
             except EOFError:
                 return
-            _require_revision()
+            require_submitted_revision(revision())
             analyzer.run_prepared(prepared, output)
             channel.send(True)
 
@@ -82,9 +88,9 @@ def _screen(item):
     # This process owns its environment. Use the same interpreter and native
     # dependencies as the fit without opening a second CUDA context.
     os.environ["CUDA_VISIBLE_DEVICES"] = ""
-    from scripts.benchmark_memmap import main as screen
+    from .mapped_screening import screen
 
-    screen([str(item.source), str(item.output / "screen"), "--sensor", item.sensor, "--workers", "1"])
+    screen(item.source, item.sensor, item.output / "screen", workers=1)
 
 
 def _child(operation, *args):
@@ -148,13 +154,8 @@ def _phases(config, items, report, path):
             link(config, row["run_id"], "pipeline", path)
 
 
-class _Parser(argparse.ArgumentParser):
-    def error(self, message):
-        super().error("Invalid pipeline arguments. See --help.")
-
-
 def main(argv=None):
-    parser = _Parser(description=__doc__)
+    parser = JobParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--method", choices=METHODS, default="trf")
     parser.add_argument("--prepared", dest="inputs", action="append", nargs=1, metavar="DIR")
@@ -163,44 +164,59 @@ def main(argv=None):
     if not args.inputs or len(args.inputs[0]) != 1:
         parser.error("Begin with a prepared acquisition")
     config = Config.load()
-    config.require_allocation(scheduled=True, cuda=METHODS[args.method].requires_cuda)
-    root = config.path("RESULTS_ROOT")
-    destination = config.location("RESULTS_ROOT", args.output).resolve()
-    if not destination.is_relative_to(root.resolve()):
-        raise ValueError("Choose a fresh output directory under RESULTS_ROOT")
-    output = root / destination.relative_to(root.resolve())
+    scheduler = config.require_allocation(scheduled=True, cuda=METHODS[args.method].requires_cuda)
+    output = config.result_path(args.output)
+    # All stages must belong to the same registered allocation.
+    valid_id(os.getenv("RTN_EXPERIMENT_ID"))
+    valid_id(os.getenv("RTN_JOB_ID"))
     items = []
     for index, values in enumerate(args.inputs):
         sensor = values[0] if len(values) == 2 else None
         if sensor is not None and sensor not in ("c4", "c5"):
             parser.error("Unknown sensor")
         source = config.location("DATA_ROOT", values[-1])
-        if not (source if sensor else source / "metadata.json").exists():
-            raise ValueError("Unavailable acquisition")
         items.append(Acquisition(source, output / f"{index:04d}", sensor))
 
-    # Keep one fit pool size throughout, including the final acquisition.
-    screen_cpus = int(any(item.sensor for item in items))
-    fit_cpus = allocation() - screen_cpus
-    if fit_cpus < 1:
-        raise ValueError("Overlapping screening requires at least two allocated CPUs")
-    report = dict(schema=1, status="running", method=args.method, commit=_require_revision(),
-                  experiment_id=valid_id(os.getenv("RTN_EXPERIMENT_ID")),
-                  job_id=valid_id(os.getenv("RTN_JOB_ID")), fit_cpus=fit_cpus, screen_cpus=screen_cpus,
-                  started_utc=utc(), acquisitions=[])
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
+    mapped = sum(item.sensor is not None for item in items)
+    with track("pipeline", "Inclusive process tree with setup and reporting. GPU traces span all stages when available. "
+               "Do not add screen or fit rows.",
+               config=config, output=output, method=args.method,
+               workload=f"{len(items)} acquisitions, {mapped} mapped") as row:
+        return _supervise(config, output, scheduler, items, row)
+
+
+def _supervise(config, output, scheduler, items, row):
+    report = dict(schema=1, status="running", method=row["method"], **public_ids(row),
+                  commit=row.get("commit"), source_dirty=row.get("source_dirty"),
+                  started_utc=utc(), acquisitions=[])
     path = output / "pipeline.json"
-    save_json(path, report)
-    start = perf_counter()
+    link(config, row["run_id"], "pipeline", path)
     try:
-        with _trace_device(output, METHODS[args.method].requires_cuda, report):
-            _schedule(items, args.method, fit_cpus)
+        require_submitted_revision(row)
+        for item in items:
+            if not (item.source if item.sensor else item.source / "metadata.json").exists():
+                raise ValueError("Unavailable acquisition")
+        # Keep one fit pool size throughout, including the final acquisition.
+        screen_cpus = int(any(item.sensor for item in items))
+        fit_cpus = allocation() - screen_cpus
+        if fit_cpus < 1:
+            raise ValueError("Overlapping screening requires at least two allocated CPUs")
+        report.update(fit_cpus=fit_cpus, screen_cpus=screen_cpus)
+        save_json(path, report)
+        # Preserve the throughput interval separately from the whole supervisor receipt.
+        start = perf_counter()
+        try:
+            with _trace_device(config, output, scheduler, row, report):
+                _schedule(items, row["method"], fit_cpus)
+        finally:
+            report["elapsed_s"] = perf_counter() - start
         report["status"] = "complete"
     except BaseException:
         report["status"] = "failed"
         raise
     finally:
-        report.update(elapsed_s=perf_counter() - start, finished_utc=utc())
+        report["finished_utc"] = utc()
         try:
             _phases(config, items, report, path)
         except Exception:
