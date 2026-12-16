@@ -38,6 +38,12 @@ Follow the [processing guide](docs/processing.md) on **every server** for every 
 - Carry the IDs through scheduler logs, manifests, receipts, output directories, plots, CSV exports and reports. Use `processing_stats link` for additional artifacts. Use `lookup` for an exact UUID. The tail limit is for sizing only.
 - Collect final scheduler accounting promptly on the execution host. Review the public export, merge it into [results/processing.jsonl](results/processing.jsonl), validate and commit it with the study. Keep one current line per experiment, job and run. Preserve earlier UUIDs. Include workload counts, status, reason, usage, limits and a brief sizing note. Count reservations once per job. Never commit private indexes, scheduler handles, raw logs or host paths.
 
+### Image acquisition reporting
+
+Every benchmark, analysis and verification report using images must include the **source image folder, measured sensor temperature (°C) and exposure time (s)** for each camera and acquisition. Include these details in the chat summary even when linking a report. Use the shareable acquisition folder name without a private host path. For prepared arrays or histograms, trace the inputs back to the original image folder.
+
+Verify values against the FITS headers or a matching acquisition inventory. Report each distinct exposure time and the measured temperature range when values vary. State which frames were sampled if coverage is partial. Label cooler setpoints separately from measured temperatures. Mark missing values as unavailable and never infer them from folder names.
+
 ### Resource reporting
 
 Always include resource statistics in progress updates about runs and in the final report for each benchmark, analysis or scheduled workload. Summarize them in chat even when a detailed report is linked.
