@@ -6,6 +6,8 @@ also cover headers, compression, logs and provenance. CLI output is never overwr
 Use snapshot ROOT --output FILE or compare BEFORE AFTER --output FILE. Comparison
 requires exact array bits and science inputs/settings, allowing new code, timing
 and run identifiers. Use "identical" in the report to require identical files too.
+For large trees run scripts.seal_study or wrap this diagnostic with processing_stats
+run inside a CPU allocation, as described in docs/processing.md.
 """
 
 import argparse

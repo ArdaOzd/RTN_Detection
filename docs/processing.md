@@ -30,6 +30,7 @@ Run from the repository root. Set site-specific values in the ignored [checkout 
 
 ```sh
 export RTN_EXPERIMENT_ID="$(python3 -m scripts.processing_stats id)"
+export RTN_SUBMITTED_COMMIT="$(git rev-parse HEAD)"
 ```
 
 Set that same value on the other server. Carry it into the batch environment explicitly. The [analyzer](../codes/modular/analyzer.md) passes it to both schedulers with `--submit`, registers the job and names its stdout and stderr with the job UUID. Without an explicit ID, an independent submission starts a new experiment. Use an explicit ID to group submissions.
@@ -49,6 +50,25 @@ python3 -m scripts.processing_stats run --stage verify --workload "Artifact veri
 ```
 
 Replace the example payload with the actual verification command. Supply known `--camera`, `--method`, `--frames`, `--images-read`, `--blocks`, `--pixels` and `--candidates` where applicable. Use `--gpu` for a GPU command in a GPU allocation. For a new Python workflow, use `with rtn.tracking.track(stage, note, gpu=...) as row`, add measured counts to the row and include `rtn.processing.public_ids(row)` in its outputs. The context records failures without exception text.
+
+### Recheck an optimization study
+
+Pass the submitted SHA from the submitting checkout to the allocation. If two arms use different revisions, pin each arm separately and keep the experiment UUID the same. The pipeline, screening benchmarks, study seal and optimization verifiers check their own execution revision. A dirty source tree or a missing or mismatched SHA leaves a failed receipt. For the pipeline, also export `RTN_JOB_ID` with the registered job UUID. Choose a fresh destination under `RESULTS_ROOT` for each output.
+
+Use the tracked [study seal](../scripts/seal_study.py) for large inventories and exact comparisons in a registered CPU allocation. It uses the same [integrity checks](../scripts/analysis_integrity.py) as the standalone diagnostic. Give the inputs absolute paths. The full inventories contain private filenames and stay on the data volume.
+
+```sh
+python3 -m codes.modular.cluster exec --allocated cpu scripts.seal_study \
+    "checks/$RTN_EXPERIMENT_ID/$RTN_JOB_ID" --include inputs "$INPUT_TREE" \
+    --pair matched "$BEFORE_TREE" "$AFTER_TREE"
+```
+
+For a standalone `analysis_integrity` diagnostic on a large tree, use the `processing_stats run` wrapper above inside a CPU allocation. Put the report outside the inspected trees under `RESULTS_ROOT`, then link it to the printed run UUID with `processing_stats link`. A seal comparison requires matching archive bytes. For comparisons with historical data, use the site-specific verifier.
+
+- [FEL](../scripts/verify_fel_optimization.py) checks both C4 and C5 across six fitters. Both measured arms must match the historical initial, refined and trial archive SHA-256 values for each pair.
+- [Phoebe](../scripts/verify_phoebe_optimization.py) compares arrays with the same site's history. Decisions, fitted parameters and trial outcomes must agree. The two roundoff exceptions are the AD statistic within eight spacings at the frame count and six CPU trial seed-score fields within the [historically observed bounds](../results/modular/phoebe-optimization-20261215/README.md#what-is-identical) of 1.71 × 10⁻¹³ for C4 and 1.82 × 10⁻¹² for C5. Both exceptions require finite differences. Archive hashes and bitwise differences remain visible. These limits apply only to verification of this study.
+
+For a timing comparison, keep the same ordered inputs, fitter, environment and grant. Change one setting or revision per comparison. For example, compare `RTN_GPU_LOOKAHEAD=0` and `RTN_GPU_LOOKAHEAD=1` using the same launch command. To isolate process reuse, compare the sum of two single-input pipeline calls with one two-input call using `pipeline.json`'s `elapsed_s` in both arms. Verify each matching acquisition's numerical outputs before interpreting the times. The [December measurements](../results/modular/fel-optimization-20261215/README.md#matched-fits) bundle several changes and include different interpreter startup costs. They cannot establish an individual speedup for each change.
 
 ## Find logs and results
 

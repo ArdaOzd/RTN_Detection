@@ -101,7 +101,9 @@ python3 -m codes.modular.cluster exec --allocated cuda codes.modular.pipeline \
 
 For CPU fittings use `exec --allocated cpu` with `--method cpu`. A mapped entry reserves one host CPU throughout the pipeline and needs at least two allocated CPUs. Its separate process screens one acquisition ahead with CUDA hidden. The supervisor passes paths and waits for both active stages before advancing. When preparation takes longer than fitting, preparing the inputs in a CPU job first avoids holding an idle GPU.
 
-Each numbered subdirectory contains a `fit` run and, for mapped inputs, a `screen` run. `pipeline.json` records stage receipts, CPU shares and elapsed time. The CUDA trace includes waits between acquisitions. The individual stage times can overlap. Use the outer elapsed time for throughput comparisons.
+Each numbered subdirectory contains a `fit` run and, for mapped inputs, a `screen` run. The supervisor gets its own run UUID and a top-level `processing.jsonl` receipt. Its process-tree totals include the child stages, which can overlap. Count the supervisor once for the whole invocation and use the child receipts for stage details. The CUDA trace includes waits between acquisitions.
+
+Use `pipeline.json`'s `elapsed_s` for [matched throughput comparisons](../../docs/processing.md#recheck-an-optimization-study). It covers dispatch, worker startup, fitting, waiting, teardown and trace collection. The supervisor receipt also times validation and report assembly. Both intervals exclude startup of the outer Python interpreter.
 
 ## Classifiers, selection and plots
 
