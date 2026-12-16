@@ -5,8 +5,6 @@ directory itself for each --screen. Historical SHA-256 values are measured here.
 """
 
 from dataclasses import asdict
-import json
-import os
 from pathlib import Path
 import re
 import sys
@@ -28,7 +26,7 @@ from codes.modular.solver_study import METHODS as STUDY_FITTERS
 from codes.modular.verify_results import require
 from rtn.processing import LEDGER, public_ids, read, validate_row
 from rtn.tracking import link, require_submitted_revision, track
-from scripts.analysis_integrity import _path, compare
+from scripts.analysis_integrity import _path, compare, write_private_json
 from scripts.benchmark_blocks import BLOCKS, METHODS
 from scripts.compare_fel_blocks import PHASES, PREPARED_ARCHIVES, load_reference, numeric_fields, summarize_run
 from scripts.verify_fel_optimization import (
@@ -332,9 +330,7 @@ def main(argv=None):
                         experiment_id=row["experiment_id"], manifest=STUDY_MANIFEST)
         report.update(public_ids(row), commit=row["commit"], source_dirty=row["source_dirty"])
         args.output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        with open(args.output, "x", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
-            json.dump(report, stream, sort_keys=True, allow_nan=False, separators=(",", ":"))
-            stream.write("\n")
+        write_private_json(args.output, report, compact=True)
         for role in ("reference", "archive", "comparison"):
             link(config, row["run_id"], role, args.output if role == "comparison" else getattr(args, role))
         for index, entry in enumerate(entries):

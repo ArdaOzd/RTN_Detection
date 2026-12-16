@@ -7,7 +7,6 @@ reconstruction of the scientific outputs.
 
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
 import sys
@@ -28,7 +27,7 @@ from codes.modular.solver_metrics import ARTIFACT_ERRORS, FROZEN_POLICY
 from codes.modular.verify_results import FIT_COLUMNS, require, verify_ingest, verify_manifest
 from rtn.processing import LEDGER, public_ids, read, validate_row
 from rtn.tracking import link, require_submitted_revision, track
-from scripts.analysis_integrity import compare
+from scripts.analysis_integrity import compare, write_private_json
 from scripts.benchmark_blocks import BLOCKS, METHODS, gpu_summary
 from scripts.compare_fel_blocks import PHASES, STAGE_METRICS, load_reference, numeric_fields, summarize_run
 
@@ -326,9 +325,7 @@ def main(argv=None):
                         experiment_id=row["experiment_id"], commits=args.commits)
         report.update(public_ids(row), commit=row["commit"], source_dirty=row["source_dirty"])
         args.output.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        with open(args.output, "x", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
-            json.dump(report, stream, sort_keys=True, allow_nan=False, indent=2)
-            stream.write("\n")
+        write_private_json(args.output, report)
         link(config, row["run_id"], "comparison", args.output)
         for role in (*ARMS, "reference"):
             link(config, row["run_id"], role, getattr(args, role))

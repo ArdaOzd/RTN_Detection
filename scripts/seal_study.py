@@ -1,8 +1,6 @@
 """Freeze complete private result inventories and publish only their digests and counts."""
 
 import hashlib
-import json
-import os
 from pathlib import Path
 import re
 import sys
@@ -15,13 +13,11 @@ if __name__ == "__main__":
 from codes.modular.cluster import Config, JobParser, allocation
 from rtn.processing import public_ids
 from rtn.tracking import link, require_submitted_revision, track
-from scripts.analysis_integrity import compare, snapshot
+from scripts.analysis_integrity import compare, snapshot, write_private_json
 
 
 def _write(path, data):
-    with open(path, "x", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
-        json.dump(data, stream, sort_keys=True, allow_nan=False, separators=(",", ":"))
-        stream.write("\n")
+    write_private_json(path, data, compact=True)
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 

@@ -42,6 +42,14 @@ PROVENANCE = {
 }
 
 
+def write_private_json(path, data, *, compact=False):
+    """Create a new private report, preserving the byte format of sealed inventories."""
+    formatting = {"separators": (",", ":")} if compact else {"indent": 2}
+    with open(path, "x", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
+        json.dump(data, stream, sort_keys=True, allow_nan=False, **formatting)
+        stream.write("\n")
+
+
 def _fingerprint(value):
     encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
     return hashlib.sha256(encoded).hexdigest()
@@ -372,9 +380,7 @@ def main(argv=None):
     else:
         report = compare(*args.roots)
         ok = report["scientific_equal"] and report["bitwise_equal"]
-    with open(target, "x", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
-        json.dump(report, stream, sort_keys=True, allow_nan=False, indent=2)
-        stream.write("\n")
+    write_private_json(target, report)
     return 0 if ok else 1
 
 
