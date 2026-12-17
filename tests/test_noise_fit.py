@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from codes.modular.noise_fit import ORDERS, build_solver, fit, subset
+from codes.modular.noise_fit import ORDERS, build_solver, fit, subset, mixture_path
 from codes.modular.noise_scores import KERNELS, mass, scores
 
 
@@ -49,3 +49,18 @@ class NoiseFitTests(unittest.TestCase):
         for bad in ({"train": np.zeros(9)}, {"offsets": np.array([0, 1, 1, 9])}):
             with self.assertRaises(ValueError):
                 fit(self.solve, {**data, **bad}, "c4", "gaussian", 1, 1)
+
+    def test_wide_satellites_do_not_require_a_spurious_seventh_peak(self):
+        x = np.arange(-125., 126.)[None, :]
+        truth = np.array([[0, 3, 33, .04, .04, 65, .02, .02]])
+        p = mass(x, truth, "gaussian")[0]
+        data = dict(left=x[:, 0], offsets=np.array([0, x.size]))
+        for key, n in (("train", 8000), ("test", 2000)):
+            y = np.round(p*n)
+            y[125] += n - y.sum()
+            data[key] = y
+        single, _ = fit(self.solve, data, "c5", "gaussian", 1, 1)
+        fits = mixture_path(self.solve, data, "c5", "gaussian", 1, single)
+        losses = [scores(data, fits[k][0], "gaussian") for k in (3, 5, 7)]
+        self.assertLess(losses[1]["tv"][0], .015)
+        self.assertLess(16000*(losses[1]["train_nll"][0]-losses[2]["train_nll"][0]), 3*np.log(8000))

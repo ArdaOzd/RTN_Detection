@@ -157,6 +157,43 @@ struct Trace {
         return shift;
     }
 
+    // A superior large model may only be using a subset of its pairs.
+    // Retry every deletion before crediting a BIC gain to increased order.
+    void prune(double *lower, const double *upper, int n, int &status) const {
+        Vec small{}, large{};
+        std::copy_n(lower, n, small.begin());
+        std::copy_n(upper, n+3, large.begin());
+        double loss = evaluate(small,n);
+        double total=0;
+        for (int i=0; i<bins; ++i) total+=counts[i];
+        if (loss - evaluate(large,n+3) <= 1.5*std::log(total)) return;
+        for (int removed=2; removed<n+3; removed+=3) {
+            Vec trial=large;
+            std::copy(large.begin()+removed+3,large.begin()+n+3,trial.begin()+removed);
+            int result;
+            double candidate=optimize(trial,n,result);
+            if (candidate<loss) {
+                loss=candidate;
+                status=result;
+                small=trial;
+            }
+        }
+        if (n==8 && small[2]>small[5]) std::swap_ranges(small.begin()+2,small.begin()+5,small.begin()+5);
+        std::copy_n(small.begin(),n,lower);
+    }
+
+    void embed(const double *lower, double *upper, int n, int &status) const {
+        Vec small{}, large{};
+        std::copy_n(lower,n,small.begin());
+        std::copy_n(upper,n+3,large.begin());
+        if (evaluate(small,n)<evaluate(large,n+3)) {
+            std::copy_n(lower,n,upper);
+            upper[n]=max_shift;
+            upper[n+1]=upper[n+2]=0;
+            status=0;
+        }
+    }
+
     void fit(double *out, int n, const double *previous, int &status) const {
         Vec best{};
         if (n==2) {
@@ -178,7 +215,7 @@ struct Trace {
             double best_loss = evaluate(best,n);
             status = 0;
             const double spacing = max_shift>50 ? 15.5 : 14.;
-            for (int start=0; start<3; ++start) {
+            for (int start=0; start<(n>=8 ? 4 : 3); ++start) {
                 Vec trial{};
                 if (start==0) {
                     std::copy_n(previous,n-3,trial.begin());
@@ -191,7 +228,7 @@ struct Trace {
                 } else {
                     trial[1]=max_shift>50 ? 3. : 4.5;
                     for (int j=2; j<n; j+=3) {
-                        double delta=start==1 ? spacing : (n==5 ? 2*spacing : max_shift/((n-2)/3.));
+                        double delta=start==1 ? spacing : (n==5 || start==3 ? 2*spacing : max_shift/((n-2)/3.));
                         trial[j]=std::min(max_shift, delta*((j+1)/3));
                         trial[j+1]=trial[j+2]=.12/((j+1)/3);
                     }
@@ -220,5 +257,18 @@ extern "C" void noise_fit(int pixels, int n, const double *left, const int64_t *
     for (int i=0; i<pixels; ++i) {
         Trace trace{left[i],counts+offsets[i],int(offsets[i+1]-offsets[i]),max_shift,{q,density,last,step}};
         trace.fit(params+n*i,n,n==2 ? nullptr : previous+(n-3)*i,status[i]);
+    }
+}
+
+extern "C" void noise_prune(int pixels, const double *left, const int64_t *offsets,
+                           const double *counts, double max_shift, const double *q,
+                           const double *density, int last, double step, double *p3, double *p5,
+                           double *p7, int *s3, int *s5, int *s7) {
+    for (int i=0; i<pixels; ++i) {
+        Trace trace{left[i],counts+offsets[i],int(offsets[i+1]-offsets[i]),max_shift,{q,density,last,step}};
+        trace.prune(p5+8*i,p7+11*i,8,s5[i]);
+        trace.prune(p3+5*i,p5+8*i,5,s3[i]);
+        trace.embed(p3+5*i,p5+8*i,5,s5[i]);
+        trace.embed(p5+8*i,p7+11*i,8,s7[i]);
     }
 }

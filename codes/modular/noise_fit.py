@@ -28,18 +28,23 @@ def build_solver(directory):
         raise FileExistsError("Choose a fresh build directory")
     subprocess.run(["c++", "-std=c++17", "-O3", "-fPIC", "-shared", source, "-o", output],
                    check=True, capture_output=True)
-    solve = ct.CDLL(str(output)).noise_fit
+    module = ct.CDLL(str(output))
+    solve = module.noise_fit
     array = np.ctypeslib.ndpointer
     doubles = array(dtype=np.float64, flags="C_CONTIGUOUS")
     solve.argtypes = [ct.c_int, ct.c_int, doubles, array(dtype=np.int64, flags="C_CONTIGUOUS"),
                       doubles, ct.c_double, doubles, doubles, ct.c_int, ct.c_double, doubles,
                       doubles, array(dtype=np.int32, flags="C_CONTIGUOUS")]
     solve.restype = None
+    solve.prune = module.noise_prune
+    solve.prune.restype = None
+    solve.prune.argtypes = [ct.c_int, *solve.argtypes[2:10], doubles, doubles, doubles,
+                            *([solve.argtypes[-1]] * 3)]
     return solve
 
 
 def fit(solve, data, camera, kernel, order, workers, previous=None):
-    """Each larger fit embeds its predecessor and tries three starting geometries."""
+    """Each larger fit embeds its predecessor and tries additional starting geometries."""
     if order not in ORDERS or camera not in ("c4", "c5") or not 1 <= workers <= 6:
         raise ValueError("Invalid camera, component count or worker count")
     width = 2 + 3 * (order // 2)
@@ -82,3 +87,25 @@ def subset(data, selected):
     keep = np.repeat(selected, lengths)
     return dict(left=data["left"][selected], train=data["train"][keep], test=data["test"][keep],
                 offsets=np.r_[0, np.cumsum(lengths[selected], dtype=np.int64)])
+
+def mixture_path(solve, data, camera, kernel, workers, single):
+    """Fit 3/5/7, then test whether the winning higher orders need their extra pair."""
+    fits = {}
+    previous = single
+    for order in ORDERS[1:]:
+        fits[order] = fit(solve, data, camera, kernel, order, workers, previous)
+        previous = fits[order][0]
+    left = np.ascontiguousarray(data["left"], dtype=np.float64)
+    offsets = np.ascontiguousarray(data["offsets"], dtype=np.int64)
+    train = np.ascontiguousarray(data["train"], dtype=np.float64)
+    q, density = _table(kernel)
+
+    def chunk(start):
+        end = min(start + 128, len(left))
+        arrays = [pair[field][start:end] for field in (0, 1) for pair in fits.values()]
+        solve.prune(end-start, left[start:end], offsets[start:end+1], train,
+                    50 if camera == "c4" else 100, q, density, len(q)-1, STEP, *arrays)
+
+    with ThreadPoolExecutor(workers) as pool:
+        list(pool.map(chunk, range(0, len(left), 128)))
+    return fits
