@@ -19,7 +19,8 @@ class NoiseInputTests(unittest.TestCase):
         work = tempfile.TemporaryDirectory()
         self.addCleanup(work.cleanup)
         self.root = Path(work.name)
-        self.stack = np.random.default_rng(108).normal(100, 3, (250, 8, 8)).round().astype("<u2")
+        # Two pilot pixels cross the AD cutoff if the dither stream restarts at row 2.
+        self.stack = np.random.default_rng(27).normal(100, 3, (250, 8, 8)).round().astype("<u2")
         self.test = frame_holdout(len(self.stack))
         # Training median 100.5, with a large spike in each split.
         self.stack[~self.test, 2, 0] = [100] * 100 + [101] * 99 + [10000]
