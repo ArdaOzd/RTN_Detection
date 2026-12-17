@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>RTN pixel fits</title>
+<style>
+*{box-sizing:border-box}
+:root{color:#143048;background:#edf3f6;font:15px/1.45 "Avenir Next","Segoe UI",sans-serif;font-variant-numeric:tabular-nums;--line:#d3dfe6;--muted:#4e6575;--fit:#2347a1;--residual:#af4522}
+body{margin:auto;max-width:1580px;padding:24px clamp(12px,2.4vw,36px)}
+header, .bar, .key, .tools, form, .stepper{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between;margin-bottom:20px;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1{font-size:clamp(25px,2vw,32px);line-height:1.2;font-weight:650;letter-spacing:-.03em}
+h2{font-size:17px;font-weight:650}
+p,small,summary,.key,aside,.tools{font-size:13px;color:var(--muted)}
+strong,label,summary{font-weight:600;color:#143048}
+input,select,button{font:inherit;border:1px solid #aebfc8;border-radius:6px;min-height:36px;padding:5px 8px;background:white;color:#143048}
+input,select{width:100%;margin-top:4px;display:block;font-weight:500;min-width:0}
+button,select,summary,input[type=checkbox]{cursor:pointer}
+button:hover,select:hover{border-color:var(--fit);background:#f3f8ff}
+:focus-visible{outline:3px solid #3c72da;outline-offset:2px}
+button.primary{color:white;background:var(--fit);border-color:var(--fit);font-weight:600}
+button.primary:hover{background:#183071}
+button:disabled{opacity:.55;cursor:default}
+main{display:grid;grid-template-columns:245px minmax(0,1fr) 254px;background:white;border-radius:14px;overflow:hidden}
+section,aside{min-width:0;padding:20px}
+aside{background:#f8fbfc}
+#navigation{border-right:1px solid var(--line)}
+#analysis{border-left:1px solid var(--line)}
+.bar{justify-content:space-between;flex-wrap:wrap}
+form{align-items:flex-end;gap:6px;margin:12px 0 16px}
+form label{min-width:0;flex:1}
+form input{font-size:15px;padding-inline:5px}
+button.text{border:none;background:none;min-height:0;padding:2px;color:var(--fit);text-decoration:underline;text-underline-offset:3px}
+.stepper{gap:4px;justify-content:space-between;margin:9px 0 20px}
+.stepper button{min-width:36px;font-size:18px;padding:2px}
+#overview{margin-top:10px;display:block;width:100%;max-width:320px;aspect-ratio:1;cursor:crosshair;image-rendering:pixelated}
+.map-key{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+i{display:inline-block;width:10px;height:10px;margin-right:5px}
+summary{padding:4px 0}
+#location{font-size:clamp(18px,1.7vw,23px)}
+#screen{font-size:14px;color:#285268}
+.tools{flex-wrap:wrap;gap:10px 16px;padding:12px 0}
+.tools label:nth-child(-n+2){flex:1;min-width:120px}
+.toggle{font-size:13px;font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:6px}
+input[type=checkbox]{width:15px;height:15px;min-height:0;accent-color:var(--fit);margin:0}
+.key{flex-wrap:wrap;gap:5px 18px;margin:5px 0 8px}
+.key i{width:17px;vertical-align:middle}
+#chart{display:block;width:100%;height:clamp(335px,46vh,510px);cursor:crosshair;touch-action:pan-y}
+#reading{display:flex;flex-wrap:wrap;justify-content:space-around;gap:8px 14px;background:#edf3f6;padding:10px 8px;border-radius:6px}
+#reading span{font-size:12px;color:var(--muted)}
+#reading b{display:block;font-size:15px;color:#143048;font-weight:600}
+#hint{margin-top:8px}
+aside h2{color:#143048}
+table{border-collapse:collapse;width:100%;margin:7px 0 12px}
+th,td{text-align:right;font-size:13px;padding:4px 1px;color:#143048;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--muted)}
+th:first-child,td:first-child{text-align:left}
+#analysis>div+div{margin-top:21px}
+#status{font-weight:600}
+#status.warning{color:#983615}
+footer{padding:15px 3px}
+footer p{margin:8px 0;max-width:90ch}
+dl{font-size:13px;display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 15px}
+dt{font-weight:600}
+dd{margin:0;overflow-wrap:anywhere}
+@media(min-width:1350px){main{grid-template-columns:282px minmax(0,1fr) 270px}}
+@media(max-width:1110px){
+  main{grid-template-columns:237px minmax(0,1fr)}
+  #analysis{grid-column:1/-1;border:0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+  #analysis>div+div{margin:0}
+}
+@media(max-width:780px){
+  body{padding-top:12px}
+  header{gap:8px;margin-bottom:12px}
+  main{display:block}
+  section,aside{padding:14px}
+  #navigation{border:0;border-bottom:1px solid var(--line)}
+  form{margin:6px 0 10px}
+  #browse{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+  #browse label{flex:1;min-width:165px}
+  .stepper{margin:0;gap:8px}
+  #tile{margin-top:6px}
+  #analysis{display:block}
+  #analysis>div+div{margin-top:18px}
+  #chart{height:345px}
+  #reading span{flex:1}
+  .key{gap:6px 14px}
+  dl{display:block}
+  dt{margin-top:6px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1 id="title">Pixel fits</h1><p id="subtitle">Loading full-frame histograms…</p></div>
+  <div><p id="source"></p><p id="temperature"></p></div>
+</header>
+<noscript>Enable JavaScript to inspect the embedded fits.</noscript>
+<main>
+  <aside id="navigation">
+    <div class="bar"><h2>Sensor pixel</h2><button class="text" id="example">Paper example</button></div>
+    <form id="jump">
+      <label>Row<input id="row" type="number" step="1" required></label>
+      <label>Column<input id="col" type="number" step="1" required></label>
+      <button class="primary">Go</button>
+    </form>
+    <div id="browse">
+      <label>Browse pixels
+        <select id="group">
+          <option value="all">All pixels</option>
+          <option value="pass">AD non-rejections</option>
+          <option value="reject">AD rejections</option>
+          <option value="1">Prior 1G</option>
+          <option value="3">Prior 3G</option>
+          <option value="5">Prior 5G</option>
+        </select>
+      </label>
+      <div class="stepper">
+        <button id="prev" aria-label="Previous pixel">←</button>
+        <span id="position"></span>
+        <button id="next" aria-label="Next pixel">→</button>
+      </div>
+    </div>
+    <details id="tile" open>
+      <summary>Archived classifications</summary>
+      <canvas id="overview" width="256" height="256" aria-label="Sensor map. Choose a pixel by clicking or entering coordinates above."></canvas>
+      <div class="map-key">
+        <span><i style="background:#d9e5e9"></i>Pass</span>
+        <span><i style="background:#378283"></i>1G</span>
+        <span><i style="background:#214591"></i>3G</span>
+        <span><i style="background:#a3491d"></i>5G</span>
+      </div>
+      <p id="bounds"></p>
+      <p>Click the map to jump. Coordinates start at zero on the sensor.</p>
+    </details>
+  </aside>
+  <section>
+    <div class="bar"><h2 id="location" aria-live="polite"></h2><span id="screen"></span></div>
+    <div class="tools">
+      <label>Distribution<select id="kernel"></select></label>
+      <label>Components<select id="order"><option value="auto">Lowest BIC</option></select></label>
+      <label class="toggle"><input id="log" type="checkbox">Log counts</label>
+      <label class="toggle"><input id="parts" type="checkbox">Show peaks</label>
+    </div>
+    <div class="key">
+      <span><i style="background:#80bbb9"></i>Observed</span>
+      <span><i style="border-top:3px solid var(--fit);height:3px"></i>Fit</span>
+      <span><i style="background:var(--residual)"></i>Observed − fit</span>
+    </div>
+    <canvas id="chart" role="slider" aria-label="Histogram bin" aria-valuemin="0" tabindex="0"></canvas>
+    <div id="reading">
+      <span>Centered ADU<b id="x"></b></span><span>Raw ADU<b id="raw"></b></span>
+      <span>Observed<b id="y"></b></span><span>Predicted<b id="pred"></b></span>
+      <span>Residual<b id="diff"></b></span>
+    </div>
+    <p id="hint">Move across the plot or use the arrow keys to inspect a bin. All counts are unweighted.</p>
+  </section>
+  <aside id="analysis">
+    <div>
+      <h2>Signal in ADU</h2>
+      <table>
+        <thead><tr><th></th><th>Observed</th><th>Model</th></tr></thead>
+        <tbody id="moments"></tbody>
+      </table>
+      <p id="medianValue"></p>
+      <p>Observed SD uses the sample divisor. Model SD includes variation between peaks.</p>
+    </div>
+    <div>
+      <h2 id="selection">Fit</h2>
+      <p id="status"></p>
+      <table><tbody id="scores"></tbody></table>
+      <p id="eligible"></p>
+    </div>
+    <div>
+      <h2>Peak parameters</h2>
+      <p id="shared"></p>
+      <table>
+        <thead><tr><th>Shift</th><th>Center</th><th>Raw</th><th>Weight</th></tr></thead>
+        <tbody id="peaks"></tbody>
+      </table>
+      <p>Locations are in ADU. Centers are relative to the raw median. Shifts are relative to the central peak.</p>
+    </div>
+  </aside>
+</main>
+<footer>
+  <details>
+    <summary>How to read these fits and trace the data</summary>
+    <p>Anderson–Darling (AD) tested normality on all frames. The map shows the original screen and archived CPU Gaussian classifications for rejected pixels. These labels are fixed when you switch models. Neither the screen nor a count of fitted components establishes the number of physical RTN states.</p>
+    <p>Samples more than ten sample SDs from the median were replaced by the median. Observed moments use the resulting 1 ADU histogram centers. Raw ADU adds back the original pixel median. Model moments describe the underlying continuous mixture.</p>
+    <p>The fitted line shows expected counts integrated over each bin, using an interpolated cumulative distribution. The plot spans the recorded bins. Total variation (TV) includes both outside tails. NLL is negative log likelihood in nats per frame. The log option plots log(1 + count) with labels in counts.</p>
+    <p>All scores use the same frames as the fit. Lowest BIC chooses the order within the selected distribution that minimizes twice the total NLL plus the parameter count times the natural log of the frame count. These in-sample comparisons do not measure performance on new frames.</p>
+    <p>Use the job and run IDs below to find resource accounting in the repository’s results/processing.jsonl.</p>
+    <dl id="ids"></dl>
+  </details>
+</footer>
+<!-- embedded data -->
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const show = (id, value) => $(id).textContent = value;
+const fixed = (x, places = 3) => x.toFixed(places).replace(/^-0\.0+$/, value => value.slice(1));
+const number = n => n.toLocaleString("en-US");
+const percent = n => fixed(100 * n) + "%";
+const meta = JSON.parse($("metadata").textContent);
+const total = meta.frame_count;
+const labels = {gaussian: "Gaussian", logistic: "Logistic", power18: "Power 1.8", power22: "Power 2.2",
+                student8: "Student t (8)", student30: "Student t (30)", student60: "Student t (60)"};
+
+// Unpack only the requested kernels. Keep the saved float64 parameters and scores.
+const cache = new Map();
+function decode(text) {
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(text);
+  // Keep the temporary binary string small on older mobile browsers.
+  const padding = text.endsWith("==") ? 2 : text.endsWith("=") ? 1 : 0;
+  const bytes = new Uint8Array(text.length * 3 / 4 - padding);
+  const chunk = 65536;
+  for (let i=0, j=0; i<text.length; i+=chunk) {
+    const binary = atob(text.slice(i,i+chunk));
+    for (let k=0; k<binary.length; k++) bytes[j++] = binary.charCodeAt(k);
+  }
+  return bytes;
+}
+
+function read(id, Type = Float64Array) {
+  if (!cache.has(id)) {
+    const node = $(id);
+    const bytes = decode(node.textContent);
+    cache.set(id, new Type(bytes.buffer));
+    node.remove();
+  }
+  return cache.get(id);
+}
+
+const historyClass = read("historical", Uint8Array);
+const median = read("median"), left = read("left_center");
+const offsets = read("offsets", Uint32Array), counts = read("counts", Uint16Array);
+const rejectedRow = new Int32Array(historyClass.length);
+let rejected = 0;
+for (let i = 0; i < historyClass.length; i++) {
+  if (historyClass[i]) rejectedRow[i] = rejected++;
+}
+const indices = Array.from(historyClass.keys());
+const groups = {
+  all: indices,
+  pass: indices.filter(i => !historyClass[i]),
+  reject: indices.filter(i => historyClass[i]),
+};
+for (const k of [1,3,5]) groups[k] = groups.reject.filter(i => historyClass[i] === k);
+const [r0,c0] = meta.origin;
+const rowOf = i => r0 + Math.floor(i / 256);
+const colOf = i => c0 + i % 256;
+const pixelAt = (r,c) => (r - r0) * 256 + c - c0;
+let pixel = pixelAt(...meta.example), group = groups.all, index = pixel;
+let current, bin;
+
+function fitAt(i, kernel, order) {
+  const size = 2 + 3 * Math.floor(order / 2);
+  const start = (order === 1 ? i : rejectedRow[i]) * (size + 3);
+  const record = read(kernel + "_" + order).subarray(start, start + size + 3);
+  const [center, sd] = record;
+  const [nll, tv, status] = record.subarray(size);
+  const bic = 2 * total * nll + size * Math.log(total);
+  const peaks = [{mu:center, w:1}];
+  for (let j = 2; j < size; j += 3) {
+    peaks.push({mu:center - record[j], w:record[j+1]}, {mu:center + record[j], w:record[j+2]});
+    peaks[0].w -= record[j+1] + record[j+2];
+  }
+  peaks.sort((a,b) => a.mu - b.mu);
+  const mean = peaks.reduce((m,p) => m + p.mu*p.w, 0);
+  const variance = peaks.reduce((v,p) => v + p.w*(p.mu-mean)**2, sd**2);
+  return {order, center, sd, nll, tv, status, bic, peaks, mean, spread:Math.sqrt(variance)};
+}
+
+function predict(i, kernel, requested) {
+  const orders = historyClass[i] ? meta.orders : [1];
+  const order = Number(requested);
+  const model = orders.includes(order) ? fitAt(i, kernel, order)
+    : orders.map(k => fitAt(i, kernel, k)).reduce((best, fit) => fit.bic < best.bic ? fit : best);
+  const y = counts.subarray(offsets[i], offsets[i+1]);
+  const x = Float64Array.from(y, (_,j) => left[i] + j);
+  const mean = y.reduce((s,n,j) => s + n*x[j], 0) / total;
+  const sd = Math.sqrt(y.reduce((s,n,j) => s + n*(x[j]-mean)**2, 0) / (total-1));
+  const table = read(kernel + "_tail");
+  function tail(z) {
+    const t = z * meta.table_rate, j = Math.floor(t);
+    if (j >= table.length - 1) return 0;
+    return table[j] + (t-j)*(table[j+1] - table[j]);
+  }
+  const fitted = new Float64Array(x.length);
+  for (const p of model.peaks) {
+    p.curve = x.map((v,j) => {
+      const d = Math.abs(v - p.mu);
+      const near = tail(Math.abs(d-.5) / model.sd);
+      const far = tail((d+.5) / model.sd);
+      const expected = total * p.w * (d < .5 ? 1 - near - far : near - far);
+      fitted[j] += expected;
+      return expected;
+    });
+  }
+  const error = fitted.map((f,j) => y[j] - f);
+  return {x, y, fitted, error, model, mean, sd};
+}
+
+function rows(id, values) {
+  const body = $(id);
+  body.replaceChildren();
+  for (const cells of values) {
+    const tr = body.insertRow();
+    for (const value of cells) tr.insertCell().textContent = value;
+  }
+}
+
+function inspect() {
+  current = predict(pixel, $("kernel").value, $("order").value);
+  const {model, mean, sd, x} = current;
+  const base = median[pixel];
+  const k = model.order;
+  const status = model.status;
+  show("selection", k + (k === 1 ? " component" : " components"));
+  show("status", status > 0 ? "Converged" : status === 0 ? "Lower order retained" :
+    status === -2 ? "Optimizer stalled" : "Iteration limit reached");
+  $("status").classList.toggle("warning",status < 0);
+  show("eligible", historyClass[pixel] ? "Orders 1, 3, 5 and 7 were fitted." :
+    "Only single components were fitted for AD non-rejections.");
+  $("parts").disabled = k === 1;
+  rows("scores", [["Total variation",percent(model.tv)],["NLL per frame",fixed(model.nll,6)],["BIC",fixed(model.bic,2)]]);
+  rows("moments", [["Mean",fixed(mean),fixed(model.mean)],
+    ["Raw mean",fixed(base + mean),fixed(base + model.mean)],["SD",fixed(sd),fixed(model.spread)]]);
+  show("medianValue","Raw median " + base + " ADU");
+  show("shared","Shared SD " + fixed(model.sd) + " ADU");
+  rows("peaks",model.peaks.map(p => [fixed(p.mu-model.center),fixed(p.mu),fixed(p.mu+base),percent(p.w)]));
+  bin = Math.min(x.length - 1, Math.max(0, Math.round(-x[0])));
+  $("chart").setAttribute("aria-valuemax", x.length - 1);
+  draw();
+}
+
+const overview = $("overview"), mapContext = overview.getContext("2d");
+const mapData = mapContext.createImageData(256,256);
+const colors = {0:[217,229,233,255],1:[55,130,131,255],3:[33,69,145,255],5:[163,73,29,255]};
+historyClass.forEach((v,i) => mapData.data.set(colors[v], i*4));
+
+function selectPixel(i) {
+  pixel = i;
+  index = group === groups.all ? pixel : group.indexOf(pixel);
+  if (index < 0) {
+    $("group").value = "all";
+    group = groups.all;
+    index = pixel;
+  }
+  $("row").value = rowOf(pixel);
+  $("col").value = colOf(pixel);
+  show("location", "Row " + rowOf(pixel) + ", column " + colOf(pixel));
+  show("position", number(index+1) + " of " + number(group.length));
+  const prior = historyClass[pixel];
+  show("screen", prior ? "AD rejected  ·  Prior " + prior + "G" : "AD did not reject");
+  for (const option of $("order").options) option.disabled = !prior && Number(option.value) > 1;
+  if (!prior && Number($("order").value) > 1) $("order").value = "1";
+  mapContext.putImageData(mapData,0,0);
+  for (const [size, color] of [[15,"white"],[13,"#143048"],[11,"white"]]) {
+    mapContext.strokeStyle = color;
+    mapContext.strokeRect(i%256 + .5 - size/2, Math.floor(i/256) + .5 - size/2, size, size);
+  }
+  inspect();
+}
+
+const chart = $("chart");
+const margin = {left:52, right:14};
+function niceStep(value) {
+  const scale = 10 ** Math.floor(Math.log10(value));
+  return [1,2,5,10].find(v => scale * v >= value) * scale;
+}
+
+function draw() {
+  const {x,y,fitted,error,model} = current;
+  const {width:w, height:h} = chart.getBoundingClientRect();
+  const scale = window.devicePixelRatio || 1;
+  chart.width = Math.round(w * scale);
+  chart.height = Math.round(h * scale);
+  const c = chart.getContext("2d");
+  c.scale(scale,scale);
+  c.font = "12px sans-serif";
+  const l = margin.left, r = w-margin.right;
+  const dx = (r-l)/x.length, X = j => l + dx*(j+.5);
+  const top = 23, bottom = h*.58, middle = (h+bottom-15)/2, low = h-46;
+  const log = $("log").checked;
+  const transform = log ? Math.log1p : v => v;
+  const max = fitted.reduce((m,f,j) => Math.max(m,y[j],f),1);
+  const range = error.reduce((m,e) => Math.max(m,Math.abs(e)),1);
+  const limit = Math.ceil(range / niceStep(range/3)) * niceStep(range/3);
+  const step = niceStep(max/4);
+  const cap = log ? max * 1.15 : Math.ceil(max/step) * step;
+  const Y = n => bottom - (bottom-top) * transform(n) / transform(cap);
+  const R = e => middle - (low-middle)*e/limit;
+  function label(text,a,b,align="left") {
+    c.fillStyle = "#435d70";
+    c.textAlign = align;
+    c.fillText(text,a,b);
+  }
+  function line(a,b,u,v,color) {
+    c.strokeStyle = color;
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(a,b);
+    c.lineTo(u,v);
+    c.stroke();
+  }
+  function tick(n, py) {
+    label(number(n),l-8,py+4,"right");
+    line(l,py,r,py,"#dbe5e9");
+  }
+  label(log ? "Counts · log(1 + count)" : "Counts",l,12);
+  label("Residual counts",l,bottom+24);
+  if (log) {
+    tick(0,bottom);
+    for (let n=1; n<=cap; n*=10) tick(n,Y(n));
+  } else {
+    for (let n=0; n<=cap; n+=step) tick(n,Y(n));
+  }
+  for (const n of [-limit,0,limit]) tick(n,R(n));
+  const xStep = niceStep(x.length / Math.max(2, Math.floor((r-l)/50)));
+  for (let v=Math.ceil(x[0]/xStep)*xStep; v<=x[x.length-1]; v+=xStep) {
+    const px = X(v-x[0]);
+    label(String(v),px,h-27,"center");
+    if (v === 0) line(px,top,px,bottom,"#b6c8ce");
+  }
+  label("Signal relative to median (ADU)",(r+l)/2,h-5,"center");
+  const bar = Math.max(.85,dx * .91);
+  y.forEach((v,j) => {
+    c.fillStyle = "#80bbb9";
+    c.fillRect(X(j)-bar/2,Y(v),bar,bottom-Y(v));
+    c.fillStyle = "#af4522";
+    c.fillRect(X(j)-bar/2,middle,bar,R(error[j])-middle);
+  });
+  line(l,middle,r,middle,"#657a88");
+  function curve(values, component) {
+    c.beginPath();
+    c.lineWidth = component ? 1.4 : 2.4;
+    c.strokeStyle = component ? "#425c70" : "#2347a1";
+    c.setLineDash(component ? [4,3] : []);
+    values.forEach((v,j) => c.lineTo(X(j),Y(v)));
+    c.stroke();
+  }
+  if ($("parts").checked && model.order > 1) {
+    for (const p of model.peaks) curve(p.curve,true);
+  }
+  curve(fitted,false);
+  line(X(bin),top,X(bin),low,"#14304899");
+  c.beginPath();
+  c.arc(X(bin),Y(fitted[bin]),4,0,2*Math.PI);
+  c.fillStyle = "#2347a1";
+  c.fill();
+  const values = {x:x[bin],raw:x[bin]+median[pixel],y:number(y[bin]),
+    pred:fixed(fitted[bin]),diff:fixed(error[bin])};
+  for (const [id,value] of Object.entries(values)) show(id,value);
+  chart.setAttribute("aria-valuenow",bin);
+  chart.setAttribute("aria-valuetext",values.x+" ADU, observed "+values.y+
+    ", predicted "+values.pred+", residual "+values.diff);
+}
+
+function setBin(j) {
+  const next = Math.max(0, Math.min(j, current.x.length-1));
+  if (next !== bin) {
+    bin = next;
+    draw();
+  }
+}
+function point(event) {
+  const rect = chart.getBoundingClientRect();
+  setBin(Math.floor((event.clientX - rect.left - margin.left) * current.x.length /
+    (rect.width - margin.left - margin.right)));
+}
+chart.onpointermove = chart.onpointerdown = point;
+chart.onkeydown = event => {
+  const moves = {ArrowLeft:bin-1, ArrowRight:bin+1, Home:0, End:current.x.length-1};
+  if (Object.hasOwn(moves,event.key)) {
+    event.preventDefault();
+    setBin(moves[event.key]);
+  }
+};
+overview.onclick = event => {
+  const rect = overview.getBoundingClientRect();
+  const coord = f => Math.max(0, Math.min(255, Math.floor(f * 256)));
+  selectPixel(coord((event.clientY-rect.top)/rect.height)*256 + coord((event.clientX-rect.left)/rect.width));
+};
+$("jump").onsubmit = event => {
+  event.preventDefault();
+  selectPixel(pixelAt($("row").valueAsNumber, $("col").valueAsNumber));
+};
+$("example").onclick = () => selectPixel(pixelAt(...meta.example));
+$("prev").onclick = () => selectPixel(group[(index + group.length - 1) % group.length]);
+$("next").onclick = () => selectPixel(group[(index + 1) % group.length]);
+$("group").onchange = () => {
+  group = groups[$("group").value];
+  selectPixel(group.includes(pixel) ? pixel : group[0]);
+};
+$("order").onchange = $("kernel").onchange = inspect;
+$("log").onchange = $("parts").onchange = draw;
+
+for (const [id, min] of [["row",r0],["col",c0]]) {
+  $(id).min = min;
+  $(id).max = min+255;
+}
+for (const option of $("group").options) option.disabled = !groups[option.value].length;
+for (const kernel of meta.kernels) $("kernel").add(new Option(labels[kernel],kernel));
+for (const k of meta.orders) $("order").add(new Option(String(k),String(k)));
+if (window.matchMedia("(max-width:780px)").matches) $("tile").open = false;
+show("bounds","Rows " + r0 + "–" + (r0+255) + ", columns " + c0 + "–" + (c0+255) + ".");
+document.title = meta.camera.toUpperCase() + " pixel fits";
+show("title",document.title);
+show("subtitle",number(total) + " frames per pixel, " + number(historyClass.length) + " pixels");
+const acq = meta.acquisition;
+show("source","Folder " + acq.image_folder + " · Exposure " + acq.exposure_s + " s (" + acq.exposure_coverage + ")");
+show("temperature","Measured sensor " + acq.measured_sensor_temperature_c.map(v => fixed(v)).join(" to ")
+  + " °C · Cooler setpoint " + acq.cooler_setpoint_c + " °C (" + acq.temperature_coverage + ")");
+for (const [key,label] of [["experiment_id","Experiment"],["job_id","Job"],["run_id","Run"],
+  ["commit","Fit revision"],["all_hist_sha256","Histogram SHA-256"],["bundle_sha256","Fit bundle SHA-256"]]) {
+  const dt = document.createElement("dt"), dd = document.createElement("dd");
+  dt.textContent = label;
+  dd.textContent = meta[key];
+  $("ids").append(dt,dd);
+}
+selectPixel(pixel);
+new ResizeObserver(draw).observe(chart);
+</script>
+</body>
+</html>
