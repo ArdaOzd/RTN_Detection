@@ -169,3 +169,32 @@ def load_inputs(camera: str, raw: Path, prepared: Path, pilot: bool) -> tuple[di
         bin_rule="Undithered integer raw ADU minus exact training median. Shared support includes held-out tails.",
     )
     return data, metadata
+
+
+def all_frames(camera, raw, prepared):
+    """Use the original all-frame histograms and exact AD decisions for descriptive fits."""
+    ref = _PAPER[camera]
+    stack, _, reject, meta_sha = _verified_inputs(camera, raw, prepared)
+    archive = prepared / "all_hist.npz"
+    sha = {"c4": "e7394e5fd4fa751b9b36bdaa16821fd51ca5c16783cd8b87c11e337fd62e9439",
+           "c5": "2556de18b97bc0be3935169b8759a9d2b98bf099dc311ed8f429622cd0e6a252"}[camera]
+    if digest(archive) != sha:
+        raise ValueError("Frozen histogram identity mismatch")
+    with np.load(archive, allow_pickle=False) as hist, np.load(prepared / "screen.npz", allow_pickle=False) as screen:
+        counts, offsets = hist["counts"], hist["offsets"]
+        if not (np.add.reduceat(counts, offsets[:-1]) == len(stack)).all():
+            raise ValueError("Missing frames")
+        data = dict(pixel=np.arange(reject.size), reject=reject.ravel(), train_reject=reject.ravel(),
+                    median=screen["median"].ravel(), left=hist["left_center"], offsets=offsets,
+                    train=counts, test=counts, clipped=screen["clipped_sample_count"].ravel())
+    meta = dict(camera=camera, origin=list(PAPER_TILES[camera][1]), shape=list(stack.shape),
+                raw_sha256=ref.raw_sha256, ordered_frame_manifest_sha256=ref.manifest_sha256,
+                screen_sha256=ref.screen_sha256, metadata_sha256=meta_sha, all_hist_sha256=sha,
+                frame_count=len(stack), train_frames=len(stack), test_frames=0,
+                pilot=False, frozen_reject_count=int(reject.sum()), clipped=int(data["clipped"].sum()),
+                acquisition=dict(image_folder=ref.folder, exposure_s=ref.exposure_s,
+                                 exposure_coverage="all frames", temperature_coverage="first and last FITS only",
+                                 measured_sensor_temperature_c=list(ref.measured_sensor_temperature_c),
+                                 cooler_setpoint_c=ref.cooler_setpoint_c),
+                scoring="Same full histogram used for fitting and residuals. Descriptive only.")
+    return data, meta

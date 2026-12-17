@@ -1,6 +1,7 @@
 """Tracked paper-tile comparison of symmetric read-noise distributions."""
 
 from concurrent.futures import ThreadPoolExecutor
+import json
 import os
 from pathlib import Path
 import platform
@@ -18,8 +19,8 @@ import scipy
 
 from codes.modular.cluster import Config, JobParser, allocation
 from codes.modular.compare_data import digest, read_json, save_json, save_npz
-from codes.modular.noise_fit import ORDERS, build_solver, fit, subset
-from codes.modular.noise_inputs import load_inputs
+from codes.modular.noise_fit import ORDERS, build_solver, fit, mixture_path, subset
+from codes.modular.noise_inputs import load_inputs, all_frames
 from codes.modular.noise_scores import KERNELS, scores
 from rtn.processing import public_ids
 from rtn.tracking import require_submitted_revision, track
@@ -64,35 +65,55 @@ def compare(data, camera, out, workers, ids):
     mixed = data["reject"] | data["train_reject"]
     subset_data = subset(data, mixed)
     timing = dict(setup_s=perf_counter()-start, fit_s=0., score_s=0., write_s=0.)
-    records, previous, prior_loss = {}, {}, {}
-    for order in ORDERS:
-        selected = mixed if order > 1 else np.ones_like(mixed)
-        packed = subset_data if order > 1 else data
-        for kernel in KERNELS:
+    records = {}
+    for kernel in KERNELS:
+        start = perf_counter()
+        single = fit(solver, data, camera, kernel, 1, workers)
+        single_s = perf_counter() - start
+        start = perf_counter()
+        fits = mixture_path(solver, subset_data, camera, kernel, workers, single[0][mixed])
+        mixtures_s = perf_counter() - start
+        timing["fit_s"] += single_s + mixtures_s
+        timing[kernel] = dict(single_s=single_s, mixtures_s=mixtures_s)
+        for order in ORDERS:
+            selected = mixed if order > 1 else np.ones_like(mixed)
+            packed = subset_data if order > 1 else data
             name = f"{kernel}-{order}"
-            start = perf_counter()
-            params, status = fit(solver, packed, camera, kernel, order, workers, previous.get(kernel))
-            fit_time = perf_counter()-start
+            params, status = single if order == 1 else fits[order]
             start = perf_counter()
             score = score_chunks(packed, params, kernel, workers)
             score_time = perf_counter()-start
-            if order > 1 and np.any(score["train_nll"] > prior_loss[kernel] + 1e-6):
+            if order > 1 and np.any(score["train_nll"] > prior_loss + 1e-6):
                 raise ArithmeticError("Training objective regressed against embedded lower order")
-            prior_loss[kernel] = score["train_nll"][mixed] if order == 1 else score["train_nll"]
-            previous[kernel] = params[mixed] if order == 1 else params
+            prior_loss = score["train_nll"][mixed] if order == 1 else score["train_nll"]
             start = perf_counter()
             archive = out / (name + ".npz")
             save_npz(archive, dict(**ids, pixel=data["pixel"][selected], params=params, status=status,
                                    **score), compressed=False)
             records[name] = dict(sha256=digest(archive), rows=len(status),
                                  iteration_limit=int((status == -1).sum()), stalled=int((status == -2).sum()),
-                                 embedded=int((status == 0).sum()), fit_s=fit_time, score_s=score_time,
+                                 embedded=int((status == 0).sum()), score_s=score_time,
                                  mean_tv=float(score["tv"].mean()), mean_nll=float(score["nll"].mean()))
             timing["write_s"] += perf_counter()-start
-            timing["fit_s"] += fit_time
             timing["score_s"] += score_time
-            print(name, len(status), round(fit_time, 3), round(score_time, 3), flush=True)
+            print(name, len(status), round(score_time, 3), flush=True)
     return records, timing
+
+
+def bundle(out, data, meta, records):
+    """Retain the per-pixel fit table for the offline viewer, outside Git."""
+    arrays = dict(historical=data["historical"], median=data["median"],
+                  metadata=np.array(json.dumps(meta, allow_nan=False)))
+    for key, record in records.items():
+        path = out / (key + ".npz")
+        if digest(path) != record["sha256"]:
+            raise ValueError("Bundle fit digest changed")
+        with np.load(path, allow_pickle=False) as archive:
+            arrays[key.replace("-", "_")] = np.column_stack(
+                [archive[k] for k in ("params", "train_nll", "tv", "status")])
+    target = out / "bundle.npz"
+    save_npz(target, arrays, compressed=False)
+    return digest(target)
 
 
 def main():
@@ -101,16 +122,20 @@ def main():
     parser.add_argument("raw", type=Path)
     parser.add_argument("prepared", type=Path)
     parser.add_argument("historical", type=Path)
-    parser.add_argument("--pilot", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--pilot", action="store_true")
+    mode.add_argument("--all-frames", action="store_true")
     args = parser.parse_args()
     config = Config.load()
     config.require_allocation(scheduled=True)
     workers = min(6, allocation())
-    cohort = "pilot" if args.pilot else "full"
+    cohort = "all-frames" if args.all_frames else "pilot" if args.pilot else "holdout"
     job = os.environ["RTN_JOB_ID"]
     out = config.result_path(Path(job) / args.camera)
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
-    with track("noise-fit", "Include stack hashing, training AD, seven kernels, four orders and held out scoring.",
+    note = ("Fit full frame counts for the individual pixel viewer. Residuals are in sample." if args.all_frames
+            else "Include stack hashing, training AD, seven kernels, four orders and held out scoring.")
+    with track("noise-fit", note,
                output=out, config=config, workers=workers, threads_per_worker=1, camera=args.camera,
                cohort=cohort, cpus=workers, gpus=0, images_read=0, blocks=1, method="paired-mle",
                workload="Four central rows" if args.pilot else "Full paper tile",
@@ -118,7 +143,11 @@ def main():
         require_submitted_revision(row)
         ids = public_ids(row)
         start = perf_counter()
-        data, meta = load_inputs(args.camera, args.raw, args.prepared, args.pilot)
+        if args.all_frames:
+            data, meta = all_frames(args.camera, args.raw, args.prepared)
+        else:
+            data, meta = load_inputs(args.camera, args.raw, args.prepared, args.pilot)
+        meta["cohort"] = cohort
         data["historical"], meta["historical_sha256"] = historical_labels(args.camera, args.historical, data)
         row.update(prepare_s=perf_counter()-start, frames=meta["frame_count"], pixels=len(data["pixel"]),
                    candidates=int((data["reject"] | data["train_reject"]).sum()))
@@ -128,6 +157,8 @@ def main():
                     compiler=subprocess.check_output(["c++", "-dumpfullversion"], text=True).strip())
         records, timing = compare(data, args.camera, out, workers, ids)
         row.update(fit_s=timing["fit_s"])
+        if args.all_frames:
+            meta["bundle_sha256"] = bundle(out, data, meta, records)
         save_json(out / "study.json", dict(**meta, timing=timing, records=records))
 
 

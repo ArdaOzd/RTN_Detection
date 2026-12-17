@@ -5,7 +5,7 @@ import unittest
 import numpy as np
 
 from codes.modular.compare_data import digest
-from scripts.noise_study import compare, score_chunks
+from scripts.noise_study import bundle, compare, score_chunks
 
 
 class NoiseStudyTests(unittest.TestCase):
@@ -21,6 +21,11 @@ class NoiseStudyTests(unittest.TestCase):
             folder = Path(work)
             records, timing = compare(data, "c4", folder, 2, {"run_id": "test"})
             self.assertEqual(len(records), 28)
+            data.update(historical=np.arange(4), median=np.ones(4))
+            self.assertEqual(bundle(folder, data, {"camera": "c4"}, records), digest(folder / "bundle.npz"))
+            with np.load(folder / "bundle.npz", allow_pickle=False) as table:
+                self.assertEqual(table["gaussian_1"].shape, (4, 5))
+                self.assertEqual(table["gaussian_7"].shape, (3, 14))
             self.assertGreater(timing["fit_s"], 0)
             for name, record in records.items():
                 target = folder / (name + ".npz")
