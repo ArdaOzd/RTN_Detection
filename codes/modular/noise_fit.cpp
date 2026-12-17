@@ -112,7 +112,7 @@ struct Trace {
 
     double optimize(Vec &p, int n, int &status) const {
         double damping=.01;
-        for (int iter=0; iter<60; ++iter) {
+        for (int iter=0; iter<240; ++iter) {
             Vec g{};
             Mat h{};
             double before = evaluate(p,n,&g,&h);
@@ -122,7 +122,7 @@ struct Trace {
                 double after = evaluate(next,n);
                 if (after <= before) {
                     p = next;
-                    if (before-after < 1.e-7) {
+                    if (before-after < 1.e-6) {
                         status = iter+1;
                         return after;
                     }
@@ -173,7 +173,8 @@ struct Trace {
         } else {
             // Exact embedded smaller model protects against regressions from local minima.
             std::copy_n(previous,n-3,best.begin());
-            best[n-3]=extra(best,n-3);
+            const double peak = extra(best,n-3);
+            best[n-3]=peak;
             double best_loss = evaluate(best,n);
             status = 0;
             const double spacing = max_shift>50 ? 15.5 : 14.;
@@ -181,7 +182,7 @@ struct Trace {
                 Vec trial{};
                 if (start==0) {
                     std::copy_n(previous,n-3,trial.begin());
-                    trial[n-3]=best[n-3];
+                    trial[n-3]=peak;
                     for (int j=2; j<n-3; j+=3) {
                         trial[j+1]*=.95;
                         trial[j+2]*=.95;

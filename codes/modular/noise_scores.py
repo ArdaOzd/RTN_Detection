@@ -6,8 +6,8 @@ import numpy as np
 from scipy.special import expit, gammaincc, ndtr, stdtr
 
 
-KERNELS = ("gaussian", "student8", "student30", "logistic", "power18", "power22")
-_STUDENT = {"student8": 8, "student30": 30}
+KERNELS = ("gaussian", "student8", "student30", "student60", "logistic", "power18", "power22")
+_STUDENT = {"student8": 8, "student30": 30, "student60": 60}
 _POWER = {
     name: (shape, sqrt(gamma(1 / shape) / gamma(3 / shape)))
     for name, shape in (("power18", 1.8), ("power22", 2.2))

@@ -110,7 +110,7 @@ def main():
     job = os.environ["RTN_JOB_ID"]
     out = config.result_path(Path(job) / args.camera)
     out.mkdir(mode=0o700, parents=True, exist_ok=False)
-    with track("noise-fit", "Include stack hashing, training AD, six kernels, four orders and held out scoring.",
+    with track("noise-fit", "Include stack hashing, training AD, seven kernels, four orders and held out scoring.",
                output=out, config=config, workers=workers, threads_per_worker=1, camera=args.camera,
                cohort=cohort, cpus=workers, gpus=0, images_read=0, blocks=1, method="paired-mle",
                workload="Four central rows" if args.pilot else "Full paper tile",

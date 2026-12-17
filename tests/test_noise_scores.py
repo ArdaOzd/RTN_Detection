@@ -12,6 +12,7 @@ _REFERENCE = {
     "gaussian": stats.norm(),
     "student8": stats.t(8),
     "student30": stats.t(30),
+    "student60": stats.t(60),
     "logistic": stats.logistic(),
     "power18": stats.gennorm(1.8),
     "power22": stats.gennorm(2.2),
@@ -55,7 +56,7 @@ class NoiseScoresTests(unittest.TestCase):
     def test_extreme_bins_on_both_sides_match_density_integral(self):
         for kernel, dist in _REFERENCE.items():
             with self.subTest(kernel=kernel):
-                x = {"student8": 500, "student30": 30, "logistic": 30}.get(kernel, 12)
+                x = {"student8": 500, "student30": 30, "student60": 30, "logistic": 30}.get(kernel, 12)
                 sd = dist.std()
                 expected, _ = quad(lambda t: sd * dist.pdf(t * sd), x - 0.5, x + 0.5,
                                    epsabs=1e-300, epsrel=1e-12)

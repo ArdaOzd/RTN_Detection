@@ -20,7 +20,7 @@ class NoiseStudyTests(unittest.TestCase):
         with TemporaryDirectory() as work:
             folder = Path(work)
             records, timing = compare(data, "c4", folder, 2, {"run_id": "test"})
-            self.assertEqual(len(records), 24)
+            self.assertEqual(len(records), 28)
             self.assertGreater(timing["fit_s"], 0)
             for name, record in records.items():
                 target = folder / (name + ".npz")

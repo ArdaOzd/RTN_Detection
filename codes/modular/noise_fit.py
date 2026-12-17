@@ -14,7 +14,7 @@ ORDERS = (1, 3, 5, 7)
 STEP = 1 / 256
 
 
-@lru_cache(maxsize=6)
+@lru_cache(maxsize=8)
 def _table(kernel):
     z = np.arange(0, 160 + STEP, STEP)
     return cdf(-z, kernel), pdf(z, kernel)
