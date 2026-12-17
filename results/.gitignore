@@ -232,3 +232,24 @@
 !/modular/final-benchmark-20261216/stages.csv
 !/modular/final-benchmark-20261216/verification-runs.csv
 !/modular/final-benchmark-20261216/verification.json
+
+# Reviewed per-pixel noise fits, compact predictive comparisons and replay.
+!/modular/noise-distributions-20261217/
+!/modular/noise-distributions-20261217/README.md
+!/modular/noise-distributions-20261217/accounting.csv
+!/modular/noise-distributions-20261217/checksums.sha256
+!/modular/noise-distributions-20261217/replay.md
+!/modular/noise-distributions-20261217/c[45]/
+!/modular/noise-distributions-20261217/c[45]/all-frames.json
+!/modular/noise-distributions-20261217/c[45]/audit.json
+!/modular/noise-distributions-20261217/c[45]/c[45]-examples.png
+!/modular/noise-distributions-20261217/c[45]/checks.json
+!/modular/noise-distributions-20261217/c[45]/descriptive.csv
+!/modular/noise-distributions-20261217/c[45]/examples.json
+!/modular/noise-distributions-20261217/c[45]/holdout.json
+!/modular/noise-distributions-20261217/c[45]/initial.json
+!/modular/noise-distributions-20261217/c[45]/pilot.json
+!/modular/noise-distributions-20261217/c[45]/pixel-fits.csv
+!/modular/noise-distributions-20261217/c[45]/scores.csv
+!/modular/noise-distributions-20261217/c[45]/viewer.json
+!/modular/noise-distributions-20261217/c[45]/widths.json

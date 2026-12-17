@@ -1,0 +1,36 @@
+{
+  "experiment_id": "01a28540-6c21-72c5-95f8-2cfcf4589540",
+  "job_id": "01a2855a-dc06-76f4-8b40-6c6ce6cc936d",
+  "run_id": "01a2855a-de5a-7659-bd21-d26cb506196a",
+  "camera": "c4",
+  "fit_job_id": "01a28553-e311-7618-99fc-4cc35f0a1fba",
+  "fit_run_id": "01a28553-e4ff-790a-837f-c2cc75c913f9",
+  "cross_screen": [
+    50378,
+    726,
+    2156,
+    12276
+  ],
+  "bootstrap_seed": 13671,
+  "acquisition": {
+    "image_folder": "20240328_152543",
+    "exposure_s": 0.01,
+    "exposure_coverage": "all frames",
+    "measured_sensor_temperature_c": [
+      -9.88525772095,
+      -9.88305950165
+    ],
+    "cooler_setpoint_c": -10,
+    "temperature_coverage": "first and last FITS only"
+  },
+  "fit_commit": "30c845870880e8ee4f78defa1eba9bc99774a9cf",
+  "input_sha256": "f5d3060804874b028ce67d87e18f53b496f23adf5516b08398ed3763a36020b7",
+  "records": 532,
+  "artifacts": {
+    "scores.csv": "262e06ec33172746a71aecb54cc33cd7531512d2d2af50e5c1d2691fdb85eeb0",
+    "descriptive.csv": "b28979dd7f06f7361dbe6f419341936a7095654a327a02a9402034b7f8a51853",
+    "examples.json": "10afd8cff873876169764252d6f7566d34b4620df31b4b91034706e8808647e2",
+    "audit.json": "777388e0b0113d81fb6532620022a3300d1e0d4193166c12ce7bfe8c538c9177",
+    "widths.json": "d237bc2d10df52376079366869351a7e505c43feacfe455cc2bbbbc81da89491"
+  }
+}
