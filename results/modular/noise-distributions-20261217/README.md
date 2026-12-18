@@ -2,7 +2,13 @@
 
 17 December 2026 · [C4 examples](c4/c4-examples.png) · [C5 examples](c5/c5-examples.png) · [Settings and replay](replay.md) · [Resource accounting](accounting.csv)
 
-**Keep the Gaussian as the starting model for ordinary pixels. Allow a seventh component on C5 when that pixel supports it.** In C5, 897 of the 1,063 pixels that selected seven Gaussians improved on a separate set of exposures. C4 selected seven only twice. No single alternative distribution consistently reduced residuals on both cameras. The most useful alternative for some of the hardest C5 pixels was a Student t with 30 degrees of freedom.
+## Recommendations
+
+**Keep the Gaussian noise assumption for ordinary pixels on both cameras.** It is an appropriate approximation for these acquisitions. Among pixels where Anderson–Darling did not reject normality, the Gaussian had the lowest mean held-out total variation of the seven single-component shapes on both cameras. This supports using the model without assuming every pixel is exactly Gaussian.
+
+**Include a seven-component Gaussian mixture (7G) among the candidate models for C5.** Choose between 1G, 3G, 5G and 7G separately for each pixel. Of the 1,063 C5 pixels that selected 7G, 897 improved on separate exposures compared with allowing up to 5G. C4 selected 7G only twice, so the evidence supports retaining its existing component limit.
+
+No single alternative distribution consistently reduced residuals on both cameras. A Student t with 30 degrees of freedom helped some of the hardest C5 pixels.
 
 Every fit belongs to one pixel. The center, width, displacements and weights all come from that pixel's own histogram. The two offline viewers contain the all-exposure results, including the individual peak centers in raw ADU. The repeatability calculation fits each pixel again with part of its sequence and asks whether the residual advantage survives on other exposures of **that same pixel**.
 
